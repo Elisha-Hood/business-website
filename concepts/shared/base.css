@@ -19,6 +19,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Preview ribbon: which concept this is, and a way back to the chooser. */
 .concept-flag { position: fixed; z-index: 60; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; font: 500 13px/1 system-ui, sans-serif; background: rgba(255, 255, 255, .9); color: #1a1a24; box-shadow: 0 6px 24px rgba(10, 12, 30, .16); }
+.concept-flag { transition: translate .3s cubic-bezier(.23, 1, .32, 1), opacity .3s ease; }
+.concept-flag.away { translate: 0 calc(100% + 16px); opacity: 0; }
+.concept-flag:focus-within { translate: none; opacity: 1; }
 .concept-flag a, .concept-flag button { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: none; text-decoration: none; font: inherit; }
 .concept-flag a:hover, .concept-flag button:hover { background: rgba(20, 20, 40, .07); }
 .concept-flag [aria-pressed="true"] { background: #1a1a24; color: #fff; }

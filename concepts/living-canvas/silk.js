@@ -96,8 +96,12 @@ void main(){
       ['uB0', 'uB1', 'uB2', 'uB3'].forEach((n, i) => gl.uniform3f(U[n], ...s.B[i]));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    let drawn = 0;
     function frame(now) {
       raf = 0;
+      // Once the intro and any ripple have settled, the slow drift only needs ~30 fps: half the GPU work.
+      if (s.rip >= 9 && s.time > 3 && now - drawn < 30) { raf = requestAnimationFrame(frame); return; }
+      drawn = now;
       const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
       s.time += dt;
       if (s.rip < 9) { s.rip += dt * 1.35; if (s.rip >= 2.4) { s.A = s.B.map((c) => c.slice()); s.rip = 9; } }

@@ -18,9 +18,9 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
-    <a class="brand" href="#main" aria-label="Studio, name to come. Back to top">
+    <a class="brand" href="#main">
       <svg class="mark" viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#2340d9"/><circle cx="28" cy="12" r="10" fill="#ffd84a" style="mix-blend-mode:multiply"/></svg>
-      <span>Studio</span><small>name to come</small>
+      <span>Studio</span><small>name to come</small><span class="sr-only">, back to top</span>
     </a>
     <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="nav">Menu</button>
     <nav aria-label="Main">
@@ -37,9 +37,9 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="hello" data-step="1">Hi. We’re James and Samuel, a two-person web studio in Canton, Georgia.</p>
+        <p class="hello" data-step="1">Hi. We’re James and Samuel.</p>
         <h1 id="hero-title" data-step="2">Your work is good. Your website should <span class="mark-word">prove it.<svg class="hl" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 38C70 30 150 30 296 34L294 54C180 50 90 52 6 56Z"/></svg></span></h1>
-        <p class="lede" data-step="3">We design and build websites for small businesses that look like the work you actually do. Beautiful, fast and easy to use, without the big-agency price tag.</p>
+        <p class="lede" data-step="3">A two-person web studio in Canton, Georgia. We build websites for small businesses that look like the work you actually do: beautiful, fast and easy to use, without the big-agency price tag.</p>
         <div class="ctas" data-step="4">
           <a class="btn" href="#review">Get a free website review</a>
           <a class="btn btn-line" href="#work">See real before-and-afters</a>
@@ -66,12 +66,12 @@
             </div>
             <div class="m-proof"><span>Licensed and insured</span><span>Family owned</span><span>Free estimates</span></div>
           </div>
-          <div class="notes">
+        </div>
+        <div class="notes" aria-live="polite">
             <p class="note" data-note="say"><b>James</b> People decide in seconds. Say what you do and where before anything else.</p>
             <p class="note" data-note="call"><b>Samuel</b> Most of your visitors are on a phone. The number goes where a thumb can reach it.</p>
             <p class="note" data-note="act"><b>James</b> One clear next step beats five vague ones.</p>
             <p class="note" data-note="proof"><b>Samuel</b> Proof belongs in a strip you can scan, not buried mid-paragraph (and spelled right).</p>
-          </div>
         </div>
         <div class="fixes" role="group" aria-label="Fixes to apply to the example homepage">
           <button type="button" data-fix="say" aria-pressed="false"><span class="tick" aria-hidden="true"></span>Say what you do</button>
@@ -196,13 +196,15 @@
     <section class="process" aria-labelledby="process-title">
       <div class="wrap">
         <h2 id="process-title" data-in>How it goes</h2>
+        <div class="path-wrap">
         <ol class="path" role="list">
           <li data-in><span class="n">1</span><h3>We talk</h3><p>Tell us about your customers and services. We reply with what we’d recommend and why.</p></li>
           <li data-in><span class="n">2</span><h3>You approve a plan</h3><p>Pages, features, timeline and cost in writing, and the design direction, before we build.</p></li>
           <li data-in><span class="n">3</span><h3>We build and launch</h3><p>Content moved, old links kept, everything checked on common phones, tablets and computers.</p></li>
           <li data-in><span class="n">4</span><h3>We stay reachable</h3><p>We show you how updates work, with ongoing support agreed separately if you want it.</p></li>
         </ol>
-        <svg class="path-line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M10 24C120 6 220 36 340 20S560 6 680 22 880 34 990 14"/></svg>
+          <svg class="path-line" data-in viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M10 24C120 6 220 36 340 20S560 6 680 22 880 34 990 14"/></svg>
+        </div>
       </div>
     </section>
 

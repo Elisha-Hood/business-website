@@ -57,6 +57,14 @@
       });
       reduceMQ.addEventListener('change', sync);
       sync();
+      // The preview controls step aside while you scroll down, and come back when you scroll up or stop near the end.
+      const flag = document.querySelector('.concept-flag');
+      let lastY = scrollY;
+      flag && addEventListener('scroll', () => {
+        const y = scrollY, end = y + innerHeight > document.documentElement.scrollHeight - 80;
+        if (!flag.contains(document.activeElement)) flag.classList.toggle('away', y > lastY + 4 && y > 200 && !end);
+        if (Math.abs(y - lastY) > 4) lastY = y;
+      }, { passive: true });
     },
 
     // Before/after: drag anywhere on the picture, or use the (visually hidden) range with arrow keys.

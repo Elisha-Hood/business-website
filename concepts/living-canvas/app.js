@@ -2,9 +2,9 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
   const PAL = {
-    if: ['#7ad6e0', '#3d4dff', '#b45cf0', '#ffae80'],
-    pg: ['#8fe0ff', '#2f6bff', '#6a4cff', '#ffc36b'],
-    night: ['#2f7fd0', '#2a2f9e', '#7a3fc4', '#e0739a'],
+    if: ['#aab4ff', '#3d4dff', '#272c8f', '#ffae80'],
+    pg: ['#b4e2ff', '#2f6bff', '#1d2a7a', '#ffc36b'],
+    night: ['#3d4dff', '#1d2160', '#272c8f', '#ffae80'],
   };
   let project = 'if', inReview = false;
 
@@ -17,7 +17,7 @@
   try { silk = window.Silk && Silk(canvas); } catch (e) { silk = null; }
   if (!silk) root.classList.add('no-silk');
 
-  const heroZone = () => innerWidth < 1000 ? [[0, -1], innerWidth < 700 ? .46 : .4] : [[1, .12], .34];
+  const heroZone = () => innerWidth < 1000 ? [[0, -1], innerWidth < 700 ? .22 : .32] : [[1, .12], .34];
   function applyZone() {
     if (!silk) return;
     if (inReview) silk.zone([0, 1], -1.2, '#15163a', 1);
