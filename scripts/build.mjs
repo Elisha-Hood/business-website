@@ -86,6 +86,8 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 for (const f of ['styles.css', 'script.js']) cpSync(join(root, f), join(out, f));
 if (existsSync(join(root, 'assets'))) cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });
+// Creative-exploration concepts ship in preview builds only, never in production.
+if (mode === 'preview' && existsSync(join(root, 'concepts'))) cpSync(join(root, 'concepts'), join(out, 'concepts'), { recursive: true });
 
 for (const file of pages) {
   let html = sources[file];

@@ -418,6 +418,9 @@
     const wanted = new URLSearchParams(location.search).get('intent');
     const pre = wanted && $(`input[name="intent"][value="${wanted === 'project' ? 'project' : 'review'}"]`, form);
     if (pre) pre.checked = true;
+    // A site address handed over from a "review my site" field elsewhere fills the website box.
+    const site = new URLSearchParams(location.search).get('website');
+    if (site && form.website && !form.website.value) form.website.value = site.slice(0, 200);
     form.addEventListener('change', (e) => { if (e.target.name === 'intent') applyIntent(); });
     applyIntent();
     const status = $('.form-status', form);
