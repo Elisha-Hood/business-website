@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Three hero studies | Studio preview</title>
+  <title>Hero studies | Studio preview</title>
   <meta name="description" content="Internal preview: three hero studies that grow out of Afterglow. Not the live site.">
   <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
   <meta name="robots" content="noindex, nofollow">
@@ -33,16 +33,27 @@
     .acts a:hover { background: #3b47ff; border-color: #3b47ff; color: #fff; }
     .orig { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-2); }
     .orig a { color: var(--ink); font-weight: 600; }
+    .c-lead { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: 1.4fr 1fr; }
+    .c-lead figure { aspect-ratio: auto; min-height: 100%; }
+    @media (max-width: 760px) { .c-lead { grid-template-columns: 1fr; } .c-lead figure { aspect-ratio: 16 / 10; } }
     @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <main class="wrap">
     <header>
-      <h1>Three hero studies, grown from Afterglow</h1>
+      <h1>Hero studies, grown from Afterglow</h1>
       <p>Hero-only prototypes. Each keeps Afterglow’s light, colour and projects, and explores a different relationship between the spiral, geometry and the work it reveals. Below each hero is one short section, the studio, to show how the artwork carries on as you scroll. “Replay the opening” starts it again; any scroll, key or tap during an opening jumps to the end.</p>
     </header>
     <div class="grid">
+      <article class="c c-lead">
+        <figure><img src="shots/living-rest.webp" alt="The Living Canvas at rest: a faceted spiral material in indigo, violet and pink around the devices" width="960" height="600" loading="lazy"></figure>
+        <div class="c-body">
+          <h2>The Living Canvas <span>Harmonic Geometry, evolved</span></h2>
+          <p>The geometry is no longer drawn over the light: it is the structure of one material. Spiral sheets are divided into facets and creases by the same field that colours and lights them, in three overlapping depths. The opening goes from a point, to a spiral, to structure, then the material parts in front of the devices to reveal the work and relaxes into negative space. Switching projects re-forms the material. In the studio, it separates into two forms, one for each of us.</p>
+          <div class="acts"><a href="living.html">Open the Living Canvas</a><a href="living.html?replay=1">Replay the opening</a><a href="harmonic.html?replay=1">Compare with Harmonic Geometry</a></div>
+        </div>
+      </article>
       <article class="c">
         <figure><img src="shots/1-rest.webp" alt="Study 1 at rest: the spiral behind the devices, with faint contours in its sheets" width="960" height="600" loading="lazy"></figure>
         <div class="c-body">

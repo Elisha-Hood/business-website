@@ -57,3 +57,38 @@ Automated checks only, in a software renderer. This is not a compliance claim an
   - Measured at three moments of the opening, at rest and in the studio section, at 1440 and 390 wide.
   - The lowest value is 7.25:1. As in Afterglow, the gradient "prove it." was checked by eye only.
 - **Not measured on these studies:** rendering cost, real devices and screen readers.
+
+## The Living Canvas (an evolution of Study 2)
+
+`studies/living.html`, with `studies/living/scene.js` and `studies/living/style.css`. Harmonic Geometry as it was is kept unchanged, and tagged `checkpoint/harmonic-geometry`.
+
+**One material, not layers.**
+- One shader field in log-polar coordinates around two sources. The spiral sheets, the facets that divide them, their creases, the colour and the lighting all come from the same coordinates. There is no overlay and no separate wireframe.
+- Depth is geometric: three sheets at different scales, lit by one light (diffuse, specular, Fresnel) and composited in order. There is no blur, haze, grain or particles. Highlights appear only where the surface turns toward the light.
+- Colour is Afterglow's palette, a five-stop ramp for each project that travels along the sheets.
+
+**Alive, not looping.** The rotation and flow accumulate. The twist and the definition drift on incommensurate slow cycles, so the material gains definition and then relaxes. With a fine pointer, the light leans gently toward it. On phones the light drifts on its own.
+
+**Opening (about 4.6 s, interruptible).**
+1. Emergence from a point.
+2. Formation of the spiral.
+3. Structure: the facets sharpen.
+4. Typography.
+5. The hero emerges through the material. A second pass of the same shader (`canvas.front`) draws the front sheet over the stage and parts from the core outward. The stage's mask uses the same radius, so the devices appear exactly where the material opens. During the reveal, parts of the artwork are genuinely in front of the work.
+6. Resolution: the material moves aside around the stage and quietens.
+
+**Project switch.** The material re-forms, with a ripple and a change of palette.
+
+**Studio.** As the section scrolls in, the two sources separate to a form beside James and a form beside Samuel. These are spaces for real portraits, which are not supplied yet.
+
+**Interface.** Quieter than Afterglow: no glowing borders, no glass. The main action is plain porcelain.
+
+**Shared code.** `liquid/shared/core.js` `gl()` gained an `alpha` option (off by default) for the front pass. Other pages are unaffected.
+
+**Checked, as above** (automated, software renderer only).
+- axe: no violations at 1440 and 390.
+- No targets under 44 px.
+- The skip link ends the opening and clears the masks. The keyboard switch works.
+- Reduced motion, paused motion and no-WebGL give a complete still page.
+- Text contrast against the rendered material passes everywhere measured. The lowest value is 4.86:1 (the small "Studio" wordmark in the header at 1440 wide); body text is 7.2:1 or more.
+- Not measured: rendering cost, real devices, real GPUs, screen readers.

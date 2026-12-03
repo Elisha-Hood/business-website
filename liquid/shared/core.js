@@ -39,7 +39,7 @@
     let scale = (small ? opts.small || .5 : opts.scale || .55) * ((navigator.hardwareConcurrency || 8) <= 4 ? .85 : 1);
     const minScale = opts.min || .3;
     const init = () => {
-      g = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: opts.power || 'default', preserveDrawingBuffer: false });
+      g = canvas.getContext('webgl', { antialias: false, alpha: !!opts.alpha, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: opts.power || 'default', preserveDrawingBuffer: false });
       if (!g) return false;
       g.getExtension('OES_standard_derivatives');
       const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
