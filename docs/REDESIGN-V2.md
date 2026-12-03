@@ -65,7 +65,8 @@ https://claude.ai/artifact/7RiytbjqHgpdug4o8K61HD (slug `340a8dd6-fa72-401f-9b3e
 
 ### Hero pins
 
-- Pins are `{ x, y, b, a, align? }`, with `x` and `y` as percentages of the screenshot.
+- Pins are `{ x, y, b, a }`, with `x` and `y` as percentages of the screenshot. (`align` is no longer used.)
+- Pins are numbered dots only; nothing is drawn over the screenshots. On desktop, `.stage-readout` under the browser shows the note for the pin nearest the seam (ringed with `.is-active`) once the visitor interacts. Before that it shows the "Drag across the screen" hint.
 - `b` is the problem text and `a` is what we changed.
 - A pin switches to its "after" text once the seam percentage is greater than its `x`.
 - Desktop uses `pins` (notes beside the browser). Phones use `phonePins`, rendered as a list under the phone frame (`.stage-notes`). That list is also the screen-reader description on desktop.
@@ -121,6 +122,16 @@ node scripts/build.mjs                             # page checks + preview build
   - Chromium and Playwright are preinstalled in cloud sessions: `require('playwright')` works and needs no install.
   - The local server must bind `127.0.0.1`.
   - Graphify output (`graphify-out/`) is gitignored. Rebuild it with `/graphify` if needed.
+
+## 5a. Refinement pass (2026-12-03)
+
+- **Hero:** notes moved off the screenshots into the live caption; duplicate Before/After tags removed from the desktop phone; default tilt reduced (−6°/3°) and flattened to a quarter while the pointer is on a screen; project swap 280 ms without blur; the pointer glow is a fixed-size layer moved by `transform` (`.hero-glow`) instead of repainting a full-hero gradient; phone frame on small screens reduced to `min(66vw, 280px)`; inactive project tabs use colour, not opacity (AA contrast).
+- **Type:** display tracking relaxed (−.018em base, about −.008em for the condensed giant sizes) so letters no longer collide; the CTA headline has more leading.
+- **Motion:** `--ease` and `--ease-io` are now strong custom curves; every hover effect is gated by `(hover: hover) and (pointer: fine)` so taps never leave sticky states; buttons press to `scale(.97)` in 160 ms and their wipe enters from the left and exits to the right; page wipe shortened (out .38 s, in .5 s); process dots fill as the line reaches them (both use the named `--steps` view timeline).
+- **Identity detail:** the J/S monograms are each one half of the split-square mark. James holds the left (the plan), Samuel the right (the build).
+- **Portfolio:** the phone inset on the project covers sits fully inside the frame; comparison labels and the handle are smaller on phones.
+- **Accessibility:** brand link name now contains its visible text (2.5.3); `scroll-padding-bottom` keeps focused elements clear of the phone dock (2.4.11); footer and breadcrumb links have 24 px+ targets; button labels wrap instead of clipping at 200% text.
+- **Performance:** variable fonts instanced to the axes actually used (Bricolage wght 600–700, opsz pinned at 72; Instrument Sans wdth 100; Geist Mono wght 500–600): 212 KB → 109 KB.
 
 ## 6. Outstanding issues and next steps
 

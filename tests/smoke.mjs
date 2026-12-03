@@ -89,6 +89,11 @@ section('Hero stage (desktop): intro sweep, keyboard, pointer, project switch');
   await page.mouse.move(r.x + r.width * 0.32, r.y + r.height / 2, { steps: 4 });
   await page.waitForTimeout(900);
   ok(Math.abs(await seamOf(page) - 32) < 3, 'seam follows the pointer');
+  // pin 2 sits at x=30: the seam just past it shows its "after" note in the caption, and nothing floats over the screenshot
+  const cap = await page.$eval('.stage-readout', (e) => ({ text: e.textContent, after: e.classList.contains('is-after') }));
+  ok(cap.after && cap.text.includes('Says what they do'), `caption explains the nearest pin (${cap.text})`);
+  ok(await page.$$eval('.browser .pin.is-active', (p) => p.length === 1 && p[0].dataset.i === '1'), 'only the nearest pin is highlighted');
+  ok(await page.$$eval('.pin-note', (n) => n.length) === 0, 'no notes are drawn over the screenshots');
   await page.click('.stage-tabs [data-project="pg"]');
   await page.waitForTimeout(1200);
   ok(await page.$eval('.browser .after', (i) => i.currentSrc.includes('pg-desktop')), 'switching project swaps the screenshots');

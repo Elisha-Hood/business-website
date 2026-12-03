@@ -64,6 +64,9 @@
     const set = (v, fromRange) => {
       value = clamp(v, 0, 100);
       root.style.setProperty('--seam', `${value}%`);
+      // a label only shows while its side is actually on screen
+      root.classList.toggle('no-after', value < 10);
+      root.classList.toggle('no-before', value > 90);
       if (range && !fromRange) range.value = String(Math.round(value));
       if (range) range.setAttribute('aria-valuetext', `${Math.round(value)}% showing the new site`);
       onChange(value);
@@ -167,11 +170,10 @@
     let interacted = false;
     let follow = null;
 
-    const pinHTML = (p, i, withNote) => `
-      <div class="pin" style="--x:${p.x}%;--y:${p.y}%" data-x="${p.x}"${p.align ? ` data-align="${p.align}"` : ''}>
-        <span class="pin-dot">${i + 1}</span>
-        ${withNote ? `<span class="pin-note"><span class="b"><small>Before</small>${p.b}</span><span class="a"><small>After</small>${p.a}</span></span>` : ''}
-      </div>`;
+    const pinHTML = (p, i) => `<div class="pin" style="--x:${p.x}%;--y:${p.y}%" data-x="${p.x}" data-i="${i}"><span class="pin-dot">${i + 1}</span></div>`;
+    // One live caption under the browser explains the pin nearest the seam, so nothing sits on top of the work.
+    const readout = $('.stage-readout');
+    let readKey = '';
 
     const render = (key) => {
       const p = PROJECTS[key];
@@ -184,8 +186,9 @@
       $('.url', b).textContent = p.url;
       $$('.tag-after', stage).forEach((t) => { t.textContent = p.tags[0]; });
       $$('.tag-before', stage).forEach((t) => { t.textContent = p.tags[1]; });
-      $('.pins', b).innerHTML = p.pins.map((x, i) => pinHTML(x, i, true)).join('');
-      $('.pins', ph).innerHTML = p.phonePins.map((x, i) => pinHTML(x, i, false)).join('');
+      $('.pins', b).innerHTML = p.pins.map(pinHTML).join('');
+      $('.pins', ph).innerHTML = p.phonePins.map(pinHTML).join('');
+      readKey = '';
       if (notes) {
         notes.innerHTML = p.phonePins.map((x, i) => `
           <li data-x="${x.x}"><span class="n" aria-hidden="true">${i + 1}</span>
@@ -199,6 +202,19 @@
 
     const updatePins = (v) => {
       $$('.pin, .stage-notes li', stage.parentElement).forEach((el) => el.classList.toggle('is-after', v > Number(el.dataset.x)));
+      if (!readout || !interacted) return;
+      const pins = PROJECTS[current].pins;
+      let i = 0;
+      pins.forEach((p, j) => { if (Math.abs(p.x - v) < Math.abs(pins[i].x - v)) i = j; });
+      const after = v > pins[i].x;
+      const key = `${current}${i}${after}`;
+      if (key === readKey) return;
+      readKey = key;
+      $$('.browser .pin', stage).forEach((el) => el.classList.toggle('is-active', Number(el.dataset.i) === i));
+      readout.innerHTML = `<span class="n">${i + 1}</span><small>${after ? 'After' : 'Before'}</small><span class="t">${after ? pins[i].a : pins[i].b}</span>`;
+      readout.classList.toggle('is-after', after);
+      readout.classList.add('is-live');
+      if (!reduce.matches) readout.lastChild.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23, 1, .32, 1)' });
     };
 
     const seam = makeSeam(stage, {
@@ -227,7 +243,8 @@
       interacted = false;
       seam.stopAnim();
       rig.classList.add('is-swapping');
-      await wait(420);
+      if (readout) readout.classList.remove('is-live', 'is-after');
+      await wait(280);
       await render(key);
       seam.set(2);
       rig.classList.remove('is-swapping');
@@ -256,16 +273,22 @@
       stage.addEventListener('pointerleave', () => { tx = null; });
 
       if (!reduce.matches && hero) {
+        // the rig flattens while the pointer is on a screen, so the work is legible while you compare
+        $$('.screen', stage).forEach((s) => {
+          s.addEventListener('pointerenter', () => stage.classList.add('is-engaged'));
+          s.addEventListener('pointerleave', () => stage.classList.remove('is-engaged'));
+        });
+        const glow = $('.hero-glow', hero);
         hero.addEventListener('pointermove', (e) => {
           if (tilt) return;
           tilt = requestAnimationFrame(() => {
             tilt = 0;
             const r = hero.getBoundingClientRect();
             const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-            rig.style.setProperty('--ry', `${(-9 + (px - 0.5) * 7).toFixed(2)}deg`);
-            rig.style.setProperty('--rx', `${(4 - (py - 0.5) * 5).toFixed(2)}deg`);
-            hero.style.setProperty('--lx', `${(px * 100).toFixed(1)}%`);
-            hero.style.setProperty('--ly', `${(py * 100).toFixed(1)}%`);
+            rig.style.setProperty('--ry', `${(-6 + (px - 0.5) * 5).toFixed(2)}deg`);
+            rig.style.setProperty('--rx', `${(3 - (py - 0.5) * 4).toFixed(2)}deg`);
+            // moved with a transform on its own layer: no full-hero gradient repaint per frame
+            if (glow) glow.style.transform = `translate(${Math.round(e.clientX - r.left)}px, ${Math.round(e.clientY - r.top)}px)`;
           });
         });
         hero.addEventListener('pointerleave', () => { rig.style.removeProperty('--ry'); rig.style.removeProperty('--rx'); });
