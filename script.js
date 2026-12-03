@@ -125,7 +125,7 @@
       alt: ['Impressive Finishes’ redesigned homepage', 'Impressive Finishes’ previous WordPress homepage'],
       pins: [
         { x: 73, y: 15, align: 'left', b: 'No phone number on the first screen', a: 'Phone number and “Free Estimate” in the header' },
-        { x: 30, y: 38, b: 'Headline in a see-through panel over a photo', a: 'Says what they do, where, and since when' },
+        { x: 7, y: 36, b: 'Headline in a see-through panel over a photo', a: 'Says what they do, where, and since when' },
         { x: 46, y: 93, b: '“Fully Liscensed & Insured,” misspelled, mid-paragraph', a: 'Credentials in a strip you can scan' },
       ],
       phonePins: [

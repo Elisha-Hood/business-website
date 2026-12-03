@@ -85,11 +85,11 @@ section('Hero stage (desktop): intro sweep, keyboard, pointer, project switch');
   ok(await seamOf(page) === 100, 'End key moves the seam to the end');
   ok(await page.$$eval('.browser .pin', (p) => p.every((x) => x.classList.contains('is-after'))), 'every pin is "after" at 100%');
   const r = await page.$eval('.browser .screen', (e) => e.getBoundingClientRect().toJSON());
-  await page.mouse.move(r.x + r.width * 0.3, r.y + r.height / 2);
-  await page.mouse.move(r.x + r.width * 0.32, r.y + r.height / 2, { steps: 4 });
+  await page.mouse.move(r.x + r.width * 0.07, r.y + r.height * 0.3);
+  await page.mouse.move(r.x + r.width * 0.09, r.y + r.height * 0.3, { steps: 4 });
   await page.waitForTimeout(900);
-  ok(Math.abs(await seamOf(page) - 32) < 3, 'seam follows the pointer');
-  // pin 2 sits at x=30: the seam just past it shows its "after" note in the caption, and nothing floats over the screenshot
+  ok(Math.abs(await seamOf(page) - 9) < 3, 'seam follows the pointer');
+  // pin 2 sits at x=7 (pointer kept high, clear of the phone): the seam just past it shows its "after" note in the caption, and nothing floats over the screenshot
   const cap = await page.$eval('.stage-readout', (e) => ({ text: e.textContent, after: e.classList.contains('is-after') }));
   ok(cap.after && cap.text.includes('Says what they do'), `caption explains the nearest pin (${cap.text})`);
   ok(await page.$$eval('.browser .pin.is-active', (p) => p.length === 1 && p[0].dataset.i === '1'), 'only the nearest pin is highlighted');
