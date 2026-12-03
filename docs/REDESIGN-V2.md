@@ -3,7 +3,7 @@
 Status as of 2026-12-03. Branch `redesign-v2`, created from `main` at `6c90bf4`. **Not merged, not deployed.** `main` still serves the previous design on GitHub Pages with noindex. Don't merge into `main` or deploy without the owner's explicit approval.
 
 Private preview (owner-only claude.ai artifact, published from the `node scripts/build.mjs` preview output):
-https://claude.ai/artifact/7RiytbjqHgpdug4o8K61HD (slug `340a8dd6-fa72-401f-9b3e-e15fc2bb8ef4`, first version `1796263218-41f3`, built from commit `7a13187`). To refresh it after changes, rebuild into a scratch folder, call `list_files` on the artifact, then `publish_files` with `slug` and the current `base_version`. Ask `get_artifact` for the live version first.
+https://claude.ai/artifact/7RiytbjqHgpdug4o8K61HD (slug `340a8dd6-fa72-401f-9b3e-e15fc2bb8ef4`, current version `1796265823-7140`, built from commit `db686fb`). To refresh it after changes, rebuild into a scratch folder, call `list_files` on the artifact, then `publish_files` with `slug` and the current `base_version`. Ask `get_artifact` for the live version first.
 
 ## 1. Brief (from the owner)
 
