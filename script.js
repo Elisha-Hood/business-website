@@ -2,432 +2,423 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const root = document.documentElement;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const isStill = () => root.classList.contains('still');
+  const wait = (ms) => new Promise((r) => setTimeout(r, isStill() ? 0 : ms));
   window.siteReady = true;
 
-  /* ---------- year ---------- */
-  $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
-
-  /* ---------- header: solid once the page moves ---------- */
-  const header = $('.site-header');
-  if (header) {
-    const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 12);
-    addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+  /* =======================================================================
+     The light
+     ======================================================================= */
+  const PAL = {
+    home: ['#aab4ff', '#3d4dff', '#272c8f', '#ffae80'],
+    if: ['#aab4ff', '#3d4dff', '#272c8f', '#ffae80'],
+    pg: ['#b4e2ff', '#2f6bff', '#1d2a7a', '#ffc36b'],
+    calm: ['#c9c6ff', '#6f78ff', '#2b2f8f', '#ffc2a0'],
+  };
+  const pagePal = document.body.dataset.palette || 'home';
+  let silk = null;
+  const canvas = $('canvas.silk');
+  try { if (canvas && window.Silk) silk = window.Silk(canvas, { bg: '#f5f6fb', onLost: () => root.classList.add('no-silk'), onRestored: () => root.classList.remove('no-silk') }); } catch (e) { silk = null; }
+  if (!silk) root.classList.add('no-silk');
+  else {
+    silk.palette(PAL[pagePal] || PAL.home);
+    $$('[data-light]').forEach((el) => silk.track(el));
+    silk.still = isStill();
+    // The light arrives from where you clicked on the previous page, or from behind the hero's work.
+    let from = [0.78, 0.55];
+    try { const o = JSON.parse(sessionStorage.getItem('from') || 'null'); if (o) from = o; sessionStorage.removeItem('from'); } catch (e) { /* storage off */ }
+    silk.enter(from[0], from[1], 1700);
+    silk.start();
+    if (fine.matches) addEventListener('pointermove', (e) => { if (!isStill()) silk.pointer(e.clientX / innerWidth, e.clientY / innerHeight); }, { passive: true });
   }
-
-  /* ---------- services menu: native popover, placed under its button on wide screens ---------- */
-  $$('[popovertarget]').forEach((btn) => {
-    const pop = document.getElementById(btn.getAttribute('popovertarget'));
-    if (!pop) return;
-    pop.addEventListener('beforetoggle', (e) => {
-      if (e.newState === 'open' && btn.closest('.nav')) {
-        const r = btn.getBoundingClientRect();
-        pop.style.left = `${Math.max(12, Math.min(r.left - 10, innerWidth - pop.offsetWidth - 12))}px`;
-      } else if (e.newState === 'open') pop.style.left = '';
-      $$(`[popovertarget="${pop.id}"]`).forEach((b) => b.setAttribute('aria-expanded', String(e.newState === 'open')));
-    });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.target || a.origin !== location.origin || a.pathname === location.pathname) return;
+    try { sessionStorage.setItem('from', JSON.stringify([e.clientX / innerWidth || 0.5, e.clientY / innerHeight || 0.5])); } catch (err) { /* storage off */ }
   });
 
-  /* ---------- tween helper (cancellable) ---------- */
-  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  function tween(from, to, ms, onStep) {
-    let raf, start, stopped = false;
-    const p = new Promise((resolve) => {
-      if (reduce.matches || ms <= 0) { onStep(to); resolve(); return; }
-      const step = (now) => {
-        if (stopped) return resolve();
-        start ??= now;
-        const t = Math.min(1, (now - start) / ms);
-        onStep(from + (to - from) * easeInOut(t));
-        if (t < 1) raf = requestAnimationFrame(step); else resolve();
-      };
-      raf = requestAnimationFrame(step);
+  /* ---------- pause / play motion ---------- */
+  const motionBtns = $$('[data-motion], [data-motion-text]');
+  const setMotion = (still, save) => {
+    root.classList.toggle('still', still);
+    if (silk) silk.still = still;
+    motionBtns.forEach((b) => {
+      if (b.hasAttribute('data-motion')) { b.setAttribute('aria-pressed', String(still)); const l = $('.motion-label', b); if (l) l.textContent = still ? 'Play motion' : 'Pause motion'; }
+      else b.textContent = still ? 'Play motion' : 'Pause motion';
     });
-    p.stop = () => { stopped = true; cancelAnimationFrame(raf); };
-    return p;
+    if (save) try { localStorage.setItem('motion', still ? 'paused' : 'on'); } catch (e) { /* storage off */ }
+    document.dispatchEvent(new CustomEvent('motionchange'));
+  };
+  motionBtns.forEach((b) => b.addEventListener('click', () => setMotion(!isStill(), true)));
+  // A saved choice wins over the system setting either way; with no choice, follow the system.
+  try { const m = localStorage.getItem('motion'); if (m === 'on') setMotion(false); else setMotion(isStill()); } catch (e) { setMotion(isStill()); }
+
+  /* ---------- header: frosted once the page moves, with a silk hairline for progress ---------- */
+  const top = $('.top');
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    top.classList.toggle('scrolled', scrollY > 8);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    top.style.setProperty('--prog', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    thread();
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  /* ---------- services menu: a native popover under its button ---------- */
+  const svcBtn = $('.navlink'), svc = $('#svc-menu');
+  if (svcBtn && svc && svc.showPopover) {
+    svc.addEventListener('toggle', (e) => svcBtn.setAttribute('aria-expanded', String(e.newState === 'open')));
+    svc.addEventListener('beforetoggle', (e) => {
+      if (e.newState !== 'open') return;
+      const r = svcBtn.getBoundingClientRect();
+      svc.style.top = `${r.bottom + 8}px`;
+      svc.style.left = `${clamp(r.left - 12, 12, innerWidth - 332)}px`;
+    });
   }
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduce.matches ? 0 : ms));
+
+  /* ---------- small screens: the menu ---------- */
+  const nav = $('.nav'), menuBtn = $('.menu-btn');
+  if (nav && menuBtn) {
+    const close = (focus) => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); if (focus) menuBtn.focus(); };
+    menuBtn.addEventListener('click', () => {
+      const open = !nav.classList.contains('open');
+      nav.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) close(true); });
+    document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !nav.contains(e.target)) close(false); });
+    addEventListener('resize', () => { if (innerWidth > 899) close(false); });
+  }
+
+  /* ---------- headings rise once, as they arrive ---------- */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    $$('[data-rise], [data-grow]').forEach((el) => io.observe(el));
+  } else $$('[data-rise], [data-grow]').forEach((el) => el.classList.add('in'));
+
+  /* ---------- buttons lean toward the pointer ---------- */
+  if (fine.matches) $$('.magnetic').forEach((b) => {
+    b.addEventListener('pointermove', (e) => {
+      if (isStill() || e.buttons) return;
+      const r = b.getBoundingClientRect();
+      b.style.translate = `${clamp((e.clientX - r.left - r.width / 2) * .18, -9, 9)}px ${clamp((e.clientY - r.top - r.height / 2) * .3, -6, 6)}px`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+  });
+
+  /* ---------- the process thread draws itself as you read ---------- */
+  const threadEl = $('[data-thread]');
+  function thread() {
+    if (!threadEl) return;
+    const r = threadEl.getBoundingClientRect();
+    threadEl.style.setProperty('--draw', isStill() ? 1 : clamp((innerHeight * .9 - r.top) / (innerHeight * .6), 0, 1).toFixed(3));
+  }
+  onScroll();
 
   /* =======================================================================
-     Seam: the shared before/after divider.
-     Mouse drags anywhere on a screen; touch only moves it on a mostly-horizontal drag
-     (screens use touch-action: pan-y, so vertical swipes still scroll the page);
-     a tap jumps it; the hidden range input gives keyboard and screen-reader control.
+     Before / after. Mouse drags anywhere on the screen; touch moves it only on a mostly
+     sideways drag (pan-y keeps vertical swipes scrolling); a tap jumps; the range input
+     underneath gives keyboard and screen-reader control.
      ======================================================================= */
-  function makeSeam(root, { onChange = () => {}, onInteract = () => {} } = {}) {
-    const range = $('input[type="range"]', root);
-    let value = 50;
-    let anim = null;
-    const set = (v, fromRange) => {
-      value = clamp(v, 0, 100);
-      root.style.setProperty('--seam', `${value}%`);
-      // a label only shows while its side is actually on screen
-      root.classList.toggle('no-after', value < 10);
-      root.classList.toggle('no-before', value > 90);
-      if (range && !fromRange) range.value = String(Math.round(value));
-      if (range) range.setAttribute('aria-valuetext', `${Math.round(value)}% showing the new site`);
-      onChange(value);
+  function compare(el, { onChange = () => {}, onTouch = () => {}, linked = [] } = {}) {
+    const range = $('.cmp-range', el);
+    let v = parseFloat(getComputedStyle(el).getPropertyValue('--p')) || 50, anim = 0;
+    const set = (n, fromRange) => {
+      v = clamp(n, 0, 100);
+      [el, ...linked].forEach((x) => x.style.setProperty('--p', v.toFixed(2)));
+      if (range && !fromRange) range.value = Math.round(v);
+      if (range) range.setAttribute('aria-valuetext', `${Math.round(100 - v)}% showing the new site`);
+      onChange(v);
     };
-    const stopAnim = () => { if (anim) { anim.stop(); anim = null; } };
-    const animateTo = (v, ms = 700) => { stopAnim(); anim = tween(value, v, ms, set); return anim; };
-    const fromEvent = (e, el) => {
-      const r = el.getBoundingClientRect();
-      return ((e.clientX - r.left) / r.width) * 100;
-    };
-
-    if (range) range.addEventListener('input', () => { stopAnim(); onInteract(); set(Number(range.value), true); });
-
-    $$('.screen', root).forEach((screen) => {
-      let id = null, sx = 0, sy = 0, dragging = false;
-      screen.addEventListener('pointerdown', (e) => {
+    const stop = () => { cancelAnimationFrame(anim); anim = 0; };
+    const to = (n, ms = 700) => new Promise((done) => {
+      stop();
+      if (isStill() || ms <= 0) { set(n); return done(); }
+      const a = v, t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        set(a + (n - a) * e);
+        if (k < 1) anim = requestAnimationFrame(step); else { anim = 0; done(); }
+      };
+      anim = requestAnimationFrame(step);
+    });
+    if (range) range.addEventListener('input', () => { stop(); onTouch(); set(+range.value, true); });
+    [el, ...linked].forEach((surface) => {
+      let id = null, sx = 0, sy = 0, drag = false;
+      const at = (e) => { const r = surface.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
+      const begin = () => { drag = true; stop(); onTouch(); surface.setPointerCapture(id); el.classList.add('dragging'); };
+      surface.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
-        id = e.pointerId; sx = e.clientX; sy = e.clientY;
-        dragging = e.pointerType === 'mouse';
-        if (dragging) { stopAnim(); onInteract(); screen.setPointerCapture(id); root.classList.add('is-dragging'); set(fromEvent(e, screen)); e.preventDefault(); }
+        id = e.pointerId; sx = e.clientX; sy = e.clientY; drag = false;
+        if (e.pointerType === 'mouse') { begin(); set(at(e)); e.preventDefault(); }
       });
-      screen.addEventListener('pointermove', (e) => {
+      surface.addEventListener('pointermove', (e) => {
         if (e.pointerId !== id) return;
-        if (!dragging) {
+        if (!drag) {
           const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
-          if (dy > 10 && dy > dx) { id = null; return; }       // a scroll, let it go
-          if (dx > 6 && dx > dy) { dragging = true; stopAnim(); onInteract(); screen.setPointerCapture(id); root.classList.add('is-dragging'); }
+          if (dy > 10 && dy > dx) { id = null; return; }
+          if (dx > 6 && dx > dy) begin(); else return;
         }
-        if (dragging) set(fromEvent(e, screen));
+        set(at(e));
       });
       const end = (e) => {
         if (e.pointerId !== id) return;
-        if (!dragging && e.type === 'pointerup') { onInteract(); animateTo(fromEvent(e, screen), 450); }
-        id = null; dragging = false; root.classList.remove('is-dragging');
+        if (!drag && e.type === 'pointerup') { onTouch(); to(at(e), 420); }
+        id = null; drag = false; el.classList.remove('dragging');
       };
-      screen.addEventListener('pointerup', end);
-      screen.addEventListener('pointercancel', end);
+      surface.addEventListener('pointerup', end);
+      surface.addEventListener('pointercancel', end);
     });
-
-    set(value);
-    return { set, animateTo, stopAnim, get value() { return value; } };
+    set(v);
+    return { set, to, stop, get value() { return v; } };
   }
 
   /* =======================================================================
-     HERO — two real projects, transformed in front of you
+     Hero: two real projects on a laptop and a phone
      ======================================================================= */
   const W = 'assets/work/';
   const PROJECTS = {
     if: {
-      url: 'impressivefinishes.com',
-      before: { src: W + 'if-before-desktop-1440x900.webp', srcset: `${W}if-before-desktop-720x450.webp 720w, ${W}if-before-desktop-1440x900.webp 1440w` },
-      after: { src: W + 'if-live-home-desktop-1600.webp', srcset: `${W}if-live-home-desktop-960.webp 960w, ${W}if-live-home-desktop-1600.webp 1600w, ${W}if-live-home-desktop-2400.webp 2400w` },
-      phoneBefore: W + 'if-before-mobile-390x844@2x.webp',
-      phoneAfter: W + 'if-live-home-mobile-390x844@2x.webp',
-      tags: ['After · live site', 'Before · old site'],
-      alt: ['Impressive Finishes’ redesigned homepage', 'Impressive Finishes’ previous WordPress homepage'],
+      name: 'Impressive Finishes', href: 'impressive-finishes.html',
+      after: [W + 'if-live-home-desktop-1600.webp', `${W}if-live-home-desktop-960.webp 960w, ${W}if-live-home-desktop-1600.webp 1600w`],
+      before: [W + 'if-before-desktop-1440x900.webp', `${W}if-before-desktop-720x450.webp 720w, ${W}if-before-desktop-1440x900.webp 1440w`],
+      afterM: W + 'if-live-home-mobile-390x844@2x.webp', beforeM: W + 'if-before-mobile-390x844@2x.webp',
+      alt: ['The new Impressive Finishes homepage: phone number and “Get a Free Estimate” in the header, the headline “Make your home Impressive.”, a photo of a house and a strip of credentials.',
+        'Their old homepage: a pale green header, a see-through panel reading “Proudly Serving Metro Atlanta For Over 30 Years” over a photo of a brick house, and one “Contact Us Today” button.'],
+      labels: ['Old site', 'New site'],
+      range: 'Compare the old and new Impressive Finishes homepage. Left arrow shows more of the old site, right arrow more of the new one.',
       pins: [
-        { x: 73, y: 15, align: 'left', b: 'No phone number on the first screen', a: 'Phone number and “Free Estimate” in the header' },
+        { x: 73, y: 15, b: 'No phone number on the first screen', a: 'Phone number and “Free Estimate” in the header' },
         { x: 7, y: 36, b: 'Headline in a see-through panel over a photo', a: 'Says what they do, where, and since when' },
         { x: 46, y: 93, b: '“Fully Liscensed & Insured,” misspelled, mid-paragraph', a: 'Credentials in a strip you can scan' },
       ],
-      phonePins: [
-        { x: 64, y: 12, b: 'No phone number on the first screen', a: 'Tap-to-call button in the header' },
-        { x: 50, y: 37, b: 'Headline in a see-through panel over a photo', a: 'Real house photo, then a clear headline' },
-        { x: 62, y: 86, b: 'One generic “Contact Us Today” button', a: 'Call, Text and Free Estimate stay in reach on every page' },
-      ],
-      href: 'impressive-finishes.html',
-      cta: 'Read the Impressive Finishes story',
     },
     pg: {
-      url: 'ProGlide Academy · new build',
-      before: { src: W + 'pg-plan-desktop.svg', srcset: '' },
-      after: { src: W + 'pg-desktop-1440x900.webp', srcset: `${W}pg-desktop-720x450.webp 720w, ${W}pg-desktop-1440x900.webp 1440w` },
-      phoneBefore: W + 'pg-plan-mobile.svg',
-      phoneAfter: W + 'pg-mobile-390x844@2x.webp',
-      tags: ['Built · new site', 'Sketch · illustration'],
-      alt: ['ProGlide Academy’s homepage as built', 'An illustrated layout sketch of the ProGlide homepage'],
+      name: 'ProGlide Academy', href: 'proglide-academy.html',
+      after: [W + 'pg-desktop-1440x900.webp', `${W}pg-desktop-720x450.webp 720w, ${W}pg-desktop-1440x900.webp 1440w`],
+      before: [W + 'pg-plan-desktop.svg', ''],
+      afterM: W + 'pg-mobile-390x844@2x.webp', beforeM: W + 'pg-plan-mobile.svg',
+      alt: ['ProGlide Academy’s homepage as built: drone footage behind a camera-viewfinder overlay and the headline “Earn your wings. Fly for a living.”',
+        'An illustrated layout sketch of the ProGlide homepage, drawn for this site rather than a screenshot.'],
+      labels: ['Sketch · illustration', 'As built'],
+      range: 'Compare a layout sketch with the finished ProGlide Academy homepage. Left arrow shows more of the sketch, right arrow more of the finished site.',
       pins: [
-        { x: 66, y: 46, align: 'left', b: 'Open on the instructor’s own footage', a: 'His showreel plays behind a viewfinder overlay' },
+        { x: 66, y: 46, b: 'Open on the instructor’s own footage', a: 'His showreel plays behind a viewfinder overlay' },
         { x: 22, y: 34, b: 'One line a student will remember', a: '“Earn your wings. Fly for a living.”' },
         { x: 11, y: 95, b: 'Details that fit the subject', a: 'Flight readouts and a scroll altimeter to 400 ft' },
       ],
-      phonePins: [
-        { x: 50, y: 13, b: 'Keep the viewfinder on a small screen', a: 'REC and battery readouts frame the footage' },
-        { x: 40, y: 45, b: 'One line a student will remember', a: '“Earn your wings. Fly for a living.”' },
-        { x: 50, y: 76, b: 'Buttons sized for thumbs', a: 'Full-width buttons stacked over the footage' },
-      ],
-      href: 'proglide-academy.html',
-      cta: 'Read the ProGlide Academy story',
     },
   };
 
-  const stage = $('.stage');
+  const stage = $('[data-stage]');
   if (stage) {
-    const hero = stage.closest('.hero');
-    const rig = $('.rig', stage);
-    const notes = $('.stage-notes');
-    const caseLink = $('.stage-case');
-    const tabs = $$('.stage-tabs button');
-    let current = 'if';
-    let interacted = false;
-    let follow = null;
-
-    const pinHTML = (p, i) => `<div class="pin" style="--x:${p.x}%;--y:${p.y}%" data-x="${p.x}" data-i="${i}"><span class="pin-dot">${i + 1}</span></div>`;
-    // One live caption under the browser explains the pin nearest the seam, so nothing sits on top of the work.
-    const readout = $('.stage-readout');
-    let readKey = '';
-
-    const render = (key) => {
-      const p = PROJECTS[key];
-      const b = $('.browser', stage), ph = $('.phone', stage);
-      const setImg = (img, src, srcset, alt) => { if (srcset) img.srcset = srcset; else img.removeAttribute('srcset'); img.src = src; img.alt = alt; };
-      setImg($('.before', b), p.before.src, p.before.srcset, p.alt[1]);
-      setImg($('.after', b), p.after.src, p.after.srcset, p.alt[0]);
-      setImg($('.before', ph), p.phoneBefore, '', '');
-      setImg($('.after', ph), p.phoneAfter, '', '');
-      $('.url', b).textContent = p.url;
-      $$('.tag-after', stage).forEach((t) => { t.textContent = p.tags[0]; });
-      $$('.tag-before', stage).forEach((t) => { t.textContent = p.tags[1]; });
-      $('.pins', b).innerHTML = p.pins.map(pinHTML).join('');
-      $('.pins', ph).innerHTML = p.phonePins.map(pinHTML).join('');
-      readKey = '';
-      if (notes) {
-        notes.innerHTML = p.phonePins.map((x, i) => `
-          <li data-x="${x.x}"><span class="n" aria-hidden="true">${i + 1}</span>
-            <span><span class="b" aria-hidden="true"><small>Before</small>${x.b}</span><span class="a" aria-hidden="true"><small>After</small>${x.a}</span>
-            <span class="sr-only">Before: ${x.b}. After: ${x.a}.</span></span></li>`).join('');
-      }
-      if (caseLink) { caseLink.href = p.href; caseLink.firstChild.textContent = p.cta; }
-      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.project === key)));
-      return Promise.all($$('img', rig).map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
+    const cam = $('[data-cam]', stage);
+    const cd = $('[data-cmp=d]', stage), cm = $('[data-cmp=m]', stage);
+    const readout = $('[data-readout]'), caseLink = $('[data-case]'), hint = $('.stage-hint', stage);
+    const takes = $$('.takes button');
+    let key = 'if', touched = false;
+    const pinEls = () => $$('[data-pins] li', stage);
+    const sync = (v) => {
+      // a pin shows the new site once the seam has passed it
+      const ps = PROJECTS[key].pins;
+      pinEls().forEach((li, i) => li.classList.toggle('is-after', ps[i].x > v));
+      $$('li', readout).forEach((li, i) => {
+        li.classList.toggle('is-after', ps[i].x > v);
+        li.classList.toggle('is-near', Math.abs(ps[i].x - v) < 9);
+      });
+      pinEls().forEach((li, i) => li.classList.toggle('is-near', Math.abs(ps[i].x - v) < 9));
     };
-
-    const updatePins = (v) => {
-      $$('.pin, .stage-notes li', stage.parentElement).forEach((el) => el.classList.toggle('is-after', v > Number(el.dataset.x)));
-      if (!readout || !interacted) return;
-      const pins = PROJECTS[current].pins;
-      let i = 0;
-      pins.forEach((p, j) => { if (Math.abs(p.x - v) < Math.abs(pins[i].x - v)) i = j; });
-      const after = v > pins[i].x;
-      const key = `${current}${i}${after}`;
-      if (key === readKey) return;
-      readKey = key;
-      $$('.browser .pin', stage).forEach((el) => el.classList.toggle('is-active', Number(el.dataset.i) === i));
-      readout.innerHTML = `<span class="n">${i + 1}</span><small>${after ? 'After' : 'Before'}</small><span class="t">${after ? pins[i].a : pins[i].b}</span>`;
-      readout.classList.toggle('is-after', after);
-      readout.classList.add('is-live');
-      if (!reduce.matches) readout.lastChild.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+    const touch = () => { if (!touched) { touched = true; hint.classList.remove('show'); } };
+    const seam = compare(cd, { onChange: sync, onTouch: touch, linked: [cm] });
+    const render = (k) => {
+      const p = PROJECTS[k];
+      const img = (sel, src, srcset, alt) => { const i = $(`[data-img=${sel}]`, stage); if (srcset) i.srcset = srcset; else i.removeAttribute('srcset'); i.src = src; if (alt !== undefined) i.alt = alt; return i; };
+      const imgs = [img('after-d', ...p.after, p.alt[0]), img('before-d', ...p.before, p.alt[1]), img('after-m', p.afterM, ''), img('before-m', p.beforeM, '')];
+      $('[data-label=before]', stage).textContent = p.labels[0];
+      $('[data-label=after]', stage).textContent = p.labels[1];
+      $('[data-range-label]', stage).textContent = p.range;
+      $('[data-pins]', stage).innerHTML = p.pins.map((x, i) => `<li style="--x:${x.x};--y:${x.y}">${i + 1}</li>`).join('');
+      readout.innerHTML = p.pins.map((x, i) => `<li data-n="${i + 1}">${x.a}<span class="was">Before: ${x.b}</span></li>`).join('');
+      caseLink.href = p.href;
+      caseLink.textContent = `The ${p.name} story`;
+      takes.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.project === k)));
+      sync(seam.value);
+      return Promise.all(imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : 0)));
     };
-
-    const seam = makeSeam(stage, {
-      onChange: updatePins,
-      onInteract: () => { interacted = true; stage.classList.remove('hint'); if (follow) follow.cancel(); },
-    });
-
-    const intro = async () => {
-      stage.classList.remove('hint');
-      if (reduce.matches) { seam.set(58); return; }
-      seam.set(2);
-      await wait(500);
-      if (interacted) return;
-      await seam.animateTo(100, 1500);
-      if (interacted) return;
-      await wait(260);
-      if (interacted) return;
-      await seam.animateTo(56, 950);
-      if (!interacted) stage.classList.add('hint');
+    // The opening sweep: the old site slides across, then the new one takes the screen.
+    const sweep = async () => {
+      touched = false;
+      if (isStill()) { seam.set(58); return; }
+      await seam.to(96, 900);
+      if (touched) return;
+      await wait(180);
+      if (touched) return;
+      await seam.to(30, 1100);
+      if (touched) return;
+      await seam.to(52, 700);
+      if (!touched) hint.classList.add('show');
     };
-
-    tabs.forEach((t) => t.addEventListener('click', async () => {
-      const key = t.dataset.project;
-      if (key === current) return;
-      current = key;
-      interacted = false;
-      seam.stopAnim();
-      rig.classList.add('is-swapping');
-      if (readout) readout.classList.remove('is-live', 'is-after');
-      await wait(280);
-      await render(key);
-      seam.set(2);
-      rig.classList.remove('is-swapping');
-      await wait(300);
-      intro();
+    takes.forEach((t) => t.addEventListener('click', async () => {
+      const k = t.dataset.project;
+      if (k === key) return;
+      key = k;
+      seam.stop();
+      const r = t.getBoundingClientRect();
+      if (silk) silk.palette(PAL[k], [(r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight]);
+      if (!isStill()) { cam.classList.remove('cut-in'); cam.classList.add('cut-out'); await wait(300); }
+      await render(k);
+      seam.set(isStill() ? 58 : 96);
+      cam.classList.remove('cut-out');
+      if (!isStill()) { void cam.offsetWidth; cam.classList.add('cut-in'); }
+      if (reel && !reelEl.dataset.reelOnly) reel.show(k, 0);
+      sweep();
     }));
 
-    // Desktop: the seam follows the pointer with a little lag, and the rig tilts toward it.
-    if (finePointer.matches) {
-      let tx = null, raf = 0, tilt = 0;
-      follow = { cancel() {} };
-      const loop = () => {
-        raf = 0;
-        if (tx == null || stage.classList.contains('is-dragging')) return;
-        const next = seam.value + (tx - seam.value) * 0.16;
-        seam.set(Math.abs(tx - next) < 0.05 ? tx : next);
-        if (Math.abs(tx - seam.value) > 0.05) raf = requestAnimationFrame(loop);
-      };
-      $$('.screen', stage).forEach((screen) => screen.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse' || e.buttons) return;
-        const r = screen.getBoundingClientRect();
-        tx = clamp(((e.clientX - r.left) / r.width) * 100, 0, 100);
-        if (!interacted) { interacted = true; seam.stopAnim(); stage.classList.remove('hint'); }
-        if (!raf) raf = requestAnimationFrame(loop);
-      }));
-      stage.addEventListener('pointerleave', () => { tx = null; });
-
-      if (!reduce.matches && hero) {
-        // the rig flattens while the pointer is on a screen, so the work is legible while you compare
-        $$('.screen', stage).forEach((s) => {
-          s.addEventListener('pointerenter', () => stage.classList.add('is-engaged'));
-          s.addEventListener('pointerleave', () => stage.classList.remove('is-engaged'));
+    // The set turns toward the pointer, and the glass catches the light.
+    if (fine.matches) {
+      const hero = stage.closest('.hero');
+      let raf = 0;
+      hero.addEventListener('pointermove', (e) => {
+        if (raf || isStill()) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = hero.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+          cam.style.setProperty('--ry', `${(-14 + px * 9).toFixed(2)}deg`);
+          cam.style.setProperty('--rx', `${(5 - py * 6).toFixed(2)}deg`);
+          stage.style.setProperty('--gx', (30 + px * 80).toFixed(1));
         });
-        const glow = $('.hero-glow', hero);
-        hero.addEventListener('pointermove', (e) => {
-          if (tilt) return;
-          tilt = requestAnimationFrame(() => {
-            tilt = 0;
-            const r = hero.getBoundingClientRect();
-            const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-            rig.style.setProperty('--ry', `${(-6 + (px - 0.5) * 5).toFixed(2)}deg`);
-            rig.style.setProperty('--rx', `${(3 - (py - 0.5) * 4).toFixed(2)}deg`);
-            // moved with a transform on its own layer: no full-hero gradient repaint per frame
-            if (glow) glow.style.transform = `translate(${Math.round(e.clientX - r.left)}px, ${Math.round(e.clientY - r.top)}px)`;
-          });
-        });
-        hero.addEventListener('pointerleave', () => { rig.style.removeProperty('--ry'); rig.style.removeProperty('--rx'); });
-      }
+      });
+      hero.addEventListener('pointerleave', () => { cam.style.removeProperty('--ry'); cam.style.removeProperty('--rx'); });
     }
 
-    render('if').then(() => {
-      if (!reduce.matches) seam.set(2);   // open on the old site, so the first thing that moves is the change
-      requestAnimationFrame(() => {
-        hero.classList.add('is-ready');
-        setTimeout(intro, reduce.matches ? 0 : 700);
-      });
+    render('if');
+    // Everything is visible from the first frame; the motion only adds to it.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.body.classList.add('go');
+      setTimeout(sweep, isStill() ? 0 : 900);
+    }));
+    document.addEventListener('motionchange', () => { if (isStill()) { seam.stop(); seam.set(58); } });
+  } else document.body.classList.add('go');
+
+  /* =======================================================================
+     The work, in chapters: one plate that changes as you step through
+     ======================================================================= */
+  const shot = (name, alt) => ({ img: `${W}${name}-1600.webp`, srcset: `${W}${name}-960.webp 960w, ${W}${name}-1600.webp 1600w`, alt });
+  const CHAPTERS = {
+    if: [
+      { t: 'The first impression', d: 'The opening screen says what the company does and where, with the phone number and a “Get a Free Estimate” button in the header.', ...shot('if-live-home-desktop', 'The new Impressive Finishes homepage') },
+      { t: 'One page for each service', d: 'Interior painting, exterior painting, drywall and carpentry repair, and deck and fence staining each have their own page with photos, process and FAQs.', ...shot('if-live-services-desktop', 'The services section, with a card for each service') },
+      { t: 'Their own work, front and center', d: 'A gallery of the company’s own project photos, filtered by exteriors, interiors, and decks and porches, with a larger view of each photo.', ...shot('if-live-gallery-desktop', 'The project gallery with filter buttons') },
+      { t: 'An estimate request that’s easy to finish', d: 'Five required fields, a “What happens next” list beside the form, and a confirmation only once the request has actually been delivered.', ...shot('if-live-estimate-desktop', 'The estimate request form beside a “What happens next” list') },
+      { t: 'Call, text or ask from any page', d: 'On a phone, Call, Text and Free Estimate stay at the bottom of the screen on every page.', phone: `${W}if-live-services-mobile-390x844@2x.webp`, alt: 'The new site on a phone, with Call, Text and Free Estimate buttons at the bottom of the screen' },
+    ],
+    pg: [
+      { t: 'The view from the drone, first', d: 'The opening screen plays a clip from the instructor’s showreel behind a camera-viewfinder overlay, so visitors see the view before they read a word.', img: `${W}pg-desktop-1440x900.webp`, srcset: `${W}pg-desktop-720x450.webp 720w, ${W}pg-desktop-1440x900.webp 1440w`, alt: 'The ProGlide Academy homepage, with drone footage behind a viewfinder overlay' },
+      { t: 'Proof from real jobs', d: 'A “From the field” section with the full showreel, a site-visit time-lapse and a gallery of aerial photos: night concrete pours, resorts, waterfront homes and construction from above.', img: `${W}pg-gallery-1440x900.webp`, srcset: `${W}pg-gallery-720x450.webp 720w, ${W}pg-gallery-1440x900.webp 1440w`, alt: 'The From the field gallery of aerial photos' },
+      { t: 'A course you can scan', d: 'All 20 course modules sit in five sections that open and close, with counters for the modules, practice exams and flashcard sets, and a “boarding pass” showing what’s included.', sys: { h: 'The course, at a glance', items: [['20 modules', 'in five sections that open and close'], ['Practice exams', 'counted alongside the modules'], ['Flashcard sets', 'counted the same way'], ['A boarding pass', 'showing what’s included']] } },
+      { t: 'The same view, in your pocket', d: 'On phones, the headline and full-width buttons stack over the drone footage, and the site is built to load fast.', phone: `${W}pg-mobile-390x844@2x.webp`, alt: 'ProGlide Academy on a phone: the headline and full-width buttons over drone footage' },
+      { t: 'And behind it, a paid course', d: 'This was more than pages. Samuel built the paid-course experience that students use after they enroll.', sys: { h: 'After a student enrolls', items: [['The public site', 'showreel, field work and the course outline'], ['The paid course', 'the experience students use after they enroll, built by Samuel']] } },
+    ],
+  };
+  const reelEl = $('[data-reel]');
+  let reel = null;
+  if (reelEl) {
+    const plate = $('[data-plate]', reelEl), cap = $('[data-plate-cap]', reelEl), count = $('[data-count]', reelEl);
+    const list = $('[data-chapters]', reelEl), caseA = $('[data-reel-case]', reelEl);
+    let proj = 'if', idx = -1;
+    const body = (c) => {
+      if (c.sys) return `<div class="p-sys"><h4>${c.sys.h}</h4><ol>${c.sys.items.map(([b, s]) => `<li><b>${b}</b>${s}</li>`).join('')}</ol><span class="p-note">Diagram, not a screenshot</span></div>`;
+      if (c.phone) return `<div class="p-phone"><img src="${c.phone}" width="780" height="1688" alt="${c.alt}" decoding="async"></div>`;
+      return `<div><img src="${c.img}" srcset="${c.srcset}" sizes="(max-width: 899px) 92vw, 60vw" width="1600" height="1000" alt="${c.alt}" decoding="async"></div>`;
+    };
+    const show = async (p, i, fromUser, origin) => {
+      const chs = CHAPTERS[p];
+      i = (i + chs.length) % chs.length;
+      if (p === proj && i === idx) return;
+      const switched = p !== proj;
+      proj = p; idx = i;
+      $$('[data-reel-project]', reelEl).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reelProject === p)));
+      if (switched || !list.children.length) {
+        list.innerHTML = chs.map((c, j) => `<li><button type="button" data-ch="${j}" aria-pressed="false">${c.t}</button></li>`).join('');
+        if (caseA) { caseA.href = PROJECTS[p].href; caseA.textContent = `The full ${PROJECTS[p].name} story`; }
+        if (fromUser && silk) { const r = reelEl.getBoundingClientRect(); silk.palette(PAL[p], [(r.left + r.width * .65) / innerWidth, (r.top + r.height * .4) / innerHeight]); }
+      }
+      $$('[data-ch]', list).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      const c = chs[i];
+      const next = document.createElement('div');
+      next.innerHTML = body(c);
+      const el = next.firstElementChild;
+      const im = $('img', el);
+      if (im && im.decode) await im.decode().catch(() => {});
+      const old = [...plate.children];
+      if (!isStill() && old.length) {
+        if (origin) { el.style.setProperty('--ox', origin[0]); el.style.setProperty('--oy', origin[1]); }
+        el.classList.add('enter');
+        old.forEach((o) => o.classList.add('leave'));
+        setTimeout(() => old.forEach((o) => o.remove()), 900);
+      } else old.forEach((o) => o.remove());
+      plate.append(el);
+      cap.innerHTML = `<b>${c.t}</b><span>${c.d}</span>`;
+      count.textContent = `${i + 1} of ${chs.length}`;
+    };
+    reelEl.addEventListener('click', (e) => {
+      const pb = e.target.closest('[data-reel-project]'), cb = e.target.closest('[data-ch]'), sb = e.target.closest('[data-step]');
+      if (pb) show(pb.dataset.reelProject, 0, true);
+      else if (cb) show(proj, +cb.dataset.ch, true, ['20%', '50%']);
+      else if (sb) show(proj, idx + +sb.dataset.step, true, [+sb.dataset.step > 0 ? '100%' : '0%', '50%']);
     });
-  } else {
-    const hero = $('.hero');
-    if (hero) hero.classList.add('is-ready');
+    // swipe the plate on touch screens
+    let sx = null;
+    plate.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    plate.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) show(proj, idx + (dx < 0 ? 1 : -1), true, [dx < 0 ? '100%' : '0%', '50%']); }, { passive: true });
+    show(reelEl.dataset.reelOnly || 'if', 0, false);
+    reel = { show: (p, i) => show(p, i, false) };
   }
 
-  /* ---------- case study comparisons: a short nudge the first time they're seen ---------- */
-  $$('.compare').forEach((root) => {
-    let touched = false;
-    const seam = makeSeam(root, { onInteract: () => { touched = true; } });
-    if (reduce.matches || !('IntersectionObserver' in window)) return;
+  /* ---------- case-study comparisons: one gentle sweep the first time they're seen ---------- */
+  $$('.cmp[data-sweep]').forEach((el) => {
+    let t = false;
+    const c = compare(el, { onTouch: () => { t = true; } });
+    if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(async ([en]) => {
       if (!en.isIntersecting) return;
       io.disconnect();
-      await wait(300);
-      if (!touched) await seam.animateTo(78, 900);
-      if (!touched) await seam.animateTo(50, 900);
-    }, { threshold: 0.6 });
-    io.observe(root);
+      if (isStill()) return;
+      await wait(250);
+      if (!t) await c.to(82, 900);
+      if (!t) await c.to(40, 1000);
+      if (!t) await c.to(50, 500);
+    }, { threshold: .55 });
+    io.observe(el);
   });
 
-  /* ---------- scrollytelling: the sticky screen follows the chapter in view ---------- */
-  $$('.story').forEach((story) => {
-    const figs = $$('.story-screen figure', story);
-    const steps = $$('.story-step', story);
-    const count = $('.story-count', story);
-    if (!figs.length || !('IntersectionObserver' in window)) return;
-    const show = (step) => {
-      const i = Number(step.dataset.fig ?? steps.indexOf(step));
-      figs.forEach((f, j) => f.classList.toggle('is-active', j === i));
-      steps.forEach((s) => s.classList.toggle('is-active', s === step));
-      if (count) {
-        const n = steps.indexOf(step) + 1;
-        $('b', count).textContent = String(n).padStart(2, '0');
-        $('.lbl', count).textContent = (figs[i] && $('figcaption', figs[i]) || {}).textContent || '';
-        count.style.setProperty('--p', (n / steps.length).toFixed(3));
-      }
-    };
-    show(steps[0]);
-    // the sticky screens sit stacked behind the visible one, so lazy loading would leave a chapter blank when it arrives:
-    // fetch them all as the story approaches
-    const near = new IntersectionObserver(([en]) => {
-      if (!en.isIntersecting) return;
-      near.disconnect();
-      $$('.story-screen img', story).forEach((img) => { img.loading = 'eager'; });
-    }, { rootMargin: '100% 0px' });
-    near.observe(story);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) show(en.target); });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    steps.forEach((s) => io.observe(s));
-  });
+  /* ---------- review field anywhere: hand the address to the contact page ---------- */
+  $$('form.ask').forEach((f) => f.addEventListener('submit', () => { const i = $('input[name=website]', f); if (i) i.value = i.value.trim(); }));
 
-  /* ---------- illustrations that play once, when they come into view ---------- */
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-    }), { threshold: 0.35 });
-    $$('[data-inview]').forEach((el) => io.observe(el));
-
-    // text and blocks: played once as they enter (a little before the fold, so nothing is caught mid-fade)
-    const reveal = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('in'); reveal.unobserve(en.target); }
-    }), { rootMargin: '0px 0px -6% 0px' });
-    $$('[data-reveal]').forEach((el) => reveal.observe(el));
-
-    // ambient motion (the hero's sun and floating devices, the closing sun) rests while offscreen
-    const rest = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-paused', !en.isIntersecting)));
-    $$('.hero, .cta').forEach((el) => rest.observe(el));
-  } else {
-    $$('[data-inview], [data-reveal]').forEach((el) => el.classList.add('in'));
-  }
-
-  /* ---------- buttons lean toward the pointer, a little ---------- */
-  if (finePointer.matches && !reduce.matches) {
-    const cap = (v, m) => Math.max(-m, Math.min(m, v));
-    $$('.btn:not([type="submit"])').forEach((btn) => {
-      btn.addEventListener('pointermove', (e) => {
-        if (e.buttons) return;
-        const r = btn.getBoundingClientRect();
-        btn.style.translate = `${cap((e.clientX - r.left - r.width / 2) * 0.12, 6)}px ${cap((e.clientY - r.top - r.height / 2) * 0.22, 4)}px`;
-      });
-      btn.addEventListener('pointerleave', () => { btn.style.translate = ''; });
-    });
-  }
-
-  /* ---------- annotated screenshots: hovering a note lights its pin ---------- */
-  $$('[data-annotated]').forEach((wrap) => {
-    const pins = $$('.pin', wrap);
-    $$('.annotated-list li', wrap).forEach((li, i) => {
-      const on = () => pins.forEach((p, j) => p.classList.toggle('is-active', i === j));
-      const off = () => pins.forEach((p) => p.classList.remove('is-active'));
-      li.addEventListener('pointerenter', on);
-      li.addEventListener('pointerleave', off);
-      li.addEventListener('focusin', on);
-      li.addEventListener('focusout', off);
-    });
-  });
-
-  /* ---------- contact form ---------- */
-  // Delivery is only attempted when the build sets data-endpoint (see site.config.json).
-  // Without it the form runs in a clearly labelled preview mode and never claims anything was sent.
+  /* =======================================================================
+     Contact form. Delivery is only attempted when the build sets data-endpoint
+     (see site.config.json). Without it the form says plainly that nothing was sent.
+     ======================================================================= */
   const form = $('#contact-form');
   if (form) {
-    const label = () => {
-      const intent = ($('input[name="intent"]:checked', form) || {}).value || 'review';
-      const l = $('.btn-label', form);
-      return (l && l.dataset[intent === 'project' ? 'labelProject' : 'labelReview']) || 'Send my request';
-    };
-    const applyIntent = () => {
-      const intent = ($('input[name="intent"]:checked', form) || {}).value || 'review';
-      document.documentElement.dataset.intent = intent;
-      if (!form.classList.contains('is-loading')) $('.btn-label', form).textContent = label();
-    };
-    const wanted = new URLSearchParams(location.search).get('intent');
-    const pre = wanted && $(`input[name="intent"][value="${wanted === 'project' ? 'project' : 'review'}"]`, form);
+    const intentOf = () => ($('input[name="intent"]:checked', form) || {}).value || 'review';
+    const label = () => { const l = $('.btn-label', form); return (l && l.dataset[intentOf() === 'project' ? 'labelProject' : 'labelReview']) || 'Send my request'; };
+    const applyIntent = () => { root.dataset.intent = intentOf(); if (!form.classList.contains('is-loading')) $('.btn-label', form).textContent = label(); };
+    const q = new URLSearchParams(location.search);
+    const pre = q.get('intent') && $(`input[name="intent"][value="${q.get('intent') === 'project' ? 'project' : 'review'}"]`, form);
     if (pre) pre.checked = true;
-    // A site address handed over from a "review my site" field elsewhere fills the website box.
-    const site = new URLSearchParams(location.search).get('website');
+    const site = q.get('website');
     if (site && form.website && !form.website.value) form.website.value = site.slice(0, 200);
     form.addEventListener('change', (e) => { if (e.target.name === 'intent') applyIntent(); });
     applyIntent();
-    const status = $('.form-status', form);
-    const submit = $('button[type="submit"]', form);
+    const status = $('.form-status', form), submit = $('button[type="submit"]', form);
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const URL_RE = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i;
-
     const rules = {
       name: (v) => (!v ? 'Please enter your name.' : v.length > 100 ? 'Please keep your name under 100 characters.' : ''),
       email: (v) => (!v ? 'Please enter your email address so we can reply.' : !EMAIL_RE.test(v) ? 'That email address doesn’t look complete. Please check it.' : ''),
@@ -435,72 +426,47 @@
       website: (v) => (v && !URL_RE.test(v) ? 'Please enter a web address like yourbusiness.com, or leave it blank.' : ''),
       message: (v) => (v.length > 2000 ? `Please shorten this to 2,000 characters (currently ${v.length}).` : ''),
     };
-
-    const showError = (field, msg) => {
-      const err = $(`#${field.id}-error`);
-      field.setAttribute('aria-invalid', msg ? 'true' : 'false');
-      if (err) err.textContent = msg;
-    };
-    const validateField = (field) => {
-      const rule = rules[field.name];
+    const check = (f) => {
+      const rule = rules[f.name];
       if (!rule) return '';
-      const msg = rule(field.value.trim());
-      showError(field, msg);
+      const msg = rule(f.value.trim());
+      f.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      const err = $(`#${f.id}-error`);
+      if (err) err.textContent = msg;
       return msg;
     };
-    const setStatus = (msg, kind) => {
-      status.textContent = msg;
-      status.className = `form-status full${kind ? ' is-' + kind : ''}`;
-    };
+    const setStatus = (msg, kind) => { status.textContent = msg; status.className = `form-status${kind ? ' is-' + kind : ''}`; };
     const setLoading = (on) => {
       submit.disabled = on;
       form.classList.toggle('is-loading', on);
       form.setAttribute('aria-busy', String(on));
       $('.btn-label', submit).textContent = on ? 'Sending…' : label();
     };
-
-    // re-check a field as soon as the visitor fixes it
-    form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') validateField(e.target); });
-    // (No validation on blur: an error appearing as you tap "Send" would shift the button and swallow the tap.)
-
+    form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') check(e.target); });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (form.classList.contains('is-loading')) return;
-      const fields = $$('input, textarea', form).filter((f) => rules[f.name]);
-      const invalid = fields.filter((f) => validateField(f));
-      if (invalid.length) {
-        setStatus(invalid.length === 1 ? 'Please fix the highlighted field.' : `Please fix the ${invalid.length} highlighted fields.`, 'error');
-        invalid[0].focus();
+      const bad = $$('input, textarea', form).filter((f) => rules[f.name] && check(f));
+      if (bad.length) {
+        setStatus(bad.length === 1 ? 'Please fix the highlighted field.' : `Please fix the ${bad.length} highlighted fields.`, 'error');
+        bad[0].focus();
         return;
       }
-
-      // spam trap: real visitors never see or fill this field
-      if ($('.hp input', form).value) { setStatus('', ''); return; }
-
+      if ($('.hp input', form).value) { setStatus('', ''); return; } // spam trap
       const endpoint = (form.dataset.endpoint || '').trim();
-      if (!endpoint) {
-        setStatus('Your entries look good, but this form isn’t connected to an inbox yet, so nothing was sent.', 'info');
-        return;
-      }
-
+      if (!endpoint) { setStatus('Your entries look good, but this form isn’t connected to an inbox yet, so nothing was sent.', 'info'); return; }
       setLoading(true);
       setStatus('Sending your request…', '');
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 15000);
       try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: new FormData(form),
-          signal: controller.signal,
-        });
+        const res = await fetch(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), signal: ctl.signal });
         let data = null;
-        try { data = await res.json(); } catch { /* non-JSON reply counts as failure */ }
-        // Only report success when the service explicitly accepted the request.
+        try { data = await res.json(); } catch (err) { /* a non-JSON reply counts as failure */ }
         if (res.ok && data && data.ok === true) {
           const done = document.createElement('div');
-          done.className = 'form-success full';
-          done.setAttribute('tabindex', '-1');
+          done.className = 'form-success';
+          done.tabIndex = -1;
           done.innerHTML = '<h2>Thanks, your request was received.</h2><p>We’ll reply to the email address you gave us. If you don’t see a reply, please check your spam folder.</p>';
           form.replaceChildren(done);
           done.focus();

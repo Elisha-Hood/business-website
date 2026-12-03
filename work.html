@@ -2,135 +2,136 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Our Work: Website Design Projects | Canton, GA</title>
-  <meta name="description" content="Real website projects for small businesses: the Impressive Finishes redesign and the ProGlide Academy new build, with before-and-afters and the story behind each.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our work | Website projects for small businesses</title>
+  <meta name="description" content="Two real projects, described only with facts the clients have confirmed: a redesign for a painting company and a new site with a paid course for a drone pilot school.">
   <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Our work">
-  <meta property="og:description" content="Real website projects for small businesses: the Impressive Finishes redesign and the ProGlide Academy new build, with before-and-afters and the story behind each.">
+  <meta property="og:title" content="Our work | Website projects for small businesses">
+  <meta property="og:description" content="Two real projects, described only with facts the clients have confirmed: a redesign for a painting company and a new site with a paid course for a drone pilot school.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- build:seo -->
-  <meta name="theme-color" content="#f7f3ec">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f6fb">
   <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/brygada-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+
   <link rel="stylesheet" href="styles.css">
-  <!-- Intro animations only hide content while JS is running; if script.js never starts, everything stays visible. -->
-  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.siteReady)document.documentElement.classList.remove('js')},2500)</script>
+  <script>!function(d){var s=false;try{s=localStorage.getItem('motion')==='paused'}catch(e){}d.className='js'+(s||matchMedia('(prefers-reduced-motion: reduce)').matches?' still':'')}(document.documentElement)</script>
+  <script src="assets/silk.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap">
-      <!-- confirm: business name (the wordmark is provisional until a name is chosen) -->
-      <a class="brand" href="index.html" aria-label="Studio, name to come, home"><img class="brand-mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span>Studio</span> <span class="brand-tbd">Name to come</span></a>
-      <nav class="nav" aria-label="Main">
-        <a href="work.html" aria-current="page">Work</a>
-        <button class="navlink" type="button" popovertarget="svc-menu" aria-expanded="false">Services<span class="caret" aria-hidden="true">▾</span></button>
-        <a href="about.html">Studio</a>
-        <a href="contact.html">Contact</a>
-        <a class="btn" href="contact.html?intent=review">Free website review <span class="arrow" aria-hidden="true">→</span></a>
-      </nav>
-      <a class="btn header-cta" href="contact.html?intent=review">Free review</a>
-    </div>
+<body class="p-work" data-palette="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="silk" aria-hidden="true"></canvas>
+  <header class="top">
+    <!-- confirm: business name (provisional “Studio”, name to come) -->
+    <a class="brand" href="index.html"><img class="mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span class="brand-name">Studio</span><span class="tbd">name to come</span><span class="sr-only">, home</span></a>
+    <nav class="nav" aria-label="Main">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list"><span class="menu-lines" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+      <ul class="nav-list" id="nav-list">
+        <li><a href="work.html" aria-current="page">Work</a></li>
+        <li class="has-sub"><button class="navlink" type="button" aria-expanded="false" popovertarget="svc-menu">Services<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+          <div class="sub" id="svc-menu" popover>
+            <ul aria-label="Services">
+              <li><a href="website-design.html"><span class="sub-t">Website design</span><span class="sub-d">New sites, redesigns and the systems behind them</span></a></li>
+              <li><a href="website-maintenance.html"><span class="sub-t">Maintenance &amp; support</span><span class="sub-d">Updates, fixes, hosting, domains and email</span></a></li>
+            </ul>
+          </div>
+        </li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="motion" type="button" data-motion aria-pressed="false"><span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause motion</span></button>
+    <a class="btn btn-small" href="contact.html?intent=review"><span>Free<span class="wide"> website</span> review</span></a>
+    <span class="progress" aria-hidden="true"></span>
   </header>
-  <div id="svc-menu" class="menu-pop" popover>
-    <a href="website-design.html"><strong>Website design &amp; redesign</strong><span>New sites, and careful rebuilds of old ones</span></a>
-    <a href="website-maintenance.html"><strong>Maintenance &amp; support</strong><span>Updates, fixes and untangling old setups</span></a>
-  </div>
-  <nav class="dock" aria-label="Quick links">
-    <a href="work.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 4v13M8 21h8"/></svg>Work</a>
-    <button type="button" popovertarget="svc-menu" aria-expanded="false" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Services</button>
-    <a href="about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 3-4.5 5.5-4.5S13.2 16 14 19M13 15.2c.9-.5 1.9-.7 3-.7 2.5 0 4.7 1.5 5 4.5"/></svg>Studio</a>
-    <a href="contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Contact</a>
-  </nav>
 
   <main id="main">
     <section class="page-head" aria-labelledby="page-title">
-      <div class="wrap ph-grid">
-        <div>
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Our work</span></nav>
-        <p class="kicker">Our work</p>
-        <h1 id="page-title">Two businesses, <em>before and after.</em></h1>
-        <p class="lede">Every project here is real, and described only with facts the client has confirmed. Pick one to see what they needed, what we built and how it turned out.</p>
-        </div>
-        <div class="ph-art" aria-hidden="true"><div class="phone-pair" data-reveal><img src="assets/work/if-live-home-mobile-390x844@2x.webp" width="780" height="1688" alt="" decoding="async"><img src="assets/work/pg-mobile-390x844@2x.webp" width="780" height="1688" alt="" decoding="async"></div></div>
-      </div>
-    </section>
-    <section class="section tight" aria-label="Projects" style="padding-top:0">
       <div class="wrap">
-        <div class="features">
-          <a class="feature" href="impressive-finishes.html" data-reveal>
-            <div class="feature-media">
-              <img src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w, assets/work/if-live-home-desktop-2400.webp 2400w" sizes="(min-width: 1440px) 1312px, 92vw" width="1600" height="1000" alt="The Impressive Finishes homepage we designed and built" loading="lazy" decoding="async" style="view-transition-name:if-cover">
-              <div class="phone-inset"><img src="assets/work/if-live-home-mobile-390x844@2x.webp" width="780" height="1688" alt="" loading="lazy" decoding="async"></div>
-            </div>
-            <div class="feature-copy">
-              <h2 class="feature-title"><span class="num">01 · Redesign</span>Impressive Finishes</h2>
-              <div>
-                <ul class="chips"><li>Painting contractor</li><li>North Metro Atlanta</li><li class="live">Live</li></ul>
-                <p>A family painting company, in business since 1990, with a website that undersold them. We rebuilt it around their services, their own project photos, and call, text and estimate buttons that never leave the screen.</p>
-                <span class="link">Read the story</span>
-              </div>
-            </div>
-          </a>
-          <a class="feature" href="proglide-academy.html" data-reveal>
-            <div class="feature-media">
-              <img src="assets/work/pg-desktop-1440x900.webp" srcset="assets/work/pg-desktop-720x450.webp 720w, assets/work/pg-desktop-1440x900.webp 1440w" sizes="(min-width: 1440px) 1312px, 92vw" width="1440" height="900" alt="The ProGlide Academy homepage we designed and built" loading="lazy" decoding="async" style="view-transition-name:pg-cover">
-              <div class="phone-inset"><img src="assets/work/pg-mobile-390x844@2x.webp" width="780" height="1688" alt="" loading="lazy" decoding="async"></div>
-            </div>
-            <div class="feature-copy">
-              <h2 class="feature-title"><span class="num">02 · New build</span>ProGlide Academy</h2>
-              <div>
-                <ul class="chips"><li>Drone pilot course</li><li>New website</li><li>Paid course</li></ul>
-                <p>An FAA Part 107 course taught by a working commercial drone pilot, with no website at all. We built one around his own aerial footage, and Samuel built the paid-course experience behind it.</p>
-                <span class="link">Read the story</span>
-              </div>
-            </div>
-          </a>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">Our work</span></li></ol></nav>
+        <div class="page-head-grid">
+          <h1 class="t-mega" id="page-title">Two businesses, <em>before and after.</em></h1>
+          <p class="lede">Every project here is real, and described only with facts the client has confirmed. Pick one to see what they needed, what we built and how it turned out.</p>
         </div>
       </div>
     </section>
 
-    <section class="section cta dark" aria-labelledby="cta-title">
-      <div class="wrap cta-grid">
-        <h2 id="cta-title" data-reveal>Want your business <em>here next?</em></h2>
-        <div data-reveal>
-          <p class="lede">Tell us what you have in mind, or start with a free review of the site you have now.</p>
-          <div class="btn-row"><a class="btn" href="contact.html?intent=review">Get a free website review <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="contact.html?intent=project">Plan a new site</a></div>
+    <section class="wrap projects" aria-label="Projects">
+      <a class="project" href="impressive-finishes.html">
+        <figure class="lit">
+          <div class="lit-light" data-light data-light-soft=".1" data-light-radius=".2"></div>
+          <div class="frame" style="view-transition-name: if-plate"><img src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w" sizes="(max-width: 899px) 92vw, 56vw" width="1600" height="1000" alt="The new Impressive Finishes homepage" decoding="async"></div>
+        </figure>
+        <div>
+          <span class="eyebrow">01 · Redesign</span>
+          <h2 class="t-xl">Impressive Finishes</h2>
+          <ul class="tags" aria-label="About the project"><li>Painting contractor</li><li>North Metro Atlanta</li><li>Live</li></ul>
+          <p>A family painting company, in business since 1990, with a website that undersold them. We rebuilt it around their services, their own project photos, and call, text and estimate buttons that never leave the screen.</p>
+          <span class="link">Read the story</span>
+        </div>
+      </a>
+      <!-- confirm: Robbie Grupp has approved showing ProGlide Academy, its screenshots and the live link as one of our projects -->
+      <a class="project" href="proglide-academy.html">
+        <figure class="lit">
+          <div class="lit-light" data-light data-light-soft=".1" data-light-radius=".2"></div>
+          <div class="frame" style="view-transition-name: pg-plate"><img src="assets/work/pg-desktop-1440x900.webp" srcset="assets/work/pg-desktop-720x450.webp 720w, assets/work/pg-desktop-1440x900.webp 1440w" sizes="(max-width: 899px) 92vw, 56vw" width="1440" height="900" alt="The ProGlide Academy homepage, with drone footage behind a viewfinder overlay" loading="lazy" decoding="async"></div>
+        </figure>
+        <div>
+          <span class="eyebrow">02 · New build</span>
+          <h2 class="t-xl">ProGlide Academy</h2>
+          <ul class="tags" aria-label="About the project"><li>Drone pilot course</li><li>New website</li><li>Paid course</li></ul>
+          <p>An FAA Part 107 course taught by a working commercial drone pilot, with no website at all. We built one around the instructor’s own aerial footage, and Samuel built the paid-course experience behind it.</p>
+          <span class="link">Read the story</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="finale" aria-labelledby="finale-title">
+      <div class="finale-light" data-light data-light-soft=".14" data-light-radius=".12" data-light-night="1" data-light-flow=".8"></div>
+      <div class="wrap finale-grid">
+        <h2 class="t-xl" id="finale-title" data-rise>Want your business <em>here next?</em></h2>
+        <div>
+          <p>Tell us what you have in mind, or start with a free review of the site you have now. A person looks at it on a phone and a computer, and you keep the suggestions whatever you decide.</p>
+          <form class="ask" action="contact.html" method="get">
+            <input type="hidden" name="intent" value="review">
+            <label for="ask-site">Your website address</label>
+            <div class="ask-row">
+              <input id="ask-site" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" spellcheck="false">
+              <button class="btn btn-light" type="submit">Ask for a review</button>
+            </div>
+          </form>
+          <p class="small">No website yet? <a class="link" href="contact.html?intent=project">Tell us about the business instead.</a></p>
         </div>
       </div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="foot-grid">
-        <div class="foot-about">
-          <a class="brand" href="index.html" aria-label="Studio, home"><img class="brand-mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span>Studio</span></a>
-          <p style="margin-top:20px">A two-person web studio in Canton, Georgia. We design and build websites for small businesses across Cherokee County and Metro Atlanta, and for owners anywhere we can work with remotely.</p>
-          <a class="link" href="contact.html?intent=review">Get a free website review</a>
-        </div>
-        <div>
-          <h2>Studio</h2>
-          <ul><li><a href="work.html">Our work</a></li><li><a href="about.html">About the studio</a></li><li><a href="contact.html">Contact</a></li></ul>
-        </div>
-        <div>
-          <h2>Services</h2>
-          <ul><li><a href="website-design.html">Website design &amp; redesign</a></li><li><a href="website-maintenance.html">Maintenance &amp; support</a></li><li><a href="website-maintenance.html#untangle">Domains, hosting &amp; email</a></li></ul>
-        </div>
+  <footer class="foot">
+    <div class="foot-light" data-light data-light-soft=".08" data-light-radius="0" data-light-night="1" data-light-flow=".4"></div>
+    <div class="wrap foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img class="mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span class="brand-name">Studio</span><span class="sr-only">, home</span></a>
+        <p>A two-person web studio in Canton, Georgia. Websites for small businesses across Cherokee County and Metro Atlanta, and for owners anywhere we can work with remotely.</p>
       </div>
-      <div class="foot-base">
-        <span>© <span data-year>2026</span> · Canton, Georgia</span>
-        <!-- preview-only:start -->
-        <span>Preview build, not the live site</span>
-        <!-- preview-only:end -->
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="work.html">Our work</a></li>
+          <li><a href="website-design.html">Website design</a></li>
+          <li><a href="website-maintenance.html">Maintenance &amp; support</a></li>
+          <li><a href="about.html">About the studio</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="foot-end">
+        <a class="link" href="contact.html?intent=review">Get a free website review</a>
+        <button class="link-btn" type="button" data-motion-text>Pause motion</button>
       </div>
     </div>
+    <!-- preview-only:start -->
+    <p class="wrap foot-small">Preview build. Not the live site, and the studio name is still to come.</p>
+    <!-- preview-only:end -->
   </footer>
-  <script src="script.js" defer></script>
 </body>
 </html>

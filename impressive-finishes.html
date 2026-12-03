@@ -2,192 +2,228 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Impressive Finishes Website Redesign | Case Study</title>
-  <meta name="description" content="How we rebuilt the website for Impressive Finishes, a family-owned painting company in North Metro Atlanta: a page for every service, their own project gallery and easier estimate requests.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impressive Finishes website redesign | Case study</title>
+  <meta name="description" content="How we redesigned and rebuilt the website for Impressive Finishes, a family-owned painting company in North Metro Atlanta, and moved it without losing what worked.">
   <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Impressive Finishes: website redesign">
-  <meta property="og:description" content="How we rebuilt the website for Impressive Finishes, a family-owned painting company in North Metro Atlanta: a page for every service, their own project gallery and easier estimate requests.">
+  <meta property="og:title" content="Impressive Finishes website redesign | Case study">
+  <meta property="og:description" content="How we redesigned and rebuilt the website for Impressive Finishes, a family-owned painting company in North Metro Atlanta, and moved it without losing what worked.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- build:seo -->
-  <meta name="theme-color" content="#f7f3ec">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f6fb">
   <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/brygada-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+
   <link rel="stylesheet" href="styles.css">
-  <!-- Intro animations only hide content while JS is running; if script.js never starts, everything stays visible. -->
-  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.siteReady)document.documentElement.classList.remove('js')},2500)</script>
+  <script>!function(d){var s=false;try{s=localStorage.getItem('motion')==='paused'}catch(e){}d.className='js'+(s||matchMedia('(prefers-reduced-motion: reduce)').matches?' still':'')}(document.documentElement)</script>
+  <script src="assets/silk.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap">
-      <!-- confirm: business name (the wordmark is provisional until a name is chosen) -->
-      <a class="brand" href="index.html" aria-label="Studio, name to come, home"><img class="brand-mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span>Studio</span> <span class="brand-tbd">Name to come</span></a>
-      <nav class="nav" aria-label="Main">
-        <a href="work.html" aria-current="page">Work</a>
-        <button class="navlink" type="button" popovertarget="svc-menu" aria-expanded="false">Services<span class="caret" aria-hidden="true">▾</span></button>
-        <a href="about.html">Studio</a>
-        <a href="contact.html">Contact</a>
-        <a class="btn" href="contact.html?intent=review">Free website review <span class="arrow" aria-hidden="true">→</span></a>
-      </nav>
-      <a class="btn header-cta" href="contact.html?intent=review">Free review</a>
-    </div>
+<body class="p-case-if" data-palette="if">
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="silk" aria-hidden="true"></canvas>
+  <header class="top">
+    <!-- confirm: business name (provisional “Studio”, name to come) -->
+    <a class="brand" href="index.html"><img class="mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span class="brand-name">Studio</span><span class="tbd">name to come</span><span class="sr-only">, home</span></a>
+    <nav class="nav" aria-label="Main">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list"><span class="menu-lines" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+      <ul class="nav-list" id="nav-list">
+        <li><a href="work.html" aria-current="page">Work</a></li>
+        <li class="has-sub"><button class="navlink" type="button" aria-expanded="false" popovertarget="svc-menu">Services<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+          <div class="sub" id="svc-menu" popover>
+            <ul aria-label="Services">
+              <li><a href="website-design.html"><span class="sub-t">Website design</span><span class="sub-d">New sites, redesigns and the systems behind them</span></a></li>
+              <li><a href="website-maintenance.html"><span class="sub-t">Maintenance &amp; support</span><span class="sub-d">Updates, fixes, hosting, domains and email</span></a></li>
+            </ul>
+          </div>
+        </li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="motion" type="button" data-motion aria-pressed="false"><span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause motion</span></button>
+    <a class="btn btn-small" href="contact.html?intent=review"><span>Free<span class="wide"> website</span> review</span></a>
+    <span class="progress" aria-hidden="true"></span>
   </header>
-  <div id="svc-menu" class="menu-pop" popover>
-    <a href="website-design.html"><strong>Website design &amp; redesign</strong><span>New sites, and careful rebuilds of old ones</span></a>
-    <a href="website-maintenance.html"><strong>Maintenance &amp; support</strong><span>Updates, fixes and untangling old setups</span></a>
-  </div>
-  <nav class="dock" aria-label="Quick links">
-    <a href="work.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 4v13M8 21h8"/></svg>Work</a>
-    <button type="button" popovertarget="svc-menu" aria-expanded="false" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Services</button>
-    <a href="about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 3-4.5 5.5-4.5S13.2 16 14 19M13 15.2c.9-.5 1.9-.7 3-.7 2.5 0 4.7 1.5 5 4.5"/></svg>Studio</a>
-    <a href="contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Contact</a>
-  </nav>
 
   <main id="main">
-    <section class="case-head" aria-labelledby="page-title">
+    <section class="page-head" aria-labelledby="page-title">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="work.html">Our work</a><span aria-hidden="true">/</span><span aria-current="page">Impressive Finishes</span></nav>
-        <p class="kicker">Redesign · Live</p>
-        <h1 id="page-title">Impressive Finishes</h1>
-        <dl class="case-meta">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="work.html">Our work</a></li><li><span aria-current="page">Impressive Finishes</span></li></ol></nav>
+        <div class="page-head-grid">
+          <div>
+            <span class="eyebrow">Redesign · Live</span>
+            <h1 class="t-mega" id="page-title">Impressive Finishes</h1>
+          </div>
+          <p class="lede">A website that finally matches the quality of the work: a family painting company, in business since 1990, rebuilt around their services and their own photos.</p>
+        </div>
+        <figure class="lit cover">
+          <div class="lit-light" data-light data-light-soft=".1" data-light-radius=".25"></div>
+          <div class="frame" style="view-transition-name: if-plate"><img src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w, assets/work/if-live-home-desktop-2400.webp 2400w" sizes="(min-width: 1440px) 1320px, 92vw" width="1600" height="1000" alt="The redesigned Impressive Finishes homepage" fetchpriority="high" decoding="async"></div>
+        </figure>
+        <dl class="facts">
           <div><dt>Client</dt><dd>Family-owned painting company</dd></div>
           <div><dt>Where</dt><dd>North Metro Atlanta, since 1990</dd></div>
           <div><dt>What we did</dt><dd>Redesign, rebuild &amp; site move</dd></div>
-          <div><dt>Status</dt><dd><a class="link" href="https://impressivefinishes.com/" target="_blank" rel="noopener">Live<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
+          <div><dt>Status</dt><dd><a class="link" href="https://impressivefinishes.com" target="_blank" rel="noopener">Live<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
         </dl>
-        <div class="case-cover"><img src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w, assets/work/if-live-home-desktop-2400.webp 2400w" sizes="(min-width: 1440px) 1312px, 92vw" width="1600" height="1000" alt="The redesigned Impressive Finishes homepage" loading="eager" decoding="async" style="view-transition-name:if-cover"></div>
       </div>
     </section>
 
-    <section class="section mist" aria-label="Summary">
-      <div class="wrap"><p class="case-intro" data-reveal>A website that finally matches the quality of the work.</p></div>
-    </section>
-
-    <section class="section" aria-labelledby="start-title">
-      <div class="wrap">
-        <div class="section-head split">
-          <div><p class="kicker">01 · Where it started</p><h2 id="start-title" data-reveal>A good company with a site that undersold it.</h2></div>
-          <p class="lede" data-reveal>Their WordPress site had a single Services page, an opening screen with no phone number, and an FAQ that lived at a page called /home-2/.</p>
+    <section class="band" aria-labelledby="start-title">
+      <div class="wrap split">
+        <div class="sticky">
+          <span class="eyebrow">01 · Where it started</span>
+          <h2 class="t-lg" id="start-title" data-rise>A good company with a site that <em>undersold it.</em></h2>
+          <p class="intro-p">Their WordPress site had a single Services page, an opening screen with no phone number, and an FAQ that lived at a page called /home-2/.</p>
+          <ol class="numbered one">
+            <li><b>No phone number up top</b>The first screen never told you how to call.</li>
+            <li><b>A headline fighting its background</b>Text in a see-through panel, laid over a photo of a house.</li>
+            <li><b>One generic button</b>“Contact Us Today”, with nothing to say what happens next.</li>
+          </ol>
         </div>
-        
-        <div class="annotated" data-annotated>
-          <div class="annotated-shot" data-reveal><img src="assets/work/if-before-desktop-1440x900.webp" srcset="assets/work/if-before-desktop-720x450.webp 720w, assets/work/if-before-desktop-1440x900.webp 1440w" sizes="(min-width: 1000px) 58vw, 92vw" width="1440" height="900" alt="The previous Impressive Finishes homepage: a headline in a translucent panel over a photo of a house" loading="lazy" decoding="async"><div class="pins" aria-hidden="true" style="transform:none"><div class="pin" style="--x:84%;--y:6%"><span class="pin-dot">1</span></div><div class="pin" style="--x:50%;--y:38%"><span class="pin-dot">2</span></div><div class="pin" style="--x:50%;--y:58%"><span class="pin-dot">3</span></div></div></div>
-          <ol class="annotated-list" aria-label="What we noticed"><li tabindex="0"><span class="n" aria-hidden="true">1</span><span><strong>No phone number up top</strong><span class="t">The first screen never told you how to call.</span></span></li><li tabindex="0"><span class="n" aria-hidden="true">2</span><span><strong>A headline fighting its background</strong><span class="t">Text in a see-through panel, laid over a photo of a house.</span></span></li><li tabindex="0"><span class="n" aria-hidden="true">3</span><span><strong>One generic button</strong><span class="t">“Contact Us Today”, with nothing to say what happens next.</span></span></li></ol>
-        </div>
+        <figure class="lit">
+          <div class="lit-light" data-light data-light-soft=".1" data-light-radius=".2" data-light-calm=".5" data-light-flow=".4"></div>
+          <div class="frame tilt"><img src="assets/work/if-before-desktop-1440x900.webp" srcset="assets/work/if-before-desktop-720x450.webp 720w, assets/work/if-before-desktop-1440x900.webp 1440w" sizes="(max-width: 899px) 92vw, 56vw" width="1440" height="900" alt="The previous Impressive Finishes homepage: a headline in a translucent panel over a photo of a house" loading="lazy" decoding="async"><ol class="pins-static" aria-hidden="true"><li style="--x:84;--y:6">1</li><li style="--x:50;--y:38">2</li><li style="--x:50;--y:58">3</li></ol></div>
+          <figcaption>Their previous homepage, captured just before launch. The numbers match the list.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="section linen" aria-labelledby="built-title">
+    <section class="band" aria-labelledby="built-title">
       <div class="wrap">
-        <div class="section-head split">
-          <div><p class="kicker">02 · What we built</p><h2 id="built-title" data-reveal>Built around how homeowners actually <em>choose a painter.</em></h2></div>
-          <p class="lede" data-reveal>See the work, find the service, ask for an estimate. Every page is built to make those three steps easy.</p>
+        <div class="work-head">
+          <div>
+            <span class="eyebrow">02 · What we built</span>
+            <h2 class="t-lg" id="built-title" data-rise>Built around how homeowners <em>actually choose a painter.</em></h2>
+          </div>
+          <p>See the work, find the service, ask for an estimate. Every page is built to make those three steps easy. Step through the site, chapter by chapter.</p>
         </div>
-        
-        <div class="story">
-          <div class="story-screen" aria-hidden="true"><div class="frame"><figure class=" is-active"><img src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w, assets/work/if-live-home-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The new Impressive Finishes homepage" loading="lazy" decoding="async"><figcaption>Homepage</figcaption></figure><figure class=""><img src="assets/work/if-live-services-desktop-1600.webp" srcset="assets/work/if-live-services-desktop-960.webp 960w, assets/work/if-live-services-desktop-1600.webp 1600w, assets/work/if-live-services-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The services section, with a card for each service" loading="lazy" decoding="async"><figcaption>Services</figcaption></figure><figure class=""><img src="assets/work/if-live-gallery-desktop-1600.webp" srcset="assets/work/if-live-gallery-desktop-960.webp 960w, assets/work/if-live-gallery-desktop-1600.webp 1600w, assets/work/if-live-gallery-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The project gallery with filter buttons" loading="lazy" decoding="async"><figcaption>Project gallery</figcaption></figure><figure class=""><img src="assets/work/if-live-estimate-desktop-1600.webp" srcset="assets/work/if-live-estimate-desktop-960.webp 960w, assets/work/if-live-estimate-desktop-1600.webp 1600w, assets/work/if-live-estimate-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The estimate request form beside a “What happens next” list" loading="lazy" decoding="async"><figcaption>Estimate request</figcaption></figure><figure class="phone-fig"><img src="assets/work/if-live-services-mobile-390x844@2x.webp" width="780" height="1688" alt="The new site on a phone, with Call, Text and Free Estimate buttons at the bottom of the screen" loading="lazy" decoding="async"><figcaption>On a phone</figcaption></figure></div><p class="story-count" aria-hidden="true"><b>01</b><span class="bar"><i></i></span><span class="lbl">Homepage</span></p></div>
-          <div class="story-steps"><div class="story-step" data-fig="0"><span class="num">01</span><h3>The first impression</h3><p>The opening screen says what the company does and where, with the phone number and a “Get a Free Estimate” button in the header. Deep green and cream suit an established family business.</p><figure class=""><img src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w, assets/work/if-live-home-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The new Impressive Finishes homepage" loading="lazy" decoding="async"></figure></div><div class="story-step" data-fig="1"><span class="num">02</span><h3>One page for each service</h3><p>Interior painting, exterior painting, drywall and carpentry repair, and deck and fence staining each have their own page with photos, process and FAQs, so a homeowner can go straight to the job they need.</p><figure class=""><img src="assets/work/if-live-services-desktop-1600.webp" srcset="assets/work/if-live-services-desktop-960.webp 960w, assets/work/if-live-services-desktop-1600.webp 1600w, assets/work/if-live-services-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The services section, with a card for each service" loading="lazy" decoding="async"></figure></div><div class="story-step" data-fig="2"><span class="num">03</span><h3>Their own work, front and center</h3><p>A gallery of the company’s own project photos that visitors can filter by exteriors, interiors, and decks and porches, with a larger view of each photo.</p><figure class=""><img src="assets/work/if-live-gallery-desktop-1600.webp" srcset="assets/work/if-live-gallery-desktop-960.webp 960w, assets/work/if-live-gallery-desktop-1600.webp 1600w, assets/work/if-live-gallery-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The project gallery with filter buttons" loading="lazy" decoding="async"></figure></div><div class="story-step" data-fig="3"><span class="num">04</span><h3>An estimate request that’s easy to finish</h3><p>Five required fields, a “What happens next” list beside the form, and a confirmation only once the request has actually been delivered.</p><figure class=""><img src="assets/work/if-live-estimate-desktop-1600.webp" srcset="assets/work/if-live-estimate-desktop-960.webp 960w, assets/work/if-live-estimate-desktop-1600.webp 1600w, assets/work/if-live-estimate-desktop-2400.webp 2400w" sizes="(min-width: 1000px) 55vw, 92vw" width="1600" height="1000" alt="The estimate request form beside a “What happens next” list" loading="lazy" decoding="async"></figure></div><div class="story-step" data-fig="4"><span class="num">05</span><h3>Call, text or ask for an estimate from any page</h3><p>The old phone view led with a large text panel and one “Contact Us Today” button. Now Call, Text and Free Estimate stay at the bottom of the screen on every page.</p><figure class="phone-fig"><img src="assets/work/if-live-services-mobile-390x844@2x.webp" width="780" height="1688" alt="The new site on a phone, with Call, Text and Free Estimate buttons at the bottom of the screen" loading="lazy" decoding="async"></figure></div></div>
+        <div class="reel" data-reel data-reel-only="if">
+          <div class="reel-side">
+            <ol class="chapters" data-chapters></ol>
+          </div>
+          <figure class="plate-wrap">
+            <div class="plate-light" data-light data-light-soft=".13" data-light-radius=".2" data-light-flow=".7"></div>
+            <div class="plate" data-plate></div>
+            <figcaption class="plate-cap" data-plate-cap aria-live="polite"></figcaption>
+            <div class="plate-nav">
+              <button type="button" class="round" data-step="-1" aria-label="Previous chapter"><span aria-hidden="true">←</span></button>
+              <span class="plate-count" data-count></span>
+              <button type="button" class="round" data-step="1" aria-label="Next chapter"><span aria-hidden="true">→</span></button>
+            </div>
+          </figure>
         </div>
+        <ol class="numbered reel-nojs">
+          <li><b>The first impression</b>The opening screen says what the company does and where, with the phone number and a “Get a Free Estimate” button in the header.</li>
+          <li><b>One page for each service</b>Interior painting, exterior painting, drywall and carpentry repair, and deck and fence staining each have their own page.</li>
+          <li><b>Their own work, front and center</b>A gallery of the company’s own project photos, filtered by exteriors, interiors, and decks and porches.</li>
+          <li><b>An estimate request that’s easy to finish</b>Five required fields and a “What happens next” list beside the form.</li>
+        </ol>
       </div>
     </section>
 
-    <section class="section dark" aria-labelledby="compare-title">
+    <section class="band" aria-labelledby="compare-title">
       <div class="wrap">
-        <div class="section-head split">
-          <div><p class="kicker">03 · Before &amp; after</p><h2 id="compare-title" data-reveal>Drag the <em>line.</em></h2></div>
-          <p class="lede" data-reveal>Their previous site, captured just before launch, against the new one as it’s live today.</p>
-        </div>
-        
-        <div class="compare" role="group" aria-label="Compare the old and new Impressive Finishes homepage" data-reveal>
-          <input class="sr-only compare-range" type="range" min="0" max="100" value="50" aria-label="Compare the old and new Impressive Finishes homepage. Higher shows more of the new site.">
-          <div class="screen">
-            <img class="before" src="assets/work/if-before-desktop-1440x900.webp" srcset="assets/work/if-before-desktop-720x450.webp 720w, assets/work/if-before-desktop-1440x900.webp 1440w" sizes="(min-width: 1440px) 1312px, 92vw" width="1440" height="900" alt="Before: the previous WordPress homepage" loading="lazy" decoding="async">
-            <img class="after" src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w, assets/work/if-live-home-desktop-2400.webp 2400w" sizes="(min-width: 1440px) 1312px, 92vw" width="1600" height="1000" alt="After: the new homepage" loading="lazy" decoding="async">
-            <span class="tag tag-after">After · live site</span><span class="tag tag-before">Before · old site</span>
-            <span class="seam-line" aria-hidden="true"></span><span class="seam-knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+        <span class="eyebrow">03 · Before &amp; after</span>
+        <h2 class="t-lg" id="compare-title" data-rise>Drag the line.</h2>
+        <p class="intro-p">Their previous site, captured just before launch, against the new one as it’s live today.</p>
+        <div class="lit" style="margin-top:clamp(28px,5vh,52px)">
+          <div class="lit-light" data-light data-light-soft=".1" data-light-radius=".25" data-light-flow=".5"></div>
+          <div class="cmp cmp-wide" data-sweep style="--p:50">
+            <img class="cmp-after" src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w, assets/work/if-live-home-desktop-2400.webp 2400w" sizes="(min-width: 1440px) 1320px, 92vw" width="1600" height="1000" alt="After: the new homepage" loading="lazy" decoding="async">
+            <div class="cmp-before"><img src="assets/work/if-before-desktop-1440x900.webp" srcset="assets/work/if-before-desktop-720x450.webp 720w, assets/work/if-before-desktop-1440x900.webp 1440w" sizes="(min-width: 1440px) 1320px, 92vw" width="1440" height="900" alt="Before: the previous WordPress homepage" loading="lazy" decoding="async"></div>
+            <span class="tag tag-b">Old site</span><span class="tag tag-a">New site</span>
+            <div class="cmp-seam" aria-hidden="true"><span class="cmp-knob"></span></div>
+            <label class="sr-only" for="if-seam">Compare the old and new Impressive Finishes homepage. Left arrow shows more of the old site, right arrow more of the new one.</label>
+            <input class="cmp-range" id="if-seam" type="range" min="0" max="100" value="50">
           </div>
         </div>
-        <p class="compare-caption"><span>Real browser screenshots, resized only.</span><span class="stage-hint" aria-hidden="true"><b>Drag</b> or tap to compare</span></p>
-        <div class="phones" style="margin-top:clamp(72px,10vw,140px)" data-reveal>
-          <figure><img src="assets/work/if-before-mobile-390x844@2x.webp" width="780" height="1688" alt="The old site on a phone: a large text panel and one Contact Us Today button" loading="lazy" decoding="async"><figcaption>Before · on a phone</figcaption></figure>
-          <figure><img src="assets/work/if-live-home-mobile-390x844@2x.webp" width="780" height="1688" alt="The new site on a phone: a clear headline with Call, Text and Free Estimate buttons fixed at the bottom" loading="lazy" decoding="async"><figcaption>After · on a phone</figcaption></figure>
+        <p class="cmp-foot"><span>Real browser screenshots, resized only.</span><span>Drag, tap or use the arrow keys to compare.</span></p>
+        <div class="phones">
+          <figure><div class="ph"><img src="assets/work/if-before-mobile-390x844@2x.webp" width="780" height="1688" alt="The old site on a phone: a large text panel and one Contact Us Today button" loading="lazy" decoding="async"></div><figcaption>Before, on a phone</figcaption></figure>
+          <figure><div class="ph"><img src="assets/work/if-live-home-mobile-390x844@2x.webp" width="780" height="1688" alt="The new site on a phone: a clear headline with Call, Text and Free Estimate buttons fixed at the bottom" loading="lazy" decoding="async"></div><figcaption>After, on a phone</figcaption></figure>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="launch-title">
-      <div class="wrap cols">
-        <div class="sticky"><p class="kicker">04 · Launch</p><h2 id="launch-title" data-reveal>Moved without losing what worked.</h2></div>
-        <div class="prose" data-reveal>
-          <p>We moved the site from WordPress to new hosting, kept their Google business email working through the switch, and redirected old addresses, including a broken homepage link, to the right new pages.</p>
-          <ul class="list marks" style="margin-top:32px">
-            <li><span class="num">01</span><span><strong>Organized services</strong><span class="t">A page for each main service, plus a services overview, project gallery, service areas, FAQ, about and contact pages.</span></span></li>
-            <li><span class="num">02</span><span><strong>Easier on phones</strong><span class="t">Call, text and estimate buttons in reach on every page, and a skip-to-content link for keyboard users.</span></span></li>
-            <li><span class="num">03</span><span><strong>A careful move</strong><span class="t">Old addresses redirect to their new pages, and the company’s email stayed in place.</span></span></li>
-          </ul>
+    <section class="band" aria-labelledby="launch-title">
+      <div class="wrap split">
+        <div>
+          <span class="eyebrow">04 · Launch</span>
+          <h2 class="t-lg" id="launch-title" data-rise>Moved without losing <em>what worked.</em></h2>
+          <p class="intro-p">We moved the site from WordPress to new hosting, kept their Google business email working through the switch, and redirected old addresses, including a broken homepage link, to the right new pages.</p>
         </div>
+        <ol class="numbered one">
+          <li><b>Organized services</b>A page for each main service, plus a services overview, project gallery, service areas, FAQ, about and contact pages.</li>
+          <li><b>Easier on phones</b>Call, text and estimate buttons in reach on every page, and a skip-to-content link for keyboard users.</li>
+          <li><b>A careful move</b>Old addresses redirect to their new pages, and the company’s email stayed in place.</li>
+        </ol>
       </div>
     </section>
 
-    <section class="section mist" aria-labelledby="result-title">
+    <section class="band" aria-labelledby="result-title">
       <div class="wrap">
-        <p class="kicker">05 · What happened</p>
-        <h2 id="result-title" class="sr-only">What happened</h2>
-        <div class="result" data-reveal>
-                    <div>
-            <p class="case-intro" style="max-width:none">The owner reported two leads within the first few days after launch.</p>
-            <p class="fine">That’s what the owner told us. It’s an early sign, not a statistic, and we don’t claim more than that: not where the leads came from, or that the redesign alone brought them in.</p>
-          </div>
+        <span class="eyebrow">05 · What happened</span>
+        <h2 class="sr-only" id="result-title">What happened</h2>
+        <div class="said">
+          <p class="t-lg">The owner reported two leads within the first few days after launch.</p>
+          <p class="small">That’s what the owner told us. It’s an early sign, not a statistic, and we don’t claim more than that: not where the leads came from, or that the redesign alone brought them in.</p>
+          <p class="small"><a class="link" href="https://impressivefinishes.com" target="_blank" rel="noopener">Visit impressivefinishes.com<span class="sr-only"> (opens in a new tab)</span></a></p>
         </div>
-        <p style="margin-top:40px"><a class="link" href="https://impressivefinishes.com/" target="_blank" rel="noopener">Visit impressivefinishes.com<span class="sr-only"> (opens in a new tab)</span></a></p>
       </div>
     </section>
 
-    <div class="wrap">
-      <a class="next-project" href="proglide-academy.html"><p class="kicker">Next project</p><span class="t"><span>ProGlide Academy</span><span aria-hidden="true">→</span></span></a>
-    </div>
+    <!-- confirm: Robbie Grupp has approved showing ProGlide Academy, its screenshots and the live link as one of our projects -->
+    <nav class="wrap band-tight" aria-label="Next project">
+      <a class="next" href="proglide-academy.html"><img src="assets/work/pg-thumb-176x110.webp" width="176" height="110" alt=""><span><small>Next project</small><span class="t-lg">ProGlide Academy</span></span></a>
+    </nav>
 
-    <section class="section cta dark" aria-labelledby="cta-title">
-      <div class="wrap cta-grid">
-        <h2 id="cta-title" data-reveal>Does your site undersell <em>your work?</em></h2>
-        <div data-reveal>
-          <p class="lede">Send it over. We’ll look at it on a phone and a computer and tell you what we’d change first.</p>
-          <div class="btn-row"><a class="btn" href="contact.html?intent=review">Get a free website review <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="contact.html?intent=project">Plan a new site</a></div>
+    <section class="finale" aria-labelledby="finale-title">
+      <div class="finale-light" data-light data-light-soft=".14" data-light-radius=".12" data-light-night="1" data-light-flow=".8"></div>
+      <div class="wrap finale-grid">
+        <h2 class="t-xl" id="finale-title" data-rise>Does your site <em>undersell your work?</em></h2>
+        <div>
+          <p>Send it over. We’ll look at it on a phone and a computer and tell you what we’d change first.</p>
+          <form class="ask" action="contact.html" method="get">
+            <input type="hidden" name="intent" value="review">
+            <label for="ask-site">Your website address</label>
+            <div class="ask-row">
+              <input id="ask-site" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" spellcheck="false">
+              <button class="btn btn-light" type="submit">Ask for a review</button>
+            </div>
+          </form>
+          <p class="small">No website yet? <a class="link" href="contact.html?intent=project">Tell us about the business instead.</a></p>
         </div>
       </div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="foot-grid">
-        <div class="foot-about">
-          <a class="brand" href="index.html" aria-label="Studio, home"><img class="brand-mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span>Studio</span></a>
-          <p style="margin-top:20px">A two-person web studio in Canton, Georgia. We design and build websites for small businesses across Cherokee County and Metro Atlanta, and for owners anywhere we can work with remotely.</p>
-          <a class="link" href="contact.html?intent=review">Get a free website review</a>
-        </div>
-        <div>
-          <h2>Studio</h2>
-          <ul><li><a href="work.html">Our work</a></li><li><a href="about.html">About the studio</a></li><li><a href="contact.html">Contact</a></li></ul>
-        </div>
-        <div>
-          <h2>Services</h2>
-          <ul><li><a href="website-design.html">Website design &amp; redesign</a></li><li><a href="website-maintenance.html">Maintenance &amp; support</a></li><li><a href="website-maintenance.html#untangle">Domains, hosting &amp; email</a></li></ul>
-        </div>
+  <footer class="foot">
+    <div class="foot-light" data-light data-light-soft=".08" data-light-radius="0" data-light-night="1" data-light-flow=".4"></div>
+    <div class="wrap foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img class="mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span class="brand-name">Studio</span><span class="sr-only">, home</span></a>
+        <p>A two-person web studio in Canton, Georgia. Websites for small businesses across Cherokee County and Metro Atlanta, and for owners anywhere we can work with remotely.</p>
       </div>
-      <div class="foot-base">
-        <span>© <span data-year>2026</span> · Canton, Georgia</span>
-        <!-- preview-only:start -->
-        <span>Preview build, not the live site</span>
-        <!-- preview-only:end -->
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="work.html">Our work</a></li>
+          <li><a href="website-design.html">Website design</a></li>
+          <li><a href="website-maintenance.html">Maintenance &amp; support</a></li>
+          <li><a href="about.html">About the studio</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="foot-end">
+        <a class="link" href="contact.html?intent=review">Get a free website review</a>
+        <button class="link-btn" type="button" data-motion-text>Pause motion</button>
       </div>
     </div>
+    <!-- preview-only:start -->
+    <p class="wrap foot-small">Preview build. Not the live site, and the studio name is still to come.</p>
+    <!-- preview-only:end -->
   </footer>
-  <script src="script.js" defer></script>
 </body>
 </html>
