@@ -150,10 +150,13 @@ void main(){
       const vis = [];
       for (const t of tracked) {
         const r = t.el.getBoundingClientRect();
-        const pad = t.soft * vh;
+        const pad = 1.6 * t.soft * vh; // the feather reaches ~1.5 x soft x vh past the rect
         if (r.bottom < -pad || r.top > vh + pad || r.width === 0) continue;
-        vis.push([t, r]);
+        // how far the pool (with its feather) is from the viewport: 0 when it overlaps
+        vis.push([t, r, Math.max(0, r.top - vh, -r.bottom) / pad]);
       }
+      // more pools near the screen than the shader takes: keep the ones nearest the viewport, not the first in the page
+      if (vis.length > MAX) vis.sort((a, b) => a[2] - b[2]);
       P.fill(0); Q.fill(0); S.fill(0);
       let flow = 0;
       vis.slice(0, MAX).forEach(([t, r], i) => {
