@@ -1,6 +1,6 @@
 # Launch checklist
 
-The refined site is live on `main` (GitHub Pages, deployed straight from the branch root) as of 2026-11-09, **with indexing still switched off**: every page carries `noindex`, and the contact form says plainly that it isn't connected. Use this checklist to finish the launch properly: confirm the remaining details, connect the form, and only then enable indexing.
+`main` serves the previous design (GitHub Pages, deployed straight from the branch root) **with indexing switched off**. The redesign lives on `redesign-v2` and is not merged; see [`REDESIGN-V2.md`](REDESIGN-V2.md). Both carry `noindex` on every page, and the contact form says plainly that it isn't connected. Once the owner approves merging the redesign, use this checklist to finish the launch properly: confirm the remaining details (including the business name), connect the form, and only then enable indexing.
 
 ## 1. Confirm details
 Work through [`CONFIRM-BEFORE-LAUNCH.md`](CONFIRM-BEFORE-LAUNCH.md). Update the copy, then remove each `<!-- confirm: … -->` comment from the page source.
@@ -33,7 +33,7 @@ If you use a custom domain, add it in Settings → Pages and at your DNS provide
 
 ## 4. Verify on the live site
 - [ ] View source on each page: **no** `noindex` meta tag (except `404.html`), and `<link rel="canonical">` points at the confirmed domain with the right path.
-- [ ] `https://…/sitemap.xml` lists only the five real pages, all on the confirmed domain, and each returns 200.
+- [ ] `https://…/sitemap.xml` lists only the real pages (8 on `redesign-v2`: every page except `404.html`), all on the confirmed domain, and each returns 200.
 - [ ] `robots.txt` at the domain root allows crawling and references the sitemap.
 - [ ] `curl -I https://…/` shows no `X-Robots-Tag: noindex`.
 - [ ] Share preview (`og:image`, title, description) looks right, e.g. by pasting a URL into a messaging app.

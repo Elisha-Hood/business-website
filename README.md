@@ -28,7 +28,7 @@ The business name is not chosen yet. The header shows a provisional “Studio”
 ## Branches and deployment
 
 - **Production** is GitHub Pages, deployed from `main` (classic “deploy from branch”) to `https://elisha-hood.github.io/business-website/`. GitHub Pages only builds its configured source branch, so pushing other branches does not deploy anything.
-- **`redesign-v2`** holds the complete redesign for review. It must not be merged until the items in [`docs/CONFIRM-BEFORE-LAUNCH.md`](docs/CONFIRM-BEFORE-LAUNCH.md) are settled and the [launch checklist](docs/LAUNCH-CHECKLIST.md) is followed. Don't add workflow files to this branch.
+- **`redesign-v2`** holds the complete redesign for review. It must not be merged until the items in [`docs/CONFIRM-BEFORE-LAUNCH.md`](docs/CONFIRM-BEFORE-LAUNCH.md) are settled and the [launch checklist](docs/LAUNCH-CHECKLIST.md) is followed. Don't add workflow files to this branch. Handoff notes for continuing the redesign (direction, architecture, open issues): [`docs/REDESIGN-V2.md`](docs/REDESIGN-V2.md).
 
 ## Preview vs production
 
