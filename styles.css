@@ -190,8 +190,10 @@ p { max-width: 64ch; }
 .cmp img { width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; -webkit-user-drag: none; }
 .cmp-after { position: absolute; inset: 0; }
 .cmp-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--p) * 1%) 0 0); }
-.cmp-seam { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * 1%); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(19, 20, 58, .15), 0 0 24px rgba(61, 77, 255, .6); }
-.cmp-knob { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff; box-shadow: 0 8px 22px rgba(19, 20, 58, .35); transition: scale .25s var(--ease); }
+/* moved with a transform, so dragging never counts as a layout shift */
+.cmp-seam { position: absolute; inset: 0; translate: calc(var(--p) * 1%) 0; pointer-events: none; }
+.cmp-seam::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(19, 20, 58, .15), 0 0 24px rgba(61, 77, 255, .6); }
+.cmp-knob { position: absolute; top: 50%; left: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff; box-shadow: 0 8px 22px rgba(19, 20, 58, .35); transition: scale .25s var(--ease); }
 .cmp-knob::before, .cmp-knob::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border: solid var(--ink); border-width: 0 0 2px 2px; }
 .cmp-knob::before { left: 10px; rotate: 45deg; } .cmp-knob::after { right: 10px; rotate: -135deg; }
 .cmp:hover .cmp-knob, .cmp.dragging .cmp-knob { scale: 1.1; }
@@ -344,8 +346,10 @@ p { max-width: 64ch; }
 /* ---------- finale and footer: the same silk, at night ---------- */
 .finale, .foot { position: relative; color: #e6e7fb; background: var(--night); }
 .js:not(.no-silk) .finale, .js:not(.no-silk) .foot { background: transparent; }
-.finale-light { position: absolute; inset: 0 0 -2px; }
-.foot-light { position: absolute; inset: -2px 0 -40vh; }
+/* the two night pools overlap, so there is no seam between them */
+.finale-light { position: absolute; inset: 0 0 -30vh; }
+.foot-light { position: absolute; inset: -30vh 0 -40vh; }
+.foot { overflow: clip; }
 .finale { margin-top: clamp(100px, 18vh, 180px); }
 .finale { padding: clamp(110px, 18vh, 220px) 0 clamp(90px, 14vh, 170px); }
 .finale h2, .finale h3 { color: #fff; }

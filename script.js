@@ -21,9 +21,10 @@
   const pagePal = document.body.dataset.palette || 'home';
   let silk = null;
   const canvas = $('canvas.silk');
-  try { if (canvas && window.Silk) silk = window.Silk(canvas, { bg: '#f5f6fb', onLost: () => root.classList.add('no-silk'), onRestored: () => root.classList.remove('no-silk') }); } catch (e) { silk = null; }
-  if (!silk) root.classList.add('no-silk');
-  else {
+  // The light starts after the first paint, so compiling the shader never holds up the content.
+  const bootLight = () => {
+    try { if (canvas && window.Silk) silk = window.Silk(canvas, { bg: '#f5f6fb', onLost: () => root.classList.add('no-silk'), onRestored: () => root.classList.remove('no-silk') }); } catch (e) { silk = null; }
+    if (!silk) { root.classList.add('no-silk'); return; }
     silk.palette(PAL[pagePal] || PAL.home);
     $$('[data-light]').forEach((el) => silk.track(el));
     silk.still = isStill();
@@ -33,7 +34,8 @@
     silk.enter(from[0], from[1], 1700);
     silk.start();
     if (fine.matches) addEventListener('pointermove', (e) => { if (!isStill()) silk.pointer(e.clientX / innerWidth, e.clientY / innerHeight); }, { passive: true });
-  }
+  };
+  requestAnimationFrame(() => setTimeout(bootLight, 0));
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || a.target || a.origin !== location.origin || a.pathname === location.pathname) return;
@@ -186,7 +188,7 @@
       name: 'Impressive Finishes', href: 'impressive-finishes.html',
       after: [W + 'if-live-home-desktop-1600.webp', `${W}if-live-home-desktop-960.webp 960w, ${W}if-live-home-desktop-1600.webp 1600w`],
       before: [W + 'if-before-desktop-1440x900.webp', `${W}if-before-desktop-720x450.webp 720w, ${W}if-before-desktop-1440x900.webp 1440w`],
-      afterM: W + 'if-live-home-mobile-390x844@2x.webp', beforeM: W + 'if-before-mobile-390x844@2x.webp',
+      afterM: W + 'if-live-home-mobile-360w.webp', beforeM: W + 'if-before-mobile-360w.webp',
       alt: ['The new Impressive Finishes homepage: phone number and “Get a Free Estimate” in the header, the headline “Make your home Impressive.”, a photo of a house and a strip of credentials.',
         'Their old homepage: a pale green header, a see-through panel reading “Proudly Serving Metro Atlanta For Over 30 Years” over a photo of a brick house, and one “Contact Us Today” button.'],
       labels: ['Old site', 'New site'],
@@ -201,7 +203,7 @@
       name: 'ProGlide Academy', href: 'proglide-academy.html',
       after: [W + 'pg-desktop-1440x900.webp', `${W}pg-desktop-720x450.webp 720w, ${W}pg-desktop-1440x900.webp 1440w`],
       before: [W + 'pg-plan-desktop.svg', ''],
-      afterM: W + 'pg-mobile-390x844@2x.webp', beforeM: W + 'pg-plan-mobile.svg',
+      afterM: W + 'pg-mobile-360w.webp', beforeM: W + 'pg-plan-mobile.svg',
       alt: ['ProGlide Academy’s homepage as built: drone footage behind a camera-viewfinder overlay and the headline “Earn your wings. Fly for a living.”',
         'An illustrated layout sketch of the ProGlide homepage, drawn for this site rather than a screenshot.'],
       labels: ['Sketch · illustration', 'As built'],
@@ -333,8 +335,8 @@
     let proj = 'if', idx = -1;
     const body = (c) => {
       if (c.sys) return `<div class="p-sys"><h4>${c.sys.h}</h4><ol>${c.sys.items.map(([b, s]) => `<li><b>${b}</b>${s}</li>`).join('')}</ol><span class="p-note">Diagram, not a screenshot</span></div>`;
-      if (c.phone) return `<div class="p-phone"><img src="${c.phone}" width="780" height="1688" alt="${c.alt}" decoding="async"></div>`;
-      return `<div><img src="${c.img}" srcset="${c.srcset}" sizes="(max-width: 899px) 92vw, 60vw" width="1600" height="1000" alt="${c.alt}" decoding="async"></div>`;
+      if (c.phone) return `<div class="p-phone"><img src="${c.phone}" width="780" height="1688" alt="${c.alt}" loading="lazy" decoding="async"></div>`;
+      return `<div><img src="${c.img}" srcset="${c.srcset}" sizes="(max-width: 899px) 92vw, 60vw" width="1600" height="1000" alt="${c.alt}" loading="lazy" decoding="async"></div>`;
     };
     const show = async (p, i, fromUser, origin) => {
       const chs = CHAPTERS[p];
@@ -354,7 +356,8 @@
       next.innerHTML = body(c);
       const el = next.firstElementChild;
       const im = $('img', el);
-      if (im && im.decode) await im.decode().catch(() => {});
+      // the first plate loads lazily; once someone steps through, the next image loads now and swaps in when ready
+      if (im && fromUser) { im.loading = 'eager'; if (im.decode) await im.decode().catch(() => {}); }
       const old = [...plate.children];
       if (!isStill() && old.length) {
         if (origin) { el.style.setProperty('--ox', origin[0]); el.style.setProperty('--oy', origin[1]); }
