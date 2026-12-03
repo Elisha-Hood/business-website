@@ -218,11 +218,11 @@ p { max-width: 64ch; }
 @keyframes cutIn { from { opacity: 0; translate: 6% 0; filter: blur(8px); } }
 
 @media (max-width: 1099px) {
-  .hero-copy { grid-column: 1 / span 6; }
+  .hero-copy { grid-column: 1 / span 5; }
   .stage { grid-column: 6 / -1; margin-top: -40px; }
   .slate { grid-column: 1 / -1; padding-left: 0; }
 }
-@media (max-width: 799px) {
+@media (max-width: 899px) {
   .hero { min-height: 0; padding-top: 12px; }
   .hero-grid { display: flex; flex-direction: column; align-items: stretch; }
   .hero-copy { margin-top: 20px; }
@@ -235,7 +235,8 @@ p { max-width: 64ch; }
   .tag { top: 8px; font-size: .7rem; padding: 3px 8px; }
   .tag-b { left: 8px; } .tag-a { right: 8px; }
   .pins li { width: 20px; height: 20px; margin: -10px 0 0 -10px; font-size: .64rem; }
-  .slate { margin-top: 120px; grid-template-columns: 1fr; }
+  /* the phone hangs below the stage by ~18% of the width: clear it */
+  .slate { margin-top: calc(18vw + 48px); grid-template-columns: 1fr; }
   .takes button { flex: 1; }
   .stage-case { justify-self: start; }
   .readout { grid-template-columns: 1fr; gap: 12px; }
@@ -277,7 +278,7 @@ p { max-width: 64ch; }
 .plate-cap { margin-top: 22px; display: grid; gap: 6px; max-width: 60ch; min-height: 7.2em; }
 .plate-cap b { color: var(--ink); font-size: 1.22rem; font-weight: 500; letter-spacing: -.012em; }
 .plate-nav { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
-.plate-count { font-size: .9rem; color: var(--mute); min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.plate-count { font-size: .9rem; color: var(--ink-2); min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
 @media (max-width: 899px) {
   .work-head { grid-template-columns: 1fr; }
   .reel { grid-template-columns: 1fr; }
@@ -285,7 +286,8 @@ p { max-width: 64ch; }
   .reel-projects { order: 1; margin: 0; }
   .plate-wrap { order: 2; }
   .chapters { order: 3; display: flex; gap: 4px; margin: 14px 0 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .chapters button { flex: 0 0 auto; width: auto; white-space: nowrap; grid-template-columns: auto auto; min-height: 44px; padding: 10px 14px; }
+  .chapters button { flex: 0 0 auto; width: auto; white-space: nowrap; grid-template-columns: auto auto; min-height: 44px; padding: 10px 14px; background: rgba(245, 246, 251, .9); color: var(--ink-2); }
+  .chapters [aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 1.5px var(--ultra); }
   .reel-side > .link { order: 4; }
   .plate-cap { min-height: 9em; }
   .p-sys ol { grid-template-columns: 1fr; gap: 6px; } .p-sys li { padding: 8px 10px; }
@@ -357,6 +359,8 @@ p { max-width: 64ch; }
 .finale-light { position: absolute; inset: 0 0 -30vh; }
 .foot-light { position: absolute; inset: -30vh 0 -40vh; }
 .foot { overflow: clip; }
+/* with no finale above it, the footer light starts at the footer, so it never reaches up behind page content */
+body:not(:has(.finale)) .foot-light { top: 0; }
 .finale { margin-top: clamp(100px, 18vh, 180px); }
 .finale { padding: clamp(110px, 18vh, 220px) 0 clamp(90px, 14vh, 170px); }
 .finale h2, .finale h3 { color: #fff; }
@@ -499,6 +503,8 @@ html:not(.js) .reel { display: none; }
 .fan { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; margin-top: clamp(24px, 5vh, 56px); }
 .fan-light { position: absolute; inset: 0 4% 50% 20%; }
 .fan figure { margin: 0; }
+/* captions can land on the light between 760 and 1100px: give them their own porcelain */
+.fan figcaption { display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(245, 246, 251, .92); color: var(--ink-2); }
 .fan figure:nth-child(3) { margin-top: 48px; } .fan figure:nth-child(4) { margin-top: 96px; }
 .fan .frame { aspect-ratio: 16 / 10; } .fan .frame img { height: 100%; object-fit: cover; object-position: top; }
 @media (max-width: 760px) { .fan { grid-template-columns: 1fr 1fr; } .fan figure:nth-child(2) { display: none; } .fan figure:nth-child(3) { margin-top: 0; } .fan figure:nth-child(4) { margin-top: 32px; } .fan-light { display: none; } }
@@ -579,7 +585,10 @@ html:not([data-intent]) [data-intent-show="review"], [data-intent="review"] [dat
 .who .duo-mono span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #fff; font-weight: 500; background: radial-gradient(70% 70% at 35% 30%, #5a5ff0, var(--deep) 60%, #191b5e); box-shadow: 0 0 0 3px var(--bg); }
 .who .duo-mono span + span { margin-left: -10px; }
 .contact-grid { position: relative; }
-.contact-light { position: absolute; left: calc(var(--pad) - 4%); top: -6%; width: 48%; height: 60%; }
+.contact-light { position: absolute; left: calc(var(--pad) - 4%); top: 30%; width: 48%; height: 50%; }
+/* the panel around the dark flow: on phones keep its feather below the intro line */
+.flow-light { inset: -10% 0; }
+@media (max-width: 1099px) { .lit .flow-light, .flow-light { inset: 6% 0 -6%; } }
 @media (max-width: 899px) { .contact-light { top: 14%; width: 90%; height: 16%; } }
 .no-silk .lit-light, .no-silk .fan-light, .no-silk .contact-light { background: radial-gradient(60% 60% at 60% 45%, rgba(61, 77, 255, .45), rgba(185, 179, 255, .3) 45%, transparent 72%); filter: blur(20px); }
 .project .lit-light { inset: 10% 14% max(26%, 150px) 4%; }

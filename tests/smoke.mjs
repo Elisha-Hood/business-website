@@ -44,6 +44,15 @@ for (const w of WIDTHS) {
       return rs.some((a, i) => rs.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom && b.top < a.bottom));
     });
     ok(!cramped, `${path} @${w}: header items overlap`);
+    if (path === 'index.html') {
+      // the tilted devices must not cover the intro, the buttons or the project switch
+      const covered = await page.evaluate(() => {
+        const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const devices = [...document.querySelectorAll('.stage .phone, .stage .laptop')].map((e) => e.getBoundingClientRect());
+        return [...document.querySelectorAll('.hero-copy > *, .takes button')].filter((e) => devices.some((d) => hit(d, e.getBoundingClientRect()))).map((e) => e.className || e.tagName);
+      });
+      ok(covered.length === 0, `home @${w}: the hero devices cover ${covered.join(', ')}`);
+    }
     if (w === 1440) {
       ok(await page.$eval('meta[name="robots"]', (m) => m.content) === 'noindex, nofollow', `${path}: preview noindex missing`);
       ok((await page.$$('h1')).length === 1, `${path}: expected one h1`);
