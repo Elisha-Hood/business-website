@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" font-family="ui-monospace,Menlo,monospace">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1d3344" stroke-width="1"/></pattern></defs>
+<rect width="1440" height="900" fill="#0c1822"/><rect width="1440" height="900" fill="url(#g)"/>
+<g fill="none" stroke="#6f93ab" stroke-width="2">
+<path d="M0 900L1440 0M0 0l1440 900" stroke="#21394b" stroke-dasharray="10 12"/>
+<path d="M132 22l22 18h-44z"/><rect x="176" y="22" width="120" height="16" rx="3"/><rect x="176" y="46" width="80" height="8" rx="2"/>
+<rect x="834" y="30" width="96" height="12" rx="3"/><rect x="948" y="30" width="110" height="12" rx="3"/><rect x="1076" y="30" width="84" height="12" rx="3"/><rect x="1178" y="30" width="40" height="12" rx="3"/><rect x="1236" y="20" width="76" height="34" rx="17"/>
+<path d="M100 96v-24h50M1340 96v-24h-50M100 840v24h50M1340 840v24h-50" stroke="#a8c4d6" stroke-width="3"/>
+<rect x="130" y="220" width="220" height="12" rx="3"/>
+<rect x="130" y="262" width="720" height="78" rx="6" stroke="#a8c4d6" stroke-width="2.5"/><rect x="130" y="358" width="620" height="78" rx="6" stroke="#a8c4d6" stroke-width="2.5"/>
+<rect x="130" y="478" width="580" height="12" rx="3"/><rect x="130" y="506" width="560" height="12" rx="3"/><rect x="130" y="534" width="600" height="12" rx="3"/><rect x="130" y="562" width="240" height="12" rx="3"/>
+<rect x="130" y="636" width="200" height="56" rx="28" stroke="#a8c4d6" stroke-width="2.5"/><rect x="346" y="636" width="200" height="56" rx="28"/>
+<rect x="150" y="856" width="90" height="10" rx="2"/><rect x="262" y="856" width="90" height="10" rx="2"/><rect x="374" y="856" width="70" height="10" rx="2"/>
+</g>
+<g fill="#8fb0c5" font-size="17" letter-spacing="2">
+<text x="146" y="114">● REC · VIEWFINDER OVERLAY</text>
+<text x="905" y="420" fill="#a8c4d6" font-size="20">BACKGROUND: INSTRUCTOR’S OWN</text>
+<text x="905" y="450" fill="#a8c4d6" font-size="20">DRONE SHOWREEL, MUTED LOOP</text>
+<text x="870" y="312">← ONE LINE A STUDENT REMEMBERS</text>
+<text x="566" y="670">← START + CURRICULUM</text>
+<text x="470" y="866">← LIVE FLIGHT READOUT</text>
+</g>
+<text x="1310" y="886" fill="#4d6b80" font-size="14" letter-spacing="2" text-anchor="end">LAYOUT SKETCH · ILLUSTRATION</text>
+</svg>

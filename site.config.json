@@ -9,10 +9,11 @@
     "indexable": false,
     "contactEndpoint": null,
     "business": {
-      "name": "Foundry Digital",
+      "name": null,
       "confirmed": false,
       "areaServed": [
-        "North Georgia",
+        "Canton, GA",
+        "Cherokee County, GA",
         "Metro Atlanta"
       ]
     }

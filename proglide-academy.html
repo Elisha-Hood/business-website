@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ProGlide Academy Website Build | Case Study</title>
+  <meta name="description" content="How we built a first website for ProGlide Academy, an FAA Part 107 drone pilot course, around the instructor’s own aerial footage, plus the paid-course experience behind it.">
+  <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ProGlide Academy: new website build">
+  <meta property="og:description" content="How we built a first website for ProGlide Academy, an FAA Part 107 drone pilot course, around the instructor’s own aerial footage, plus the paid-course experience behind it.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- build:seo -->
+  <meta name="theme-color" content="#0b1110">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Intro animations only hide content while JS is running; if script.js never starts, everything stays visible. -->
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.siteReady)document.documentElement.classList.remove('js')},2500)</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <!-- confirm: business name (the wordmark is provisional until a name is chosen) -->
+      <a class="brand" href="index.html" aria-label="Home"><img class="brand-mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span>Studio</span><span class="brand-tbd">Name to come</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="work.html" aria-current="page">Work</a>
+        <button class="navlink" type="button" popovertarget="svc-menu" aria-expanded="false">Services<span class="caret" aria-hidden="true">▾</span></button>
+        <a href="about.html">Studio</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn" href="contact.html?intent=review">Free website review <span class="arrow" aria-hidden="true">→</span></a>
+      </nav>
+      <a class="btn header-cta" href="contact.html?intent=review">Free review</a>
+    </div>
+  </header>
+  <div id="svc-menu" class="menu-pop" popover>
+    <a href="website-design.html"><strong>Website design &amp; redesign</strong><span>New sites, and careful rebuilds of old ones</span></a>
+    <a href="website-maintenance.html"><strong>Maintenance &amp; support</strong><span>Updates, fixes and untangling old setups</span></a>
+  </div>
+  <nav class="dock" aria-label="Quick links">
+    <a href="work.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 4v13M8 21h8"/></svg>Work</a>
+    <button type="button" popovertarget="svc-menu" aria-expanded="false" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Services</button>
+    <a href="about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 3-4.5 5.5-4.5S13.2 16 14 19M13 15.2c.9-.5 1.9-.7 3-.7 2.5 0 4.7 1.5 5 4.5"/></svg>Studio</a>
+    <a href="contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Contact</a>
+  </nav>
+
+  <main id="main">
+    <!-- confirm: Robbie Grupp has approved showing ProGlide Academy, its screenshots and the live link as one of our projects -->
+    <!-- confirm: ProGlide preview link https://elisha-hood.github.io/proglide-aerials/ returned 404 on 2026-11-11; add the current address before linking it again -->
+    <section class="case-head" aria-labelledby="page-title">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="work.html">Our work</a><span aria-hidden="true">/</span><span aria-current="page">ProGlide Academy</span></nav>
+        <p class="kicker">New build</p>
+        <h1 id="page-title">ProGlide Academy</h1>
+        <dl class="case-meta">
+          <div><dt>Client</dt><dd>FAA Part 107 drone pilot course</dd></div>
+          <div><dt>Taught by</dt><dd>A working commercial drone pilot</dd></div>
+          <div><dt>What we did</dt><dd>New website &amp; paid-course experience</dd></div>
+          <div><dt>Starting point</dt><dd>No website</dd></div>
+        </dl>
+        <div class="case-cover"><img src="assets/work/pg-desktop-1440x900.webp" srcset="assets/work/pg-desktop-720x450.webp 720w, assets/work/pg-desktop-1440x900.webp 1440w" sizes="(min-width: 1440px) 1312px, 92vw" width="1440" height="900" alt="The ProGlide Academy homepage" loading="eager" decoding="async" style="view-transition-name:pg-cover"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Summary">
+      <div class="wrap"><p class="case-intro" data-reveal>A first website for a drone pilot course, built around the best thing he had: what his drone actually sees.</p></div>
+    </section>
+
+    <section class="section light" aria-labelledby="start-title">
+      <div class="wrap cols">
+        <div class="sticky"><p class="kicker">01 · Where it started</p><h2 id="start-title" data-reveal>No website, and a lot of great footage.</h2></div>
+        <div class="prose" data-reveal>
+          <p>ProGlide Academy is an FAA Part 107 course taught by a working commercial drone pilot. Students need to trust that he knows the job, understand what the course covers, and enroll without friction.</p>
+          <p>There was no site before, so there was nothing to fix and nothing to keep. We started from his strongest asset, his own aerial work, and planned every page around it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section night-2" aria-labelledby="plan-title">
+      <div class="wrap">
+        <div class="section-head split">
+          <div><p class="kicker">02 · From plan to build</p><h2 id="plan-title" data-reveal>Sketched, then built.</h2></div>
+          <p class="lede" data-reveal>Drag the line to move between an illustrated sketch of the homepage layout and the site as it was built.</p>
+        </div>
+        
+        <div class="compare" role="group" aria-label="Compare a layout sketch with the finished ProGlide homepage" data-reveal>
+          <input class="sr-only compare-range" type="range" min="0" max="100" value="50" aria-label="Compare a layout sketch with the finished ProGlide homepage. Higher shows more of the new site.">
+          <div class="screen">
+            <img class="before" src="assets/work/pg-plan-desktop.svg" width="1440" height="900" alt="An illustrated layout sketch of the ProGlide homepage" loading="lazy" decoding="async">
+            <img class="after" src="assets/work/pg-desktop-1440x900.webp" srcset="assets/work/pg-desktop-720x450.webp 720w, assets/work/pg-desktop-1440x900.webp 1440w" sizes="(min-width: 1440px) 1312px, 92vw" width="1440" height="900" alt="The ProGlide homepage as built" loading="lazy" decoding="async">
+            <span class="tag tag-after">Built · new site</span><span class="tag tag-before">Sketch · illustration</span>
+            <span class="seam-line" aria-hidden="true"></span><span class="seam-knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+          </div>
+        </div>
+        <p class="compare-caption"><span>The sketch is an illustration made for this page, showing the layout’s structure.</span><span class="stage-hint" aria-hidden="true"><b>Drag</b> or tap to compare</span></p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="built-title">
+      <div class="wrap">
+        <div class="section-head split">
+          <div><p class="kicker">03 · What we built</p><h2 id="built-title" data-reveal>Details that only make sense for this business.</h2></div>
+          <p class="lede" data-reveal>A drone course shouldn’t look like a dentist’s office. Every distinctive piece of this site comes from the subject itself.</p>
+        </div>
+        
+        <div class="story">
+          <div class="story-screen" aria-hidden="true"><div class="frame"><figure class=" is-active"><img src="assets/work/pg-desktop-1440x900.webp" srcset="assets/work/pg-desktop-720x450.webp 720w, assets/work/pg-desktop-1440x900.webp 1440w" sizes="(min-width: 1000px) 55vw, 92vw" width="1440" height="900" alt="The ProGlide Academy homepage: drone footage behind a viewfinder overlay" loading="lazy" decoding="async"><figcaption>Homepage</figcaption></figure><figure class=""><img src="assets/work/pg-gallery-1440x900.webp" srcset="assets/work/pg-gallery-720x450.webp 720w, assets/work/pg-gallery-1440x900.webp 1440w" sizes="(min-width: 1000px) 55vw, 92vw" width="1440" height="900" alt="The From the field gallery of aerial photos" loading="lazy" decoding="async"><figcaption>From the field</figcaption></figure><figure class="phone-fig"><img src="assets/work/pg-mobile-390x844@2x.webp" width="780" height="1688" alt="The ProGlide homepage on a phone, with full-width buttons over the footage" loading="lazy" decoding="async"><figcaption>On a phone</figcaption></figure></div></div>
+          <div class="story-steps"><div class="story-step" data-fig="0"><span class="num">01</span><h3>The view from his drone, first</h3><p>The opening screen plays a clip from the instructor’s showreel behind a camera-viewfinder overlay, so visitors see the view from his drone before they read a word.</p><figure class=""><img src="assets/work/pg-desktop-1440x900.webp" srcset="assets/work/pg-desktop-720x450.webp 720w, assets/work/pg-desktop-1440x900.webp 1440w" sizes="(min-width: 1000px) 55vw, 92vw" width="1440" height="900" alt="The ProGlide Academy homepage: drone footage behind a viewfinder overlay" loading="lazy" decoding="async"></figure></div><div class="story-step" data-fig="0"><span class="num">02</span><h3>Details that fit the subject</h3><p>A scroll altimeter climbs to 400 feet, the legal ceiling for drones, as you read, and a flight path draws itself through the steps from enrolling to getting licensed.</p></div><div class="story-step" data-fig="1"><span class="num">03</span><h3>Proof from real jobs</h3><p>A “From the field” section with his full showreel, a site-visit time-lapse and a gallery of his aerial photos: night concrete pours, resorts, waterfront homes and top-down construction shots.</p><figure class=""><img src="assets/work/pg-gallery-1440x900.webp" srcset="assets/work/pg-gallery-720x450.webp 720w, assets/work/pg-gallery-1440x900.webp 1440w" sizes="(min-width: 1000px) 55vw, 92vw" width="1440" height="900" alt="The From the field gallery of aerial photos" loading="lazy" decoding="async"></figure></div><div class="story-step" data-fig="1"><span class="num">04</span><h3>A course you can scan</h3><p>All 20 course modules sit in five sections that open and close, with counters for the modules, practice exams and flashcard sets, and a “boarding pass” showing what’s included.</p></div><div class="story-step" data-fig="2"><span class="num">05</span><h3>The same view, in your pocket</h3><p>On phones, the headline and full-width buttons stack over the drone footage, and the site is built to load fast.</p><figure class="phone-fig"><img src="assets/work/pg-mobile-390x844@2x.webp" width="780" height="1688" alt="The ProGlide homepage on a phone, with full-width buttons over the footage" loading="lazy" decoding="async"></figure></div><div class="story-step" data-fig="2"><span class="num">06</span><h3>And behind it, a paid course</h3><p>This was more than pages. Samuel built the paid-course experience that students use after they enroll.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <a class="next-project" href="impressive-finishes.html"><p class="kicker">Next project</p><span class="t"><span>Impressive Finishes</span><span aria-hidden="true">→</span></span></a>
+    </div>
+
+    <section class="section cta" aria-labelledby="cta-title">
+      <div class="wrap cta-grid">
+        <h2 id="cta-title" data-reveal>Starting from nothing? Good.</h2>
+        <div data-reveal>
+          <p class="lede">A new business is the easiest kind of website to get right. Tell us what you do and who you do it for, and we’ll recommend a scope.</p>
+          <div class="btn-row"><a class="btn" href="contact.html?intent=project">Plan a new site <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="contact.html?intent=review">Get a free website review</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-about">
+          <a class="brand" href="index.html" aria-label="Home"><img class="brand-mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span>Studio</span></a>
+          <p style="margin-top:20px">A two-person web studio in Canton, Georgia. We design and build websites for small businesses across Cherokee County and Metro Atlanta, and for owners anywhere we can work with remotely.</p>
+          <a class="link" href="contact.html?intent=review">Get a free website review</a>
+        </div>
+        <div>
+          <h2>Studio</h2>
+          <ul><li><a href="work.html">Our work</a></li><li><a href="about.html">About the studio</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </div>
+        <div>
+          <h2>Services</h2>
+          <ul><li><a href="website-design.html">Website design &amp; redesign</a></li><li><a href="website-maintenance.html">Maintenance &amp; support</a></li><li><a href="website-maintenance.html#untangle">Domains, hosting &amp; email</a></li></ul>
+        </div>
+      </div>
+      <div class="foot-base">
+        <span>© <span data-year>2026</span> · Canton, Georgia</span>
+        <!-- preview-only:start -->
+        <span>Preview build, not the live site</span>
+        <!-- preview-only:end -->
+      </div>
+    </div>
+  </footer>
+  <script src="script.js" defer></script>
+</body>
+</html>
