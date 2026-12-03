@@ -159,16 +159,18 @@ These are automated checks and keyboard scripts, plus a look at every rendered s
 
 Measured in SwiftShader, a software renderer in this container: milliseconds per frame. This is useful only as a comparison between the shaders. It is not a prediction of real-device performance.
 
-| at 1440×900 | canvas | ms/frame | ms per megapixel |
+Two runs, with the machine otherwise idle. Between runs, A and B varied by up to about 25%, so read small differences as noise.
+
+| at 1440×900 | canvas | ms/frame (run 1 / run 2) | ms per megapixel |
 | --- | --- | --- | --- |
-| Original Liquid Light (B) | 576×360 | 31.3 | 151 |
-| A Afterglow | 563×352 | 26.6 | 134 |
-| B Meridian | 552×345 | 23.8 | 125 |
-| C Lattice (fine lines need more pixels) | 753×470 | 33.3 | 94 |
+| Original Liquid Light (B) | 576×360 | 29.7 / 30.9 | about 146 |
+| A Afterglow | 563×352 | 26.6 / 33.2 | about 150 |
+| B Meridian | 552×345 | 31.7 / 23.1 | about 145 |
+| C Lattice | 1102×689 | 61.7 / 61.0 | about 81 |
 
-At 390×844 the results are 7.4, 6.5, 7.8 and 10.3 ms, in the same order.
+At 390×844: original 6.5 / 5.9, A 7.9 / 6.7, B 10.4 / 9.3, C 14.3 / 15.3 ms.
 
-C was raised further after review (scale .9, to stop stair-stepping), so expect its cost to be about 1.4× the figure above.
+**C costs about twice the original per frame.** Its shader is the cheapest per pixel, but its fine lines need about 2.3× the pixels to look crisp (it was raised after review to stop stair-stepping). The runner steps its resolution down when frames run long, so a slow device trades sharpness for frame rate rather than stuttering. That claim has not been checked on a real device. If C is chosen, it is the first thing to profile on real phones.
 
 **Shared runner behaviour:**
 - Full rate only while something is happening.
