@@ -191,7 +191,7 @@
       afterM: W + 'if-live-home-mobile-360w.webp', beforeM: W + 'if-before-mobile-360w.webp',
       alt: ['The new Impressive Finishes homepage: phone number and “Get a Free Estimate” in the header, the headline “Make your home Impressive.”, a photo of a house and a strip of credentials.',
         'Their old homepage: a pale green header, a see-through panel reading “Proudly Serving Metro Atlanta For Over 30 Years” over a photo of a brick house, and one “Contact Us Today” button.'],
-      labels: ['Old site', 'New site'],
+      labels: ['Old site', 'New site'], was: 'Before',
       range: 'Compare the old and new Impressive Finishes homepage. Left arrow shows more of the old site, right arrow more of the new one.',
       pins: [
         { x: 73, y: 15, b: 'No phone number on the first screen', a: 'Phone number and “Free Estimate” in the header' },
@@ -206,7 +206,7 @@
       afterM: W + 'pg-mobile-360w.webp', beforeM: W + 'pg-plan-mobile.svg',
       alt: ['ProGlide Academy’s homepage as built: drone footage behind a camera-viewfinder overlay and the headline “Earn your wings. Fly for a living.”',
         'An illustrated layout sketch of the ProGlide homepage, drawn for this site rather than a screenshot.'],
-      labels: ['Sketch · illustration', 'As built'],
+      labels: ['Sketch · illustration', 'As built'], was: 'The plan',
       range: 'Compare a layout sketch with the finished ProGlide Academy homepage. Left arrow shows more of the sketch, right arrow more of the finished site.',
       pins: [
         { x: 66, y: 46, b: 'Open on the instructor’s own footage', a: 'His showreel plays behind a viewfinder overlay' },
@@ -244,7 +244,7 @@
       $('[data-label=after]', stage).textContent = p.labels[1];
       $('[data-range-label]', stage).textContent = p.range;
       $('[data-pins]', stage).innerHTML = p.pins.map((x, i) => `<li style="--x:${x.x};--y:${x.y}">${i + 1}</li>`).join('');
-      readout.innerHTML = p.pins.map((x, i) => `<li data-n="${i + 1}">${x.a}<span class="was">Before: ${x.b}</span></li>`).join('');
+      readout.innerHTML = p.pins.map((x, i) => `<li data-n="${i + 1}">${x.a}<span class="was">${p.was}: ${x.b}</span></li>`).join('');
       caseLink.href = p.href;
       caseLink.textContent = `The ${p.name} story`;
       takes.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.project === k)));
@@ -351,6 +351,8 @@
         if (fromUser && silk) { const r = reelEl.getBoundingClientRect(); silk.palette(PAL[p], [(r.left + r.width * .65) / innerWidth, (r.top + r.height * .4) / innerHeight]); }
       }
       $$('[data-ch]', list).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      // phones show the chapters as a sideways strip: keep the current one in view without moving the page
+      const on = list.children[i]; if (fromUser && on && list.scrollWidth > list.clientWidth) list.scrollTo({ left: list.scrollLeft + on.getBoundingClientRect().left - list.getBoundingClientRect().left - 16, behavior: isStill() ? 'auto' : 'smooth' });
       const c = chs[i];
       const next = document.createElement('div');
       next.innerHTML = body(c);

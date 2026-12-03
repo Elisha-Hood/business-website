@@ -40,6 +40,7 @@ img, svg { display: block; max-width: 100%; height: auto; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { color: var(--ink); font-weight: 300; text-wrap: balance; }
+p, li, figcaption, dd { text-wrap: pretty; }
 a { color: inherit; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -146,6 +147,8 @@ p { max-width: 64ch; }
 .hero-title { grid-column: 1 / -1; grid-row: 1; }
 .ln { display: block; padding-bottom: .04em; }
 .ln:not(.ln-kw) { overflow: clip; overflow-clip-margin: .12em; }
+/* the carved word's porcelain box reaches up into the line above: keep that line painted over it */
+.hero-title .ln:not(.ln-kw) { position: relative; z-index: 1; }
 .ln > span { display: inline-block; }
 .kw { position: relative; display: inline-block; font-weight: 420; font-variation-settings: 'CRSV' 1, 'slnt' -8; letter-spacing: -.04em; padding: .5em .58em .56em .5em; margin: -.5em -.58em -.56em -.5em; color: var(--deep); background: var(--silk); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 /* the pool sits well inside the word's porcelain box, so its soft edge never shows around it */
@@ -172,7 +175,7 @@ p { max-width: 64ch; }
 .slate { grid-column: 6 / -1; grid-row: 4; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 24px; margin-top: clamp(40px, 6vh, 72px); padding-left: 14%; }
 .takes { display: flex; gap: 6px; }
 .takes button { display: grid; text-align: left; gap: 0; min-height: 52px; padding: 7px 16px; border: 0; border-radius: 16px; background: none; color: var(--ink-2); transition: background-color .25s ease, color .25s ease; }
-.takes button:hover { background: rgba(19, 20, 58, .05); }
+.takes button:not([aria-pressed="true"]):hover { background: rgba(19, 20, 58, .05); }
 .takes b { font-weight: 500; color: var(--ink); }
 .takes span { font-size: .82rem; }
 .takes [aria-pressed="true"] { background: var(--ink); color: #c9cae6; }
@@ -259,8 +262,8 @@ p { max-width: 64ch; }
 .plate { position: relative; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; background: var(--mist); box-shadow: 0 0 0 1px rgba(19, 20, 58, .08), 0 60px 100px -50px rgba(19, 20, 58, .6); }
 .plate > * { position: absolute; inset: 0; }
 .plate img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.plate .p-phone { display: grid; place-items: center; background: linear-gradient(160deg, #20225a, #0d0e26); }
-.plate .p-phone img { width: auto; height: 88%; border-radius: 22px; box-shadow: 0 0 0 6px #0b0c20, 0 30px 60px rgba(0, 0, 0, .5); }
+.plate .p-phone { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; background: linear-gradient(160deg, #20225a, #0d0e26); }
+.plate .p-phone img { width: auto; height: 88%; max-height: 88%; object-fit: contain; border-radius: 22px; box-shadow: 0 0 0 6px #0b0c20, 0 30px 60px rgba(0, 0, 0, .5); }
 .plate .p-sys { display: grid; align-content: center; gap: 18px; padding: 6% 8%; background: radial-gradient(80% 90% at 80% 10%, #2f3aa8, transparent 60%), linear-gradient(150deg, #191a4a, #0d0e26); color: #cfd1f0; }
 .p-sys h4 { margin: 0; color: #fff; font-size: clamp(1.1rem, 2vw, 1.6rem); font-weight: 350; letter-spacing: -.02em; }
 .p-sys ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -281,7 +284,8 @@ p { max-width: 64ch; }
   .reel-side { display: contents; }
   .reel-projects { order: 1; margin: 0; }
   .plate-wrap { order: 2; }
-  .chapters { order: 3; display: none; }
+  .chapters { order: 3; display: flex; gap: 4px; margin: 14px 0 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .chapters button { flex: 0 0 auto; width: auto; white-space: nowrap; grid-template-columns: auto auto; min-height: 44px; padding: 10px 14px; }
   .reel-side > .link { order: 4; }
   .plate-cap { min-height: 9em; }
   .p-sys ol { grid-template-columns: 1fr; gap: 6px; } .p-sys li { padding: 8px 10px; }
@@ -313,13 +317,16 @@ p { max-width: 64ch; }
 .duo { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
 .person:nth-child(2) { margin-top: 90px; }
 .lens { position: relative; width: min(100%, 320px); aspect-ratio: 4 / 5; border-radius: 26px; display: grid; place-items: end start; padding: 22px 26px; margin-bottom: 24px; }
-.lens i { position: absolute; inset: 0; border-radius: inherit; }
+/* a crisp frame: the gradient draws the edge, the live light moves inside it, kept clear of the rim so its feather never spills out */
+.lens { --rim: clamp(5px, 2cqi, 8px); container-type: inline-size; }
+.lens::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: var(--rim); background: linear-gradient(150deg, var(--deep), var(--night)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.lens i { position: absolute; inset: var(--rim); border-radius: max(4px, calc(26px - var(--rim))); }
 .mono { position: relative; font-size: clamp(5rem, 9vw, 8.5rem); font-weight: 200; color: #fff; letter-spacing: -.06em; font-variation-settings: 'CRSV' 1, 'slnt' -6; line-height: 1; text-shadow: 0 2px 30px rgba(19, 20, 58, .25); }
 .person h3 { font-size: 1.6rem; font-weight: 400; letter-spacing: -.025em; }
 .role { color: var(--ink); font-weight: 450; margin: 4px 0 10px; font-size: .98rem; }
 .photo-note { grid-column: 1 / -1; font-size: .88rem; color: var(--mute); }
 @media (max-width: 899px) { .studio-grid { grid-template-columns: 1fr; } .person:nth-child(2) { margin-top: 60px; } }
-@media (max-width: 540px) { .duo { grid-template-columns: 1fr 1fr; gap: 28px 16px; } .person:nth-child(2) { margin-top: 48px; } .lens { padding: 12px 14px; border-radius: 18px; } .mono { font-size: 4rem; } .person p:not(.role) { font-size: .95rem; } }
+@media (max-width: 540px) { .duo { grid-template-columns: 1fr; gap: 44px; } .person { display: grid; grid-template-columns: 132px 1fr; gap: 0 18px; align-items: start; } .person > .lens { grid-row: span 4; } .person:nth-child(2) { margin-top: 0; } .lens { padding: 12px 14px; border-radius: 18px; } .mono { font-size: 4rem; } .person p:not(.role) { font-size: .95rem; } }
 
 /* ---------- cost ---------- */
 .cost { padding: clamp(60px, 10vh, 130px) 0; }
