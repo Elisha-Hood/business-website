@@ -296,6 +296,7 @@
     }
 
     render('if').then(() => {
+      if (!reduce.matches) seam.set(2);   // open on the old site, so the first thing that moves is the change
       requestAnimationFrame(() => {
         hero.classList.add('is-ready');
         setTimeout(intro, reduce.matches ? 0 : 700);
@@ -360,11 +361,17 @@
     }), { threshold: 0.35 });
     $$('[data-inview]').forEach((el) => io.observe(el));
 
+    // text and blocks: played once as they enter (a little before the fold, so nothing is caught mid-fade)
+    const reveal = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('in'); reveal.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -6% 0px' });
+    $$('[data-reveal]').forEach((el) => reveal.observe(el));
+
     // ambient motion (the hero's sun and floating devices, the closing sun) rests while offscreen
     const rest = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-paused', !en.isIntersecting)));
     $$('.hero, .cta').forEach((el) => rest.observe(el));
   } else {
-    $$('[data-inview]').forEach((el) => el.classList.add('in'));
+    $$('[data-inview], [data-reveal]').forEach((el) => el.classList.add('in'));
   }
 
   /* ---------- buttons lean toward the pointer, a little ---------- */
