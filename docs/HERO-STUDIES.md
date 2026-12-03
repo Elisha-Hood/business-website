@@ -53,7 +53,7 @@ Automated checks only, in a software renderer. This is not a compliance claim an
 - **Fallbacks:**
   - Reduced motion and paused motion give a still composition.
   - Without WebGL the page shows complete, with no masks.
-- **Not measured on these studies:**
-  - text contrast against the light (the keep zones and text are unchanged from Afterglow, where it passed);
-  - rendering cost;
-  - real devices and screen readers.
+- **Text contrast against the rendered light:** all text passes.
+  - Measured at three moments of the opening, at rest and in the studio section, at 1440 and 390 wide.
+  - The lowest value is 7.25:1. As in Afterglow, the gradient "prove it." was checked by eye only.
+- **Not measured on these studies:** rendering cost, real devices and screen readers.
