@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three homepage concepts | Studio preview</title>
+  <meta name="description" content="Internal preview: three homepage concepts that grow out of the Liquid Light hero. Not the live site.">
+  <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- build:seo -->
+  <link rel="icon" href="../assets/brand/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="shared/base.css">
+  <style>
+    @font-face { font-family: "Mona"; src: url("shared/fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+    :root { --ink: #16142e; --ink-2: #545270; --paper: #f3f2f7; --line: rgba(22, 20, 46, .14); }
+    body { font-family: "Mona", system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.55; }
+    :focus-visible { outline: 2px solid #3b47ff; outline-offset: 3px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 48px) 64px; }
+    header p { color: var(--ink-2); max-width: 64ch; }
+    h1 { font-weight: 400; font-stretch: 115%; font-size: clamp(1.9rem, 3.6vw, 3rem); letter-spacing: -.02em; line-height: 1.05; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 40px; }
+    .c { display: grid; grid-template-rows: auto 1fr; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+    .c figure { aspect-ratio: 16 / 10; overflow: hidden; background: #ddd; }
+    .c figure img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .c-a figure { background: #0a0920; } .c-b figure { background: #eeedf7; } .c-c figure { background: #eef0f2; }
+    .c-body { padding: 20px 22px 22px; display: grid; gap: 10px; align-content: start; }
+    .c h2 { font-weight: 600; font-stretch: 112%; font-size: 1.3rem; }
+    .c h2 span { font-weight: 400; color: var(--ink-2); }
+    .c p { color: var(--ink-2); font-size: .95rem; }
+    .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .acts a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
+    .acts a:first-child { background: var(--ink); color: #fff; }
+    .acts a:hover { background: #3b47ff; border-color: #3b47ff; color: #fff; }
+    .orig { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-2); }
+    .orig a { color: var(--ink); font-weight: 600; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Three homepages, grown from Liquid Light</h1>
+      <p>Each is a complete homepage with the same business content, so they can be judged on identity, motion and storytelling. Open one to see its opening the first time; “Replay the opening” starts it again. Any scroll, key or tap during an opening jumps it to the end.</p>
+    </header>
+    <div class="grid">
+      <article class="c c-a">
+        <figure><img src="shots/a-rest.webp" alt="Concept A at rest: an iridescent spiral of light behind the devices" width="960" height="600" loading="lazy"></figure>
+        <div class="c-body">
+          <h2>A · Afterglow <span>Digital nostalgia</span></h2>
+          <p>Night indigo, an iridescent spiral of translucent sheets around a glowing core. The light moves through the page to each section; devices sit in perspective and glide in depth when you switch projects.</p>
+          <div class="acts"><a href="a.html">Open concept A</a><a href="a.html?replay=1">Replay the opening</a></div>
+        </div>
+      </article>
+      <article class="c c-b">
+        <figure><img src="shots/b-rest.webp" alt="Concept B at rest: glass forms around the screen on a porcelain page" width="960" height="600" loading="lazy"></figure>
+        <div class="c-body">
+          <h2>B · Meridian <span>Fluid geometry</span></h2>
+          <p>Porcelain and ink, with five glass forms that melt into liquid and set again. They frame the screen, become the founders’ portraits and sit on the process steps. A glass lens shows the old site.</p>
+          <div class="acts"><a href="b.html">Open concept B</a><a href="b.html?replay=1">Replay the opening</a></div>
+        </div>
+      </article>
+      <article class="c c-c">
+        <figure><img src="shots/c-rest.webp" alt="Concept C at rest: a fine-line recursive lattice around the screen" width="960" height="600" loading="lazy"></figure>
+        <div class="c-body">
+          <h2>C · Lattice <span>Living dimensions</span></h2>
+          <p>Cool paper and fine lines: a lattice that repeats at every scale, growing out of flowing colour and dissolving back into it. A hand turns around the screen to show the old site; type sets sharp as it arrives.</p>
+          <div class="acts"><a href="c.html">Open concept C</a><a href="c.html?replay=1">Replay the opening</a></div>
+        </div>
+      </article>
+    </div>
+    <p class="orig">The starting point is still here: <a href="../hero-lab.html?light=b">the original Liquid Light (variation B) in the hero lab</a>. The current site preview is unchanged: <a href="../index.html">the Living Canvas homepage</a>.</p>
+  </main>
+</body>
+</html>

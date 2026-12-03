@@ -1,0 +1,31 @@
+/* Shared base for the three concepts: reset, accessibility helpers and the parts every concept uses the
+   same way. Each concept's own stylesheet sets its world: colour, type, layout and motion. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 88px; }
+body { margin: 0; min-height: 100vh; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: fixed; z-index: 200; left: 12px; top: 12px; padding: 12px 18px; border-radius: 12px; background: #fff; color: #0d0d24; font-weight: 600; translate: 0 -200%; transition: translate .2s cubic-bezier(.23, 1, .32, 1); }
+.skip:focus { translate: 0 0; }
+canvas.field { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; display: block; pointer-events: none; }
+
+/* before / after: both images fill the frame; the "before" one is clipped by each concept's own rule */
+.cmp { --p: 50; position: relative; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.cmp img { width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; -webkit-user-drag: none; }
+.cmp-after, .cmp-before { position: absolute; inset: 0; }
+.cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+
+/* chapters: the shared content shapes */
+.ch-shot img, .ch-phone img { border-radius: inherit; }
+.ch-note { font-size: .8rem; opacity: .8; }
+
+/* reduced motion, or paused: nothing transitions, nothing animates */
+.still *, .still *::before, .still *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; scroll-behavior: auto !important; } }
+.clean .labnote { display: none; }

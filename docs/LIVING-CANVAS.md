@@ -4,6 +4,8 @@ Branch `living-canvas` (from `creative-exploration`; the concept itself is tagge
 
 **Hero lab:** three versions of the hero's light, with a replayable opening, are in `hero-lab.html` on the development branch. See [`HERO-LIGHT-VARIATIONS.md`](HERO-LIGHT-VARIATIONS.md). The homepage itself is unchanged until one is chosen.
 
+**Three homepage concepts** (Afterglow, Meridian, Lattice), grown from the Liquid Light version, are in `liquid/` with a comparison page at `liquid/index.html`. See [`LIQUID-CONCEPTS.md`](LIQUID-CONCEPTS.md).
+
 ## 1. Brief, in short
 
 The owners chose Living Canvas and asked for it to be developed into the whole site, combined with what worked on the original Foundry Digital site (`main`):

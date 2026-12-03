@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Concept C, Lattice: homepage exploration | Studio preview</title>
+  <meta name="description" content="Homepage concept C, Lattice: a two-person web studio in Canton, Georgia, drawn as one connected structure that grows out of flowing colour. Internal preview, not the live site.">
+  <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- build:seo -->
+  <meta name="theme-color" content="#eef0f2">
+  <link rel="icon" href="../assets/brand/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="shared/fonts/geologica-full.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="../assets/work/if-live-home-desktop-1600.webp" imagesrcset="../assets/work/if-live-home-desktop-960.webp 960w, ../assets/work/if-live-home-desktop-1600.webp 1600w" imagesizes="(max-width: 899px) 92vw, 54vw" fetchpriority="high">
+  <link rel="stylesheet" href="shared/base.css">
+  <link rel="stylesheet" href="c/style.css">
+  <script>!function(d){var s=false;try{s=localStorage.getItem('motion')==='paused'}catch(e){}d.className='js'+(s||matchMedia('(prefers-reduced-motion: reduce)').matches?' still':'')}(document.documentElement)</script>
+  <script src="shared/open.js" data-key="c"></script>
+  <script src="shared/core.js" defer></script>
+  <script src="c/scene.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="field" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <!-- confirm: business name (provisional “Studio”, name to come) -->
+    <a class="brand" href="../index.html"><img src="../assets/brand/icon.svg" alt="" width="24" height="24"><span>Studio</span><small>name to come</small><span class="sr-only">, home</span></a>
+    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#studio">Studio</a>
+      <a href="../contact.html">Contact</a>
+      <a class="nav-cta" href="../contact.html?intent=review">Free website review</a>
+    </nav>
+    <button class="motion" type="button" data-motion aria-pressed="false"><span class="motion-i" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
+  </header>
+
+  <main id="main">
+    <section class="hero" data-scene="0" aria-labelledby="hero-title">
+      <div class="hero-head" data-keep=".1">
+        <h1 class="hero-title" id="hero-title">
+          <span class="ln"><span>Your work is good.</span></span>
+          <span class="ln"><span>Your website should prove it.</span></span>
+        </h1>
+        <p class="lede">We’re James and Samuel, a two-person web studio in Canton, Georgia. We design and build fast, beautiful websites for small businesses, without the big-agency price tag.</p>
+        <div class="ctas">
+          <a class="btn btn-solid" href="../contact.html?intent=review">Get a free website review</a>
+          <a class="btn" href="#work">See the work</a>
+        </div>
+      </div>
+
+      <div class="hero-work">
+        <div class="side side-l" data-keep=".12">
+          <div class="nodes" role="group" aria-label="Choose a project">
+            <button type="button" class="node" data-project="if" aria-pressed="true"><i aria-hidden="true"></i><b>Impressive Finishes</b><span>Redesign</span></button>
+            <button type="button" class="node" data-project="pg" aria-pressed="false"><i aria-hidden="true"></i><b>ProGlide Academy</b><span>New build</span></button>
+          </div>
+          <p class="hint" aria-hidden="true">Turn the hand around the screen</p>
+        </div>
+
+        <!-- confirm: Robbie Grupp has approved showing ProGlide Academy, its screenshots and the live link as one of our projects -->
+        <div class="stage" data-stage>
+          <div class="frame">
+            <div class="cmp" data-cmp="d">
+              <img class="cmp-after" data-img="after-d" src="../assets/work/if-live-home-desktop-1600.webp" srcset="../assets/work/if-live-home-desktop-960.webp 960w, ../assets/work/if-live-home-desktop-1600.webp 1600w" sizes="(max-width: 899px) 92vw, 54vw" width="1600" height="1000" alt="" fetchpriority="high" decoding="async">
+              <div class="cmp-before"><img data-img="before-d" src="../assets/work/if-before-desktop-1440x900.webp" srcset="../assets/work/if-before-desktop-720x450.webp 720w, ../assets/work/if-before-desktop-1440x900.webp 1440w" sizes="(max-width: 899px) 92vw, 54vw" width="1440" height="900" alt="" decoding="async"></div>
+              <ol class="pins" data-pins aria-hidden="true"></ol>
+              <div class="hand" aria-hidden="true"><span class="hand-0"></span><span class="hand-1"></span><span class="hub"></span></div>
+              <span class="tag tag-b" data-label="before">Old site</span><span class="tag tag-a" data-label="after">New site</span>
+              <label class="sr-only" for="seam" data-range-label>Compare the old and new Impressive Finishes homepage. Left arrow shows more of the old site, right arrow more of the new one.</label>
+              <input class="cmp-range" id="seam" type="range" min="0" max="100" value="30">
+            </div>
+          </div>
+          <div class="handset" aria-hidden="true">
+            <div class="cmp" data-cmp="m">
+              <img class="cmp-after" data-img="after-m" src="../assets/work/if-live-home-mobile-360w.webp" width="360" height="779" alt="" decoding="async">
+              <div class="cmp-before"><img data-img="before-m" src="../assets/work/if-before-mobile-360w.webp" width="360" height="779" alt="" decoding="async"></div>
+              <div class="hand"><span class="hand-0"></span><span class="hand-1"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side side-r" data-keep=".12">
+          <ol class="readout" data-readout aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="work" data-scene="1" aria-labelledby="work-title">
+      <div class="work-head" data-keep=".1">
+        <h2 class="h2" id="work-title">Two real businesses, followed from the first screen to the last.</h2>
+        <p>Both projects are live, and every fact here is one the owners have confirmed.</p>
+      </div>
+      <div class="trace" data-trace>
+        <figure class="trace-view">
+          <div class="trace-screen" data-ch-screen></div>
+          <figcaption class="trace-cap" data-ch-cap aria-live="polite" data-keep=".1"></figcaption>
+        </figure>
+        <div class="trace-side" data-keep=".1">
+          <div class="trace-proj" role="group" aria-label="Project">
+            <button type="button" data-ch-project="if" aria-pressed="true">Impressive Finishes</button>
+            <button type="button" data-ch-project="pg" aria-pressed="false">ProGlide Academy</button>
+          </div>
+          <ol class="trace-list" data-ch-list aria-label="Chapters"></ol>
+          <a class="quiet" data-ch-case href="../impressive-finishes.html">The full Impressive Finishes story</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="services" data-scene="2" aria-labelledby="services-title">
+      <h2 class="h2" id="services-title" data-keep=".08">What a small business website needs. Nothing it doesn’t.</h2>
+      <ul class="svc" data-keep=".08">
+        <li><a href="../website-design.html"><svg class="glyph" viewBox="0 0 80 80" aria-hidden="true"><polygon points="36.0,10.0 62.0,55.0 10.0,55.0"/><polygon class="echo" points="70.0,25.0 44.0,70.0 18.0,25.0"/></svg><b>Websites &amp; redesigns</b><span>Planned around your services, designed with your own photos and built to work beautifully on phones. A new site, or a careful rebuild that keeps old links working.</span></a></li>
+        <li><a href="../website-design.html#systems"><svg class="glyph" viewBox="0 0 80 80" aria-hidden="true"><polygon points="36.0,10.0 66.0,40.0 36.0,70.0 6.0,40.0"/><polygon class="echo" points="65.2,18.8 65.2,61.2 22.8,61.2 22.8,18.8"/></svg><b>Systems behind the site</b><span>When a site needs working parts, like a paid course, member-only content or a booking flow. Samuel built ProGlide Academy’s paid-course experience.</span></a></li>
+        <li><a href="../website-maintenance.html"><svg class="glyph" viewBox="0 0 80 80" aria-hidden="true"><polygon points="36.0,10.0 64.5,30.7 53.6,64.3 18.4,64.3 7.5,30.7"/><polygon class="echo" points="61.6,15.7 72.5,49.3 44.0,70.0 15.5,49.3 26.4,15.7"/></svg><b>Care after launch</b><span>Updates, fixes and a real person to ask, for sites we built and sites we didn’t. Agreed separately, so you only take on what you need.</span></a></li>
+        <li><a href="../website-maintenance.html#setups"><svg class="glyph" viewBox="0 0 80 80" aria-hidden="true"><polygon points="36.0,10.0 62.0,25.0 62.0,55.0 36.0,70.0 10.0,55.0 10.0,25.0"/><polygon class="echo" points="59.0,14.0 74.0,40.0 59.0,66.0 29.0,66.0 14.0,40.0 29.0,14.0"/></svg><b>Domains, hosting &amp; email</b><span>We find out where everything lives, help get it into your name, and move it safely when your site changes.</span></a></li>
+      </ul>
+    </section>
+
+    <section class="studio" id="studio" data-scene="3" aria-labelledby="studio-title">
+      <div class="studio-head" data-keep=".1">
+        <h2 class="h2 h2-big" id="studio-title">Small on purpose.</h2>
+        <p>There’s no account manager in between. The two people you talk to are the two people planning and building your site, and you can reach both of us. We’re based in Canton, work across Cherokee County and Metro Atlanta, and work remotely with owners anywhere.</p>
+      </div>
+      <!-- confirm: founder photos (none yet; drawn monograms are used until real portraits are supplied) -->
+      <div class="triad">
+        <ul>
+          <li class="t-you" data-keep=".1"><span class="mono" aria-hidden="true">You</span><b>You</b><span>tell us about the business</span></li>
+          <li class="t-j" data-keep=".1"><span class="mono" aria-hidden="true">J</span><b>James</b><span>Client relationships, creative direction and strategy. Usually your first conversation: learns how your business works and shapes what the site should say.</span></li>
+          <li class="t-s" data-keep=".1"><span class="mono" aria-hidden="true">S</span><b>Samuel</b><span>Development and technical systems. Turns the plan into a working site, and builds the paid course or booking flow when a project needs more than pages.</span></li>
+        </ul>
+      </div>
+      <p class="photo-note" data-keep=".1">Photos of us are on the way. Until then, the drawing stands in.</p>
+    </section>
+
+    <section class="cost" data-scene="4" aria-labelledby="cost-title">
+      <h2 class="h2" id="cost-title" data-keep=".08">Excellent work shouldn’t need an agency budget.</h2>
+      <!-- confirm: pricing approach -->
+      <ul class="cost-list" data-keep=".08">
+        <li><b>You see the cost before anything starts.</b> Pages, features, timeline and price, in writing, for you to approve.</li>
+        <li><b>You pay for what your business needs.</b> No features you won’t use, and no padding to fill out a package.</li>
+        <li><b>Two people, no overhead.</b> No account managers or layers between you and the work.</li>
+        <!-- confirm: ownership and access terms -->
+        <li><b>You own it, and we explain it.</b> You’ll know what you own, where it lives and how to get into it.</li>
+      </ul>
+    </section>
+
+    <section class="process" data-scene="5" aria-labelledby="process-title">
+      <h2 class="h2" id="process-title" data-keep=".08">From first conversation to launch.</h2>
+      <ol class="steps" data-keep=".08">
+        <li><span class="step-n"><svg viewBox="0 0 80 80" aria-hidden="true"><polygon points="40.0,6.0 69.4,57.0 10.6,57.0"/></svg><span>1</span></span><h3>First conversation</h3><p>Tell us about your customers and services, and share your current site if you have one. We reply with what we’d recommend and why.</p></li>
+        <li><span class="step-n"><svg viewBox="0 0 80 80" aria-hidden="true"><polygon points="40.0,6.0 74.0,40.0 40.0,74.0 6.0,40.0"/></svg><span>2</span></span><h3>Scope and cost</h3><p>We agree the pages, features, timeline and cost in writing, and you approve the design direction before we build.</p></li>
+        <li><span class="step-n"><svg viewBox="0 0 80 80" aria-hidden="true"><polygon points="40.0,6.0 72.3,29.5 60.0,67.5 20.0,67.5 7.7,29.5"/></svg><span>3</span></span><h3>Build and launch</h3><p>We move your content, keep old links working and check everything on common phones, tablets and computers.</p></li>
+        <li><span class="step-n"><svg viewBox="0 0 80 80" aria-hidden="true"><polygon points="40.0,6.0 69.4,23.0 69.4,57.0 40.0,74.0 10.6,57.0 10.6,23.0"/></svg><span>4</span></span><h3>After launch</h3><p>We show you how updates work and stay reachable, with ongoing support agreed separately if you want it.</p></li>
+      </ol>
+    </section>
+
+    <section class="finale" data-scene="6" aria-labelledby="review-title">
+      <div class="finale-in" data-keep=".04">
+        <h2 class="h2" id="review-title">Send us your site. We’ll tell you what we’d fix first.</h2>
+        <p>A free review by a person, not a scanner. We look at your site on a phone and a computer, then reply with specific suggestions you can keep, whatever you decide.</p>
+        <form class="ask" action="../contact.html" method="get">
+          <input type="hidden" name="intent" value="review">
+          <label for="ask-site">Your website address</label>
+          <div class="ask-row">
+            <input id="ask-site" name="website" type="text" required inputmode="url" autocomplete="url" placeholder="yourbusiness.com" spellcheck="false">
+            <button class="btn btn-solid" type="submit">Ask for a review</button>
+          </div>
+        </form>
+        <p class="small">No website yet? <a href="../contact.html?intent=project">Tell us about the business instead.</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" data-keep=".1">
+    <p>A two-person web studio in Canton, Georgia. Websites for small businesses across Cherokee County and Metro Atlanta, and for owners anywhere we can work with remotely.</p>
+    <nav aria-label="Footer">
+      <a href="../work.html">Our work</a>
+      <a href="../website-design.html">Website design</a>
+      <a href="../website-maintenance.html">Maintenance &amp; support</a>
+      <a href="../about.html">About the studio</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+    <p class="foot-small">Concept preview. Not the live site, and the studio name is still to come. <a href="index.html">All concepts</a></p>
+  </footer>
+</body>
+</html>
