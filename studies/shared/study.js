@@ -1,0 +1,473 @@
+/* Hero studies: one engine, three experiments (html[data-exp] = 1, 2 or 3), all grown from Afterglow.
+
+   The light is Afterglow's: translucent sheets wound on logarithmic spirals, thin-film colour, a core that
+   wakes first. Each experiment adds one idea:
+   1 Afterglow Refined:  faint golden-step contours inside the sheets. The hero opens through an iris whose
+                         edge is drawn by the light itself.
+   2 Harmonic Geometry:  a curved lattice of crossing log spirals, in two depths, that grows out of the
+                         sheets and dissolves back into colour. It draws in front of the empty stage, the
+                         devices rise behind it from depth, then the lines part and the lattice makes room.
+   3 Continuum:          the spiral wakes at the centre of the screen and travels to the stage, and the
+                         interface is assembled by it: the screen's frame is traced, its picture swept in
+                         from the core, the phone carried out along an arc.
+
+   Below the hero, the studio sample: the light leaves the hero and becomes the three portraits, driven by
+   scroll. One clock (window.OPEN) runs the shader, the DOM reveal and the CSS text animations; any input
+   hurries the rest of the opening to its end within about 240 ms. */
+(function () {
+  const { $, $$, still, gl, hero, keeps, centre, magnetic, menu, hex, mix, sm, follow, fine, clamp } = window.L;
+  const root = document.documentElement;
+  const EXP = +root.dataset.exp || 1;
+  const O = window.OPEN || { mode: 'still', t: () => 1e9 };
+  const eo = (k) => 1 - Math.pow(1 - k, 3);
+  const eio = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  root.classList.add('js-reveal'); // the script runs the stage reveal; the CSS hold is only a fallback
+
+  /* ---------- the clock ---------- */
+  const END = 4300;
+  let fin = null, runner = null;
+  const raw = () => (O.mode === 'full' ? O.t() : O.mode === 'short' ? O.t() * 2.6 + 1400 : 1e9);
+  const T = () => (still() ? 1e9 : fin ? fin.t + (performance.now() - fin.at) * fin.k : raw());
+  const finish = () => { if (fin) return; const t = raw(); fin = { t, at: performance.now(), k: Math.max(1, (END - t) / 240) }; runner && runner.busy(500); };
+  if (O.listeners) O.listeners.push(finish);
+
+  // project switches play the reveal backwards part of the way, then forwards again
+  let tw = null;
+  const sw = () => { if (!tw) return 1; const k = clamp((performance.now() - tw.at) / tw.ms, 0, 1), v = tw.from + (tw.to - tw.from) * eio(k); if (k >= 1 && tw.to === 1) tw = null; return v; };
+  const tweenTo = (to, ms) => new Promise((done) => { if (still()) { tw = null; return done(); } tw = { from: sw(), to, at: performance.now(), ms }; runner && runner.busy(ms + 150); setTimeout(done, ms); });
+
+  /* ---------- the shader ---------- */
+  const FRAG = `#define EXP ${EXP}
+#extension GL_OES_standard_derivatives : enable
+precision highp float;
+uniform vec2 uRes, uC, uPtr;
+uniform float uTime, uOpen, uMom, uTw, uInt, uRip, uArms, uSc, uGeo, uSpin, uIr, uIrA, uIrPh, uFr;
+uniform vec3 uCa, uCb, uCc;
+uniform vec4 uK[8];
+uniform float uKs[8];
+uniform vec4 uStage;
+uniform vec4 uN[3];
+uniform float uNa[3];
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y); }
+float rectSD(vec2 uv, vec4 r, float asp){ vec2 c = (r.xy + r.zw) * .5, h = abs(r.zw - r.xy) * .5; vec2 d = abs(uv - c) - h; d.x *= asp; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+vec3 film(float x){ return .5 + .5 * cos(6.2831853 * (x + vec3(0., .33, .67))); }
+// a line at every integer of v, antialiased with a known derivative (atan's seam would break fwidth)
+float lines(float v, float aa){ float d = .5 - abs(fract(v) - .5); return smoothstep(aa * 1.4, 0., d) * smoothstep(.45, .12, aa); }
+// two families of logarithmic spirals crossing: curved cells that keep their shape at every scale
+float lat(vec2 q, float N, float K, float rot, float pix){
+  float r = length(q) + 1e-4, a = atan(q.y, q.x) - rot, L = log(r);
+  float aa = N / 6.2831853 * sqrt(1. + K * K) * pix / r;
+  return max(lines((a + K * L) * N / 6.2831853, aa), lines((a - K * L) * N / 6.2831853, aa));
+}
+float segSD(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); return length(pa - ba * h); }
+vec3 mini(vec2 q, float a){
+  float rq = length(q), aq = atan(q.y, q.x); vec3 c = vec3(0.);
+  for (int i = 0; i < 2; i++) {
+    float fi = float(i);
+    float s = aq + uTw * 1.15 * log(rq + .06) - uTime * (.09 + .03 * fi) + fi * 3.1;
+    float w = fract(s / 6.2831853 + fi * .5) - .5, d = abs(w);
+    float aa = fwidth(w) * 1.5 + .004;
+    float body = smoothstep(.17, .03, d);
+    float rim = smoothstep(aa * 2.2, 0., abs(d - .1)) * smoothstep(.22, .06, fwidth(w));
+    vec3 sc = mix(mix(uCa, uCb, .5 + .5 * sin(fi * 2. + rq * 3.)), film(w * 1.6 + rq * 1.4 + fi * .3) * (uCa + .3), .4);
+    c += sc * (body * .34 + rim * .7) * exp(-rq * 1.5) * smoothstep(.0, .14, rq);
+  }
+  return c * a;
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float asp = uRes.x / uRes.y, pix = 1. / uRes.y;
+  vec2 p = (uv - uC) * vec2(asp, 1.) / uSc;
+  float o = uOpen;
+  vec3 night = mix(vec3(.028, .024, .095), vec3(.055, .045, .17), smoothstep(1.4, 0., length(p)) * .8);
+  vec3 col = vec3(0.);
+  float r0 = length(p);
+  float coreR = mix(.002, .05, smoothstep(0., .35, o)) * (1. + .08 * sin(uTime * .7));
+  col += mix(uCa, vec3(1.), .55) * exp(-r0 * r0 / coreR) * (.35 + .45 * smoothstep(0., .25, o)) * uInt;
+  col += uCa * exp(-r0 * 3.2) * .16 * smoothstep(0., .5, o) * uInt;
+  float bodies = 0.;
+  for (int i = 0; i < 5; i++) {
+    float fi = float(i);
+    float oi = smoothstep(fi * .07, .55 + fi * .09, o);
+    if (oi <= 0.) continue;
+    float depth = 1. + fi * .32;
+    vec2 q = p * depth + (uPtr - .5) * (.03 + fi * .035);
+    float rq = length(q), aq = atan(q.y, q.x);
+    float rr = rq / (.08 + .92 * oi);
+    float spin = uTime * (.045 + .018 * fi) * (1. + uMom * 9. + uRip * 4.);
+    float s = aq + (uTw * (1. + .22 * fi) + uMom * 2.2 + uRip * .8) * log(rr + .06) - spin + fi * 1.9
+            + .55 * (noise(q * 1.3 + vec2(fi * 3.1, uTime * .04)) - .5);
+    float arms = fi < 2. ? 1. : uArms;
+    float w = fract(s * arms / 6.2831853 + fi * .37) - .5, d = abs(w);
+    float width = .14 + .07 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
+    float aa = fwidth(w) * 1.5 + .004;
+    float body = smoothstep(width, width * .2, d);
+    float rim = smoothstep(aa * 2.2, 0., abs(d - width * .62)) * .9 + exp(-pow((d - width * .62) / (aa * 6. + .012), 2.)) * .35;
+    rim *= smoothstep(.22, .06, fwidth(w));
+    float fold = exp(-pow(w / (width * .25), 2.));
+    float fall = smoothstep(.0, .18, rr) * exp(-rr * (1.05 + fi * .18));
+    float filmx = w * 1.6 + rr * 1.1 + fi * .23 + uTime * .015;
+    vec3 irid = film(filmx);
+    vec3 base = mix(uCa, uCb, .5 + .5 * sin(fi * 2.1 + rr * 1.8 - uTime * .03));
+    base = mix(base, uCc, smoothstep(.25, .95, irid.z) * .55);
+    vec3 sc = mix(base, irid * (base + .25), .35);
+    col += sc * (body * .2 + fold * body * .16 + rim * .42) * fall * oi * uInt;
+    bodies += body * oi * smoothstep(.0, .18, rr);
+  }
+  bodies = clamp(bodies, 0., 1.);
+  vec3 lc = mix(mix(uCc, vec3(.92, .94, 1.), .45), film(length(p) * .9 + uTime * .01) * (uCa + .35), .3);
+
+#if EXP == 1
+  // contours etched into the sheets: half-golden steps on a softened hexagon, turning slowly
+  {
+    float a = atan(p.y, p.x) - uSpin * .5, seg = 1.0471976;
+    float hr = r0 * mix(1., cos(mod(a, seg) - seg * .5) / .8660254, .55) + 1e-4;
+    float lv = log(hr) / .2406;
+    float ln = lines(lv, pix / uSc / (hr * .2406));
+    col += lc * ln * bodies * .26 * uGeo * smoothstep(.03, .16, r0) * exp(-r0 * .5) * uInt;
+  }
+  // the iris the hero opens through: its edge is a line of the same light
+  if (uIrA > 0.) {
+    vec2 q = (uv - uC) * vec2(asp, 1.);
+    float th = atan(q.y, q.x);
+    float R = uIr * (1. + .07 * sin(3. * th + uIrPh));
+    float d = length(q) - R;
+    vec3 rc = mix(vec3(1.), film(sin(th) * .25 + R * .8 + uTime * .05) * (uCa + .4), .55);
+    col += rc * (exp(-d * d / (.003 * .003)) * .85 + exp(-max(d, 0.) * 26.) * .22 * step(0., d)) * uIrA;
+  }
+#endif
+
+#if EXP == 2
+  {
+    vec2 g = (uv - uC) * vec2(asp, 1.);
+    float gr = length(g) + 1e-4;
+    float grow = smoothstep(uGeo, uGeo - .3, gr);
+    float def = smoothstep(.3, .72, noise(g * 1.35 + vec2(uTime * .02, -uTime * .015)));
+    float vis = clamp(.04 + .34 * def * def + bodies * .78, 0., 1.) * grow * smoothstep(.015, .1, gr) * exp(-gr * .75);
+    float ds = rectSD(uv, uStage, asp);
+    vis *= mix(1., smoothstep(0., .1, ds), uFr);                       // the structure makes room for the device
+    float L1 = lat(g, 12., 1.1, uSpin, pix);
+    float R1 = lines(log(gr) / .4812, pix / (gr * .4812));                 // rings at golden steps
+    vec2 g2 = g * 1.618 + (uPtr - .5) * .06;                                // a deeper, finer layer that moves more
+    float L2 = lat(g2, 12., 1.1, -uSpin * .7, pix * 1.618);
+    // cells that fill with colour for a while
+    float a1 = atan(g.y, g.x) - uSpin, Lg = log(gr);
+    vec2 cs = vec2(a1 + 1.1 * Lg, a1 - 1.1 * Lg) * 12. / 6.2831853;
+    vec2 id = floor(cs), fc = fract(cs);
+    float ph = uTime * .05 + hash(id) * 7.;
+    float on = step(.88, hash(id + floor(ph))) * pow(sin(fract(ph) * 3.14159), 2.);
+    float inner = smoothstep(0., .3, min(min(fc.x, 1. - fc.x), min(fc.y, 1. - fc.y)));
+    col += (film(hash(id) + uTime * .01) * (uCa + .25)) * on * inner * .1 * vis * uInt;
+    col += lc * (L1 * .3 + R1 * .1) * vis * uInt + lc * L2 * .08 * vis * uInt;
+    // around the device the geometry reorganises into frames
+    float fr = 0.;
+    for (int k = 0; k < 3; k++) { float dk = .014 * pow(1.85, float(k)); fr += exp(-pow((ds - dk) / (pix * 1.3 + .0012), 2.)) * (1. - float(k) * .3); }
+    col += lc * fr * .3 * uFr * uInt * smoothstep(-.01, .01, ds);
+  }
+#endif
+
+  // the studio: the light becomes the three portraits
+  for (int i = 0; i < 3; i++) {
+    float a = uNa[i];
+    if (a <= .001) continue;
+    vec4 n = uN[i];
+    vec2 q = (uv - n.xy) * vec2(asp, 1.) / n.z;
+#if EXP == 1
+    col += mini(q / (.3 + .7 * a), a);
+#elif EXP == 2
+    float r = length(q) + 1e-4, lv = log(r) / .4812;
+    float ring = lines(lv, pix / (n.z * r * .4812)) * smoothstep(-(4. * a + .7), -(4. * a + .3), lv) * smoothstep(.6, .3, lv);
+    float lt = lat(q, 8., 1.1, -uSpin * 1.5 + float(i) * 1.3, pix / n.z) * smoothstep(1., .82, r) * smoothstep(.1, .3, r);
+    col += lc * (ring * .55 + lt * .28) * a;
+#else
+    col += mix(uCa, vec3(1.), .4) * exp(-dot(q, q) * 1.6) * .45 * a;
+#endif
+  }
+#if EXP == 2
+  // and the lattice threads them together
+  for (int i = 0; i < 2; i++) {
+    float a = min(uNa[i], uNa[i + 1]);
+    if (a <= .001) continue;
+    vec2 pa = uN[i].xy * vec2(asp, 1.), pb = uN[i + 1].xy * vec2(asp, 1.), pp = uv * vec2(asp, 1.);
+    vec2 dir = normalize(pb - pa);
+    pa += dir * uN[i].z; pb -= dir * uN[i + 1].z;
+    pb = mix(pa, pb, a);
+    float d = segSD(pp, pa, pb);
+    col += lc * exp(-pow(d / (pix * 1.4), 2.)) * .45 * a;
+  }
+#endif
+
+  vec2 gc = floor(gl_FragCoord.xy / 5.), gf = fract(gl_FragCoord.xy / 5.) - .5;
+  float star = step(.9975, hash(gc)) * smoothstep(.5, .1, length(gf)) * smoothstep(.0, .6, o) * (.5 + .5 * sin(uTime * 1.3 + hash(gc + 3.) * 40.));
+  col += vec3(.75, .8, 1.) * star * .35 * exp(-r0 * .8) * uInt;
+  col = 1. - exp(-col * 1.25);
+  float allow = 1.;
+  for (int i = 0; i < 8; i++) {
+    vec4 r = uK[i];
+    if (r.z <= r.x) continue;
+    allow = min(allow, mix(1., uKs[i], smoothstep(.2, -.05, rectSD(uv, r, asp))));
+  }
+  vec3 outc = night + col * allow;
+  outc += (hash(gl_FragCoord.xy + fract(uTime)) - .5) / 160.;
+  gl_FragColor = vec4(outc, 1.);
+}`;
+
+  const PAL = {
+    if: [hex('#7b5cff'), hex('#ff7ac6'), hex('#5fd2ff')],
+    pg: [hex('#3f8cff'), hex('#8ee6ff'), hex('#b48cff')],
+  };
+  // where the light rests in the studio, per experiment: brightness, twist, size of the main spiral
+  const STUDIO = { 1: { int: .5, tw: 1.6, sc: 1 }, 2: { int: .7, tw: 1.4, sc: 1 }, 3: { int: .85, tw: 2.2, sc: .55 } }[EXP];
+  const NODE = { 1: 3.4, 2: 2.3, 3: 1.6 }[EXP]; // a portrait's light, in orb radii
+
+  const canvas = $('canvas.field'), stage = $('[data-stage]'), cam = $('[data-cam]'), heroEl = $('.hero');
+  const screenEl = $('.screen'), cmpD = $('[data-cmp=d]'), phone = $('.phone'), baseEl = $('.base');
+  const orbit = $('.orbit'), orbs = $$('.orb'), nodes = $$('.node'), studio = $('.studio');
+  const keep = keeps(8);
+  const N = new Float32Array(12); N.many = true;
+  const NA = new Float32Array(3); NA.f1 = true;
+  const st = { time: 30, spin: 0, open: 0, mom: 1, rip: 0, ptr: [.5, .5], ptrT: [.5, .5], pal: PAL.if.map((c) => c.slice()), palT: PAL.if, c: null, sc: 1, tw: 1.6, int: 1.15, rv: -1, ir: 0, irA: 0, irPh: 0, geo: 0, fr: 0, pr: -1 };
+
+  const rectUV = (r) => [r.left / innerWidth, 1 - r.bottom / innerHeight, r.right / innerWidth, 1 - r.top / innerHeight];
+  const farCorner = (r, c) => Math.max(...[[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - c[0], y - c[1])));
+  const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+  /* ---------- 1: the iris ---------- */
+  function reveal1(rv, c) {
+    if (rv >= 1) { stage.style.clipPath = ''; st.irA = 0; cam.style.setProperty('--dz', 0); cam.style.setProperty('--glow', 1); return; }
+    const r = stage.getBoundingClientRect();
+    const R = farCorner(r, c) * 1.12 * eo(rv), ph = st.time * .4, pts = [];
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2, rr = R * (1 + .07 * Math.sin(3 * a + ph));
+      pts.push(`${(c[0] - r.left + Math.cos(a) * rr).toFixed(1)}px ${(c[1] - r.top - Math.sin(a) * rr).toFixed(1)}px`);
+    }
+    stage.style.clipPath = `polygon(${pts.join(',')})`;
+    st.ir = R / innerHeight; st.irPh = ph; st.irA = sm(0, .05, rv) * (1 - sm(.82, 1, rv));
+    cam.style.setProperty('--dz', (-200 * (1 - eo(rv))).toFixed(1));
+    cam.style.setProperty('--glow', sm(.5, 1, rv).toFixed(3));
+  }
+
+  /* ---------- 2: the lattice in front of the stage ---------- */
+  let latSvg = null, latG = null, latC = [0, 0];
+  function buildLat() {
+    if (latSvg) latSvg.remove();
+    const r = stage.getBoundingClientRect(), c = [r.left + r.width * .36, r.top + r.height * .38];
+    latC = [c[0] - r.left, c[1] - r.top];
+    latSvg = svgEl('svg', { class: 'lat', width: r.width, height: r.height, viewBox: `0 0 ${r.width} ${r.height}`, 'aria-hidden': 'true' });
+    latG = svgEl('g', {});
+    const rMax = farCorner(r, c) * 1.1, H = innerHeight, K = 1.1;
+    for (const s of [1, -1]) for (let j = 0; j < 12; j++) {
+      const th0 = (j / 12) * Math.PI * 2;
+      let d = '';
+      for (let i = 0; i <= 48; i++) {
+        const rr = 28 * Math.pow(rMax / 28, i / 48), th = th0 - s * K * Math.log(rr / H);
+        d += `${i ? 'L' : 'M'}${(latC[0] + Math.cos(th) * rr).toFixed(1)} ${(latC[1] - Math.sin(th) * rr).toFixed(1)}`;
+      }
+      latG.appendChild(svgEl('path', { d, pathLength: 1 }));
+    }
+    latSvg.appendChild(latG);
+    stage.appendChild(latSvg);
+  }
+  function reveal2(rv, c) {
+    if (!latSvg) buildLat();
+    if (rv >= 1) { stage.style.maskImage = stage.style.webkitMaskImage = ''; latSvg.style.display = 'none'; st.fr = 1; cam.style.setProperty('--dz', 0); cam.style.setProperty('--glow', 1); return; }
+    latSvg.style.display = '';
+    const d = sm(0, .4, rv), e = sm(.58, 1, rv);
+    latG.style.strokeDasharray = `${Math.max(0, d - e).toFixed(4)} 2`;
+    latG.style.strokeDashoffset = (-e).toFixed(4);
+    latG.setAttribute('transform', `rotate(${(-st.spin * 180 / Math.PI).toFixed(2)} ${latC[0]} ${latC[1]})`);
+    const r = stage.getBoundingClientRect(), k = eo(sm(.25, .88, rv)), R = farCorner(r, c) * 1.1 * k;
+    const m = `radial-gradient(circle at ${(c[0] - r.left).toFixed(1)}px ${(c[1] - r.top).toFixed(1)}px, #000 ${(R * .78).toFixed(1)}px, transparent ${R.toFixed(1)}px)`;
+    stage.style.maskImage = stage.style.webkitMaskImage = m;
+    cam.style.setProperty('--dz', (-280 * (1 - k)).toFixed(1));
+    cam.style.setProperty('--glow', sm(.6, 1, rv).toFixed(3));
+    st.fr = sm(.45, 1, rv);
+  }
+
+  /* ---------- 3: the interface assembled by the light ---------- */
+  let trace = null, pBase = null;
+  function buildTrace() {
+    if (trace) trace.remove();
+    const w = screenEl.offsetWidth, h = screenEl.offsetHeight;
+    trace = svgEl('svg', { class: 'trace', width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' });
+    trace.appendChild(svgEl('rect', { x: .75, y: .75, width: w - 1.5, height: h - 1.5, rx: 16, pathLength: 1 }));
+    trace.s = 1 - (h / 2) / (2 * w + 2 * h); // where the trace starts: the left edge, nearest the core
+    screenEl.appendChild(trace);
+  }
+  function reveal3(rv, c) {
+    if (!trace) buildTrace();
+    const rect = trace.firstChild;
+    if (rv >= 1) {
+      trace.style.opacity = 0;
+      [screenEl, baseEl].forEach((e) => e.style.setProperty('--bz', 1));
+      cmpD.style.maskImage = cmpD.style.webkitMaskImage = '';
+      phone.style.translate = phone.style.scale = phone.style.opacity = '';
+      cam.style.setProperty('--glow', 1);
+      return;
+    }
+    const tr = sm(0, .45, rv), swp = sm(.32, .86, rv), ph = sm(.6, 1, rv);
+    trace.style.opacity = 1 - sm(.86, 1, rv);
+    rect.style.strokeDasharray = `${tr.toFixed(4)} ${(1 - tr).toFixed(4)}`;
+    rect.style.strokeDashoffset = (-(trace.s - tr / 2)).toFixed(4);
+    [screenEl, baseEl].forEach((e) => e.style.setProperty('--bz', sm(.3, .65, rv).toFixed(3)));
+    const cr = cmpD.getBoundingClientRect();
+    const m = swp >= 1 ? '' : `conic-gradient(from 0deg at ${(c[0] - cr.left).toFixed(1)}px ${(c[1] - cr.top).toFixed(1)}px, #000 ${(swp * 360).toFixed(1)}deg, transparent 0)`;
+    cmpD.style.maskImage = cmpD.style.webkitMaskImage = m;
+    // the phone leaves the core along an arc
+    const sr = stage.getBoundingClientRect();
+    if (!pBase) { phone.style.translate = ''; const r = phone.getBoundingClientRect(); pBase = [r.left + r.width / 2 - sr.left, r.top + r.height / 2 - sr.top]; }
+    const k = eo(ph), dx = c[0] - sr.left - pBase[0], dy = c[1] - sr.top - pBase[1];
+    const bend = Math.sin(Math.PI * k) * .35;
+    phone.style.translate = `${(dx * (1 - k) - dy * bend).toFixed(1)}px ${(dy * (1 - k) + dx * bend).toFixed(1)}px ${(-240 * (1 - k)).toFixed(1)}px`;
+    phone.style.scale = (.5 + .5 * k).toFixed(3);
+    phone.style.opacity = sm(0, .3, ph).toFixed(3);
+    cam.style.setProperty('--glow', sm(.7, 1, rv).toFixed(3));
+  }
+  const REVEAL = { 1: reveal1, 2: reveal2, 3: reveal3 }[EXP];
+
+  /* ---------- 3: the ribbon through the portraits ---------- */
+  let rib = null, ribLen = 0, ribAt = [];
+  function buildRibbon() {
+    if (rib) rib.remove();
+    const or = orbit.getBoundingClientRect();
+    const pts = orbs.map((o) => { const r = o.getBoundingClientRect(); return [r.left + r.width / 2 - or.left, r.top + r.height / 2 - or.top]; });
+    const vertical = Math.abs(pts[2][1] - pts[0][1]) > Math.abs(pts[2][0] - pts[0][0]);
+    // on a phone the row is a column: the ribbon starts just above the first portrait, clear of the text
+    const a = vertical ? [pts[0][0] - 20, pts[0][1] - 70] : [pts[0][0] - 140, pts[0][1] + 50];
+    const z = vertical ? [pts[2][0] + 20, pts[2][1] + 90] : [pts[2][0] + 140, pts[2][1] - 50];
+    const P = [a, ...pts, z];
+    // Catmull-Rom through the portraits, as cubic curves
+    let d = `M${P[0][0]} ${P[0][1]}`;
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    rib = svgEl('svg', { class: 'ribbon', width: or.width, height: or.height, viewBox: `0 0 ${or.width} ${or.height}`, 'aria-hidden': 'true' });
+    const defs = svgEl('defs', {}), grad = svgEl('linearGradient', { id: 'rib-g', gradientUnits: 'userSpaceOnUse', x1: a[0], y1: a[1], x2: z[0], y2: z[1] });
+    [['0', '#7fe3ff'], ['.5', '#b9a4ff'], ['1', '#ff8fc8']].forEach(([o, c]) => grad.appendChild(svgEl('stop', { offset: o, 'stop-color': c })));
+    defs.appendChild(grad); rib.appendChild(defs);
+    const path = svgEl('path', { d, stroke: 'url(#rib-g)' });
+    rib.appendChild(path);
+    orbit.prepend(rib);
+    ribLen = path.getTotalLength();
+    ribAt = pts.map((q) => { let best = 0, bd = 1e9; for (let i = 0; i <= 200; i++) { const l = (i / 200) * ribLen, s = path.getPointAtLength(l), dd = Math.hypot(s.x - q[0], s.y - q[1]); if (dd < bd) { bd = dd; best = l; } } return best; });
+    st.pr = -1;
+  }
+
+  /* ---------- per frame ---------- */
+  function update(dt) {
+    const t = T(), S = still();
+    st.open = S ? 1 : sm(0, 1700, t);
+    st.mom = Math.pow(1 - st.open, 2);
+    if (!S) { st.time += dt; st.spin += dt * .02; }
+    st.rip = follow(st.rip, 0, dt, 1.6);
+    st.ptr = S ? st.ptrT : [follow(st.ptr[0], st.ptrT[0], dt, 2.5), follow(st.ptr[1], st.ptrT[1], dt, 2.5)];
+    st.pal = st.pal.map((c, i) => (S ? st.palT[i] : c.map((v, j) => follow(v, st.palT[i][j], dt, 2.2))));
+
+    // the studio's progress: how far the portraits' row has come up the screen
+    const or = orbit.getBoundingClientRect();
+    const pr = clamp((innerHeight * .9 - or.top) / (innerHeight * .5 + or.height * .4), 0, 1);
+    const f = eio(sm(.0, .55, pr)); // hero → studio (from scroll, also when still)
+    let anchor = centre(orbit, .5, .5);
+    if (EXP === 3 && rib) {
+      const p = rib.lastChild.getPointAtLength(Math.max(.001, pr) * ribLen);
+      anchor = [(or.left + p.x) / innerWidth, 1 - (or.top + p.y) / innerHeight];
+      if (pr !== st.pr) rib.lastChild.style.strokeDasharray = S ? 'none' : `${(pr * ribLen).toFixed(1)} ${ribLen.toFixed(1)}`;
+    }
+    let c = mix(centre(stage, .36, .38), anchor, f);
+    let sc = 1 + (STUDIO.sc - 1) * f;
+    if (EXP === 3) { const k = S ? 1 : eio(sm(1500, 2700, t)); c = mix([.5, .5], c, k); sc *= 1.45 + (1 - 1.45) * k; }
+    const exact = S || t < END || tw || !st.c;
+    st.c = exact ? c : [follow(st.c[0], c[0], dt, 5), follow(st.c[1], c[1], dt, 5)];
+    st.sc = exact ? sc : follow(st.sc, sc, dt, 5);
+    st.int = 1.15 + (STUDIO.int - 1.15) * f;
+    st.tw = 1.6 + (STUDIO.tw - 1.6) * f;
+    st.geo = EXP === 2 ? 3.2 * (S ? 1 : eo(sm(.45, 1, st.open))) : sm(.45, 1, st.open);
+
+    // the hero's reveal
+    const rvOpen = S ? 1 : clamp((t - (EXP === 3 ? 2400 : 2500)) / (EXP === 3 ? 1600 : 1400), 0, 1);
+    const rv = S ? 1 : Math.min(rvOpen, sw());
+    if (rv < 1 || st.rv !== 1) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * innerHeight]);
+    st.rv = rv;
+
+    // the portraits
+    for (let i = 0; i < 3; i++) {
+      const r = orbs[i].getBoundingClientRect();
+      N.set([(r.left + r.width / 2) / innerWidth, 1 - (r.top + r.height / 2) / innerHeight, (r.width / 2) * NODE / innerHeight, 0], i * 4);
+      const na = S ? 1 : EXP === 3 ? (rib ? clamp((pr * ribLen - ribAt[i] + ribLen * .03) / (ribLen * .1), 0, 1) : pr) : sm(i * .18, .42 + i * .18, pr);
+      if (Math.abs(na - NA[i]) > .002 || st.pr < 0) nodes[i].style.setProperty('--na', na.toFixed(3));
+      NA[i] = na;
+    }
+    st.pr = pr;
+
+    const [K, KS] = keep();
+    const rk = S ? 1 : sm(1700, 2300, t);
+    if (rk < 1) for (let j = 0; j < KS.length; j++) KS[j] = 1 - (1 - KS[j]) * rk;
+    return {
+      uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc, uGeo: st.geo, uSpin: st.spin,
+      uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uFr: EXP === 2 ? st.fr : 0, uStage: rectUV(stage.getBoundingClientRect()),
+      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uK: K, uKs: KS, uN: N, uNa: NA,
+    };
+  }
+
+  const boot = () => {
+    if (EXP === 3) buildRibbon();
+    try {
+      runner = gl(canvas, FRAG, {
+        scale: .46, small: .42,
+        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uFr', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uK', 'uKs', 'uN', 'uNa'],
+        update, busy: () => st.open < 1 || st.rv < 1 || !!tw || st.rip > .01, awake: () => true,
+      });
+    } catch (e) { runner = null; }
+    if (!runner) {
+      // no light to watch: show the page at once, complete
+      root.classList.add('no-gl');
+      REVEAL(1, [0, 0]);
+      nodes.forEach((n) => n.style.setProperty('--na', 1));
+      if (rib) rib.lastChild.style.strokeDasharray = 'none'; // the ribbon is simply there
+      if (O.finish) O.finish();
+      return;
+    }
+    window.L.field = runner;
+    runner.kick();
+  };
+  requestAnimationFrame(() => setTimeout(boot, 0));
+  let rz = 0;
+  addEventListener('resize', () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => {
+      pBase = null;
+      if (EXP === 2 && latSvg) { latSvg.remove(); latSvg = null; }
+      if (EXP === 3) { if (trace) { trace.remove(); trace = null; } buildRibbon(); }
+      st.rv = -1; runner && runner.busy(300);
+    }, 150);
+  });
+  if (fine.matches) addEventListener('pointermove', (e) => { if (!still()) { st.ptrT = [e.clientX / innerWidth, 1 - e.clientY / innerHeight]; runner && runner.busy(500); } }, { passive: true });
+  document.addEventListener('motionchange', () => { if (still()) tw = null; st.rv = -1; runner && runner.kick(); });
+
+  /* ---------- the hero: same projects and comparison as Afterglow ---------- */
+  const h = hero({
+    buttons: '.tile',
+    sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, 900]] },
+    leave: async (k) => { st.palT = PAL[k]; st.rip = 1; runner && runner.busy(2400); await tweenTo(EXP === 1 ? .1 : .3, 340); },
+    enter: () => { tweenTo(1, EXP === 3 ? 900 : 760); },
+  });
+  if (fine.matches && h) {
+    let raf = 0;
+    heroEl.addEventListener('pointermove', (e) => {
+      if (raf || still()) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = heroEl.getBoundingClientRect();
+        cam.style.setProperty('--ry', `${(-16 + ((e.clientX - r.left) / r.width - .5) * 8).toFixed(2)}deg`);
+        cam.style.setProperty('--rx', `${(6 - ((e.clientY - r.top) / r.height - .5) * 6).toFixed(2)}deg`);
+      });
+    });
+    heroEl.addEventListener('pointerleave', () => { cam.style.removeProperty('--ry'); cam.style.removeProperty('--rx'); });
+  }
+  magnetic('.magnetic');
+  menu();
+})();

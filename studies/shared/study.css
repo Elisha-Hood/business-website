@@ -1,0 +1,47 @@
+/* Hero studies: on top of Afterglow's stylesheet (../liquid/a/style.css). Only what the studies change:
+   the stage is revealed by study.js from the same clock as the light, and the studio sample below. */
+
+/* the devices: depth is set per frame during the reveal, never by a transition */
+.cam { transition: transform .9s var(--ease); translate: 0 0 calc(var(--dz, 0) * 1px); }
+.cam::after { opacity: var(--glow, 1); }
+.op-full .laptop, .op-full .phone, .op-full .cam::after { animation: none; }
+/* if the script never runs, the stage is simply held until the opening would have ended */
+.op-full .stage { animation: op-fade .6s var(--ease) 3.6s both; }
+.js-reveal .stage { animation: none; }
+
+/* the text, retimed: the light has a moment to itself before the headline */
+.op-full .top { animation-delay: 2.2s; }
+.op-full .ln:nth-child(1) > span { animation-delay: 1.9s; }
+.op-full .ln:nth-child(2) > span { animation-delay: 2.02s; }
+.op-full .ln-glow > span { animation: op-rise 1s var(--ease) 2.14s both, op-sheen 2.4s var(--ease) 2.14s both; }
+.op-full .lede { animation-delay: 2.4s; }
+.op-full .ctas { animation-delay: 2.55s; }
+.op-full .deck { animation-delay: 3.6s; }
+
+/* 2: the lattice drawn in front of the empty stage */
+.lat { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: hidden; fill: none; stroke: rgba(222, 226, 255, .62); stroke-width: 1; stroke-linecap: round; mix-blend-mode: screen; }
+
+/* 3: the screen's frame, traced; its bezel and base fade in once the trace has passed */
+.trace { position: absolute; inset: 0; z-index: 3; pointer-events: none; fill: none; stroke: var(--ice); stroke-width: 1.5; filter: drop-shadow(0 0 6px rgba(127, 227, 255, .8)); }
+[data-exp="3"] .screen { background: linear-gradient(160deg, rgba(42, 39, 102, var(--bz, 1)), rgba(14, 12, 44, var(--bz, 1)) 60%); box-shadow: 0 0 0 1px rgba(201, 203, 255, calc(.22 * var(--bz, 1))), 0 30px 80px rgba(3, 2, 20, calc(.7 * var(--bz, 1))), 0 0 120px rgba(123, 92, 255, calc(.25 * var(--bz, 1))); }
+[data-exp="3"] .screen::after { opacity: var(--bz, 1); }
+[data-exp="3"] .base { opacity: var(--bz, 1); }
+
+/* ---------- the studio sample: the light becomes the three portraits ---------- */
+.studio { min-height: 100vh; min-height: 100svh; align-content: center; }
+.orbit { position: relative; }
+.orbit::before { display: none; }
+.node { position: relative; z-index: 1; }
+.node > div > span { color: var(--mist); display: block; max-width: 36ch; margin-top: 4px; }
+.orb { background: radial-gradient(circle, rgba(10, 9, 32, .15), rgba(10, 9, 32, .5) 72%) padding-box, conic-gradient(from 200deg, #7fe3ff, #b9a4ff, #ff9fd0, #ffd2a8, #7fe3ff) border-box; box-shadow: 0 0 calc(var(--na, 1) * 50px) rgba(123, 92, 255, calc(var(--na, 1) * .4)); opacity: calc(.3 + .7 * var(--na, 1)); text-shadow: 0 0 12px rgba(10, 9, 32, .9); }
+/* 2: the geometry is the portrait; the orb is only its outline */
+[data-exp="2"] .orb { background: rgba(10, 9, 32, .45) padding-box, conic-gradient(from 200deg, rgba(127, 227, 255, .6), rgba(185, 164, 255, .6), rgba(255, 159, 208, .6), rgba(127, 227, 255, .6)) border-box; border-width: 1px; box-shadow: none; }
+/* 3: one ribbon of light threads the portraits */
+.ribbon { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; fill: none; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(127, 160, 255, .7)); }
+.coda { padding-top: 0; color: var(--mist); }
+.coda p { max-width: 52ch; }
+
+@media (max-width: 899px) {
+  .node { grid-template-columns: 96px 1fr; align-items: center; }
+  .node > div { grid-column: 2; }
+}
