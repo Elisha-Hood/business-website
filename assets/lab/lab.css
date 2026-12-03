@@ -1,0 +1,57 @@
+/* Hero lab: the opening choreography and the variant switcher. See assets/lab/opening.js for the timeline.
+   Everything starts from the same clock as the light; delays are measured from the first paint.
+   Only transform, opacity and filter move. Nothing here touches .hero, .hero-grid, .hero-title or .ln-kw
+   themselves (the carved words need those ancestors free of stacking contexts). */
+
+:root {
+  --op-out: cubic-bezier(.16, 1, .3, 1);      /* arrivals: quick to start, long settle */
+  --op-glide: cubic-bezier(.22, .7, .2, 1);   /* the devices: weight, then a soft landing */
+}
+
+/* ---------- full opening ---------- */
+.op-full .p-lab .ln:not(.ln-kw) > span { animation: op-rise .78s var(--op-out) .8s both; }
+.op-full .p-lab .ln:nth-child(2) > span { animation-delay: .9s; }
+/* the carved words rise through their own mask, already carrying their light. overflow: clip makes no
+   stacking context, so the blend that cuts the word out of the page still works. */
+.op-full .p-lab .ln-kw { overflow: clip; overflow-clip-margin: .3em; }
+.op-full .p-lab .ln-kw .kw { animation: op-rise .78s var(--op-out) 1s both; }
+@keyframes op-rise { from { translate: 0 108%; } }
+
+.op-full .p-lab .lede { animation: op-copy .7s var(--op-out) 1.06s both; }
+.op-full .p-lab .ctas { animation: op-copy .7s var(--op-out) 1.16s both; }
+@keyframes op-copy { from { opacity: 0; translate: 0 14px; } }
+
+/* the devices arrive from deeper in the scene, the laptop first, the phone just after with more travel */
+.op-full .p-lab .stage { animation: op-fade .08s linear 1.3s both; }
+.op-full .p-lab .laptop { animation: op-laptop .75s var(--op-glide) 1.3s both; }
+.op-full .p-lab .phone { animation: op-phone .85s var(--op-glide) 1.45s both; }
+.op-full .p-lab .screen .cmp { animation: op-wake .8s ease-out 1.5s both; }
+.op-full .p-lab .floor { animation: op-fade .9s ease-out 1.55s both; }
+.op-full .p-lab .slate { animation: op-copy .7s var(--op-out) 1.7s both; }
+@keyframes op-fade { from { opacity: 0; } }
+@keyframes op-laptop { from { translate: 4% 7% -260px; rotate: x 10deg; } }
+@keyframes op-phone { from { translate: -18% 22% -600px; rotate: y -16deg; } }
+@keyframes op-wake { from { filter: brightness(.55) saturate(.7); } }
+
+/* ---------- the project switch: the same set turns away, and turns back on the other project while the
+   new site wipes across it and the light recolours through the scene. No dimming, no cut. ---------- */
+.p-lab .cam.cut-out { opacity: 1; filter: none; translate: 0 0; transform: perspective(2200px) rotateY(calc(var(--ry) + 12deg)) rotateX(var(--rx)); transition: transform .28s var(--ease-io); }
+.p-lab .cam.cut-in { animation: op-turn .45s var(--op-out) both; }
+@keyframes op-turn { from { transform: perspective(2200px) rotateY(calc(var(--ry) + 12deg)) rotateX(var(--rx)); } }
+
+/* ---------- lab bar ---------- */
+.labbar { position: fixed; z-index: 60; left: 50%; bottom: 14px; translate: -50% 0; display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 20px); padding: 5px; border-radius: 99px; background: rgba(255, 255, 255, .94); box-shadow: 0 0 0 1px var(--line), 0 12px 32px -14px rgba(19, 20, 58, .45); font-size: .84rem; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.labbar-t { padding: 0 10px 0 12px; font-weight: 600; color: var(--ink); }
+.labbar a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 99px; color: var(--ink-2); transition: background-color .2s ease, color .2s ease; }
+.labbar a b { font-weight: 650; }
+.labbar a:not([aria-current]):hover { background: rgba(19, 20, 58, .06); }
+.labbar a[aria-current] { background: var(--ink); color: #fff; }
+.labbar .labbar-replay { margin-left: 4px; box-shadow: inset 0 0 0 1.5px var(--ultra); color: var(--deep); }
+.labbar a:active { scale: .97; }
+.lab-clean .labbar { display: none; }
+@media (max-width: 699px) {
+  .labbar-t { display: none; }
+  .labbar a { padding: 0 10px; }
+  .labbar a:not(.labbar-replay) { font-size: 0; gap: 0; }
+  .labbar a b { font-size: .84rem; }
+}

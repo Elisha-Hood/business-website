@@ -2,6 +2,8 @@
 
 Branch `living-canvas` (from `creative-exploration`; the concept itself is tagged `checkpoint-living-canvas-concept` at 7516c67). `main` is untouched and nothing is deployed. The earlier warm redesign stays on `redesign-v2`, and the three concepts stay under `concepts/` on `creative-exploration`.
 
+**Hero lab:** three versions of the hero's light, with a replayable opening, are in `hero-lab.html` on the development branch. See [`HERO-LIGHT-VARIATIONS.md`](HERO-LIGHT-VARIATIONS.md). The homepage itself is unchanged until one is chosen.
+
 ## 1. Brief, in short
 
 The owners chose Living Canvas and asked for it to be developed into the whole site, combined with what worked on the original Foundry Digital site (`main`):

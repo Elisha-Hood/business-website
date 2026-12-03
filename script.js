@@ -252,17 +252,17 @@
       return Promise.all(imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : 0)));
     };
     // The opening sweep: the old site slides across, then the new one takes the screen.
-    const sweep = async () => {
+    // A page can choreograph its own opening (the hero lab does): window.heroSweep = { at, from, rest, path: [[to, ms, pauseAfter]] }.
+    const SW = Object.assign({ at: 900, rest: 58, path: [[96, 900, 180], [30, 1100], [52, 700]] }, window.heroSweep);
+    const sweep = async (path = SW.path) => {
       touched = false;
-      if (isStill()) { seam.set(58); return; }
-      await seam.to(96, 900);
-      if (touched) return;
-      await wait(180);
-      if (touched) return;
-      await seam.to(30, 1100);
-      if (touched) return;
-      await seam.to(52, 700);
-      if (!touched) hint.classList.add('show');
+      if (isStill()) { seam.set(SW.rest); return; }
+      for (const [v, ms, pause] of path) {
+        await seam.to(v, ms);
+        if (touched) return;
+        if (pause) { await wait(pause); if (touched) return; }
+      }
+      hint.classList.add('show');
     };
     takes.forEach((t) => t.addEventListener('click', async () => {
       const k = t.dataset.project;
@@ -271,13 +271,14 @@
       seam.stop();
       const r = t.getBoundingClientRect();
       if (silk) silk.palette(PAL[k], [(r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight]);
+      takes.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
       if (!isStill()) { cam.classList.remove('cut-in'); cam.classList.add('cut-out'); await wait(300); }
       await render(k);
-      seam.set(isStill() ? 58 : 96);
+      seam.set(isStill() ? SW.rest : 96);
       cam.classList.remove('cut-out');
       if (!isStill()) { void cam.offsetWidth; cam.classList.add('cut-in'); }
       if (reel && !reelEl.dataset.reelOnly) reel.show(k, 0);
-      sweep();
+      sweep(SW.switch);
     }));
 
     // The set turns toward the pointer, and the glass catches the light.
@@ -298,13 +299,14 @@
       hero.addEventListener('pointerleave', () => { cam.style.removeProperty('--ry'); cam.style.removeProperty('--rx'); });
     }
 
+    if (SW.from != null && !isStill()) seam.set(SW.from);
     render('if');
     // Everything is visible from the first frame; the motion only adds to it.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.body.classList.add('go');
-      setTimeout(sweep, isStill() ? 0 : 900);
+      setTimeout(sweep, isStill() ? 0 : SW.at);
     }));
-    document.addEventListener('motionchange', () => { if (isStill()) { seam.stop(); seam.set(58); } });
+    document.addEventListener('motionchange', () => { if (isStill()) { seam.stop(); seam.set(SW.rest); } });
   } else document.body.classList.add('go');
 
   /* =======================================================================

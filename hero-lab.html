@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hero lab: three versions of the light | Studio preview</title>
+  <meta name="description" content="Internal preview: the homepage hero with three versions of its signature light, to compare and replay their openings. Not part of the site.">
+  <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hero lab: three versions of the light">
+  <meta property="og:description" content="Internal preview of the homepage hero.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- build:seo -->
+  <meta name="theme-color" content="#f5f6fb">
+  <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/work/if-live-home-desktop-1600.webp" imagesrcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w" imagesizes="(max-width: 799px) 80vw, 50vw" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/lab/lab.css">
+  <script>!function(d){var s=false;try{s=localStorage.getItem('motion')==='paused'}catch(e){}d.className='js'+(s||matchMedia('(prefers-reduced-motion: reduce)').matches?' still':'')}(document.documentElement)</script>
+  <script src="assets/lab/opening.js"></script>
+  <script src="assets/lab/lumen.js" defer></script>
+</head>
+<body class="p-lab" data-palette="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="silk" aria-hidden="true"></canvas>
+  <header class="top" data-light-keep=".2">
+    <!-- confirm: business name (provisional “Studio”, name to come) -->
+    <a class="brand" href="index.html"><img class="mark" src="assets/brand/icon.svg" alt="" width="30" height="30"><span class="brand-name">Studio</span><span class="tbd">name to come</span><span class="sr-only">, home</span></a>
+    <nav class="nav" aria-label="Main">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list"><span class="menu-lines" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+      <ul class="nav-list" id="nav-list">
+        <li><a href="work.html">Work</a></li>
+        <li class="has-sub"><button class="navlink" type="button" aria-expanded="false" popovertarget="svc-menu">Services<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+          <div class="sub" id="svc-menu" popover>
+            <ul aria-label="Services">
+              <li><a href="website-design.html"><span class="sub-t">Website design</span><span class="sub-d">New sites, redesigns and the systems behind them</span></a></li>
+              <li><a href="website-maintenance.html"><span class="sub-t">Maintenance &amp; support</span><span class="sub-d">Updates, fixes, hosting, domains and email</span></a></li>
+            </ul>
+          </div>
+        </li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="motion" type="button" data-motion aria-pressed="false"><span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause motion</span></button>
+    <a class="btn btn-small" href="contact.html?intent=review"><span>Free<span class="wide"> website</span> review</span></a>
+    <span class="progress" aria-hidden="true"></span>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <h1 class="hero-title t-mega" id="hero-title">
+          <span class="ln" data-light-keep=".1"><span>Your work is good.</span></span>
+          <span class="ln" data-light-keep=".1"><span>Your website should</span></span>
+          <span class="ln ln-kw"><span class="kw" data-light-keep="0">prove it.<i class="kw-light" data-light data-light-soft=".01" data-light-ink="1" data-light-radius="0" data-light-wobble="0"></i></span></span>
+        </h1>
+        <div class="hero-copy">
+          <p class="lede" data-light-keep=".14">We’re James and Samuel, a two-person web studio in Canton, Georgia. We design and build fast, beautiful websites for small businesses, without the big-agency price tag.</p>
+          <div class="ctas" data-light-keep=".2">
+            <a class="btn magnetic" href="contact.html?intent=review">Get a free website review</a>
+            <a class="link" href="index.html#work">See the work</a>
+          </div>
+        </div>
+
+        <!-- confirm: Robbie Grupp has approved showing ProGlide Academy, its screenshots and the live link as one of our projects -->
+        <div class="stage" data-stage>
+          <div class="stage-light" data-light data-light-soft=".2" data-light-radius=".25"></div>
+          <p class="stage-hint" aria-hidden="true">Drag across the screens</p>
+          <div class="cam" data-cam>
+            <div class="laptop">
+              <div class="screen">
+                <div class="cmp" data-cmp="d" style="--p:22">
+                  <img class="cmp-after" data-img="after-d" src="assets/work/if-live-home-desktop-1600.webp" srcset="assets/work/if-live-home-desktop-960.webp 960w, assets/work/if-live-home-desktop-1600.webp 1600w" sizes="(max-width: 799px) 80vw, 50vw" width="1600" height="1000" alt="The new Impressive Finishes homepage: phone number and “Get a Free Estimate” in the header, the headline “Make your home Impressive.”, a photo of a house and a strip of credentials." fetchpriority="high" decoding="async">
+                  <div class="cmp-before"><img data-img="before-d" src="assets/work/if-before-desktop-1440x900.webp" srcset="assets/work/if-before-desktop-720x450.webp 720w, assets/work/if-before-desktop-1440x900.webp 1440w" sizes="(max-width: 799px) 80vw, 50vw" width="1440" height="900" alt="Their old homepage: a pale green header, a see-through panel reading “Proudly Serving Metro Atlanta For Over 30 Years” over a photo of a brick house, and one “Contact Us Today” button." decoding="async"></div>
+                  <ol class="pins" data-pins aria-hidden="true"></ol>
+                  <span class="tag tag-b" data-label="before">Old site</span><span class="tag tag-a" data-label="after">New site</span>
+                  <div class="cmp-seam" aria-hidden="true"><span class="cmp-knob"></span></div>
+                  <label class="sr-only" for="seam" data-range-label>Compare the old and new Impressive Finishes homepage. Left arrow shows more of the old site, right arrow more of the new one.</label>
+                  <input class="cmp-range" id="seam" type="range" min="0" max="100" value="22">
+                  <span class="glare" aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="base" aria-hidden="true"></div>
+            </div>
+            <div class="phone" aria-hidden="true">
+              <div class="cmp" data-cmp="m" style="--p:22">
+                <img class="cmp-after" data-img="after-m" src="assets/work/if-live-home-mobile-360w.webp" width="360" height="779" alt="" decoding="async">
+                <div class="cmp-before"><img data-img="before-m" src="assets/work/if-before-mobile-360w.webp" width="360" height="779" alt="" decoding="async"></div>
+                <div class="cmp-seam"><span class="cmp-knob"></span></div>
+                <span class="glare"></span>
+              </div>
+            </div>
+          </div>
+          <div class="floor" aria-hidden="true"></div>
+        </div>
+
+        <div class="slate" data-light-keep=".12">
+          <div class="takes" role="group" aria-label="Choose a project">
+            <button type="button" data-project="if" aria-pressed="true"><b>Impressive Finishes</b><span>Redesign</span></button>
+            <button type="button" data-project="pg" aria-pressed="false"><b>ProGlide Academy</b><span>New build</span></button>
+          </div>
+          <a class="link stage-case" data-case href="impressive-finishes.html">Read the story</a>
+          <ol class="readout" data-readout aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="labbar" aria-label="Versions of the light" data-labbar>
+    <span class="labbar-t">Hero lab</span>
+    <a href="hero-lab.html?light=a" data-v="a"><b>A</b> Sculptural silk</a>
+    <a href="hero-lab.html?light=b" data-v="b"><b>B</b> Liquid light</a>
+    <a href="hero-lab.html?light=c" data-v="c"><b>C</b> Luminous atmosphere</a>
+    <a class="labbar-replay" href="hero-lab.html?light=a&amp;replay=1" data-replay>Replay opening</a>
+  </nav>
+  <script src="script.js" defer></script>
+</body>
+</html>
