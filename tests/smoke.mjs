@@ -108,9 +108,10 @@ section('Hero stage (phone): tap, horizontal drag, vertical scroll is not captur
   const page = await ctx.newPage();
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.waitForTimeout(4200);
-  ok(await page.$eval('.browser', (e) => getComputedStyle(e).display) === 'none', 'phones show only the phone frame');
+  ok(await page.$eval('.browser', (e) => getComputedStyle(e).pointerEvents) === 'none', 'phones: the desktop frame is only a backdrop and never takes touches');
   ok(await page.$eval('.stage-notes', (e) => getComputedStyle(e).display) !== 'none', 'phones show the list of changes');
   await page.$eval('.phone', (e) => e.scrollIntoView({ block: 'center' }));
+  ok(await page.$eval('.phone .screen', (e) => { const r = e.getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.phone'); }), 'phones: the phone sits in front of the desktop frame');
   const r = await page.$eval('.phone .screen', (e) => e.getBoundingClientRect().toJSON());
   await page.touchscreen.tap(r.x + r.width * 0.9, r.y + r.height / 2);
   await page.waitForTimeout(700);

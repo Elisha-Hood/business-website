@@ -12,11 +12,12 @@
   <meta property="og:description" content="Website maintenance and support for small businesses in Canton and Metro Atlanta: updates, fixes, backups, and help untangling domains, hosting and email. For sites we built and sites we didn’t.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- build:seo -->
-  <meta name="theme-color" content="#0b1110">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#f7f3ec">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- Intro animations only hide content while JS is running; if script.js never starts, everything stays visible. -->
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.siteReady)document.documentElement.classList.remove('js')},2500)</script>
@@ -51,16 +52,27 @@
   <main id="main">
     <!-- confirm: hosting arrangements, maintenance plans and pricing -->
     <section class="page-head" aria-labelledby="page-title">
-      <div class="wrap">
+      <div class="wrap ph-grid">
+        <div>
         <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Maintenance &amp; support</span></nav>
         <p class="kicker">Maintenance &amp; support · Canton &amp; Metro Atlanta</p>
-        <h1 id="page-title">A person to ask, after launch.</h1>
+        <h1 id="page-title">A person to ask, <em>after launch.</em></h1>
         <p class="lede">Help after launch, agreed separately from the build so you only take on what you need. For sites we built and for sites we didn’t.</p>
         <div class="btn-row"><a class="btn" href="contact.html?intent=review">Get a free website review <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#untangle">Help with old setups</a></div>
+        </div>
+        <div class="ph-art" aria-hidden="true"><svg class="tangle" data-inview viewBox="0 0 520 360" role="presentation">
+          <path class="wire messy" d="M90 86C160 300 300 20 420 300"/><path class="wire messy" d="M430 76C300 160 60 120 100 296"/><path class="wire messy" d="M110 70C420 40 120 330 400 290"/><path class="wire messy" d="M90 290C250 180 470 260 430 60"/>
+          <path class="wire tidy" d="M226 160L120 86" pathLength="1"/><path class="wire tidy" d="M294 160L400 76" pathLength="1"/><path class="wire tidy" d="M226 204L120 286" pathLength="1"/><path class="wire tidy" d="M294 204L400 290" pathLength="1"/>
+          <g class="node"><rect x="30" y="60" width="150" height="50" rx="25"/><text x="105" y="91" text-anchor="middle">Domain</text></g>
+          <g class="node"><rect x="340" y="50" width="150" height="50" rx="25"/><text x="415" y="81" text-anchor="middle">Hosting</text></g>
+          <g class="node"><rect x="30" y="262" width="150" height="50" rx="25"/><text x="105" y="293" text-anchor="middle">Email</text></g>
+          <g class="node"><rect x="340" y="266" width="150" height="50" rx="25"/><text x="415" y="297" text-anchor="middle">Website</text></g>
+          <g class="hub"><circle cx="260" cy="182" r="62"/><text x="260" y="178" text-anchor="middle">all in</text><text x="260" y="198" text-anchor="middle">your name</text></g>
+        </svg></div>
       </div>
     </section>
 
-    <section class="section light" aria-labelledby="parts-title">
+    <section class="section mist" aria-labelledby="parts-title">
       <div class="wrap cols">
         <div class="sticky"><p class="kicker">Before and after launch</p><h2 id="parts-title" data-reveal>What’s part of a build, and what isn’t.</h2></div>
         <div data-reveal><p class="lede" style="margin-bottom:28px">Three different kinds of work, each agreed on its own terms.</p><ul class="list"><li><span class="num">01</span><span><strong>The website build</strong><span class="t">A one-off project: planning, design, build and launch, priced from the agreed scope.</span></span></li><li><span class="num">02</span><span><strong>Hosting and maintenance</strong><span class="t">Keeping the site online, updated and backed up after launch. Optional, and agreed separately.</span></span></li><li><span class="num">03</span><span><strong>Ongoing search and content work</strong><span class="t">New pages, regular updates and search improvements over time. Optional, and only if it suits your business.</span></span></li></ul></div>
@@ -72,10 +84,10 @@
         <div data-reveal><ul class="list"><li><span class="num">01</span><span><strong>Content updates</strong><span class="t">New hours, prices, services or photos. We make the change, or show you how.</span></span></li><li><span class="num">02</span><span><strong>Fixes</strong><span class="t">Broken pages, forms that stopped sending, layouts that fall apart on phones.</span></span></li><li><span class="num">03</span><span><strong>Software updates</strong><span class="t">Where your platform needs them, followed by a check that the site still works.</span></span></li><li><span class="num">04</span><span><strong>Backups</strong><span class="t">A recent copy of your site, and clarity about where it’s kept.</span></span></li><li><span class="num">05</span><span><strong>Speed and usability checks</strong><span class="t">Slow pages, oversized images and anything that makes the site harder to use.</span></span></li><li><span class="num">06</span><span><strong>Straight answers</strong><span class="t">When a renewal notice or an email from your host leaves you unsure what to do.</span></span></li></ul></div>
       </div>
     </section>
-    <section class="section night-2" id="untangle" aria-labelledby="untangle-title">
+    <section class="section dark" id="untangle" aria-labelledby="untangle-title">
       <div class="wrap">
         <div class="section-head split">
-          <div><p class="kicker">Outdated systems</p><h2 id="untangle-title" data-reveal>Help untangling old setups.</h2></div>
+          <div><p class="kicker">Outdated systems</p><h2 id="untangle-title" data-reveal>Help untangling <em>old setups.</em></h2></div>
           <p class="lede" data-reveal>If your website, domain and email feel like a pile of accounts nobody remembers setting up, you’re not alone.</p>
         </div>
         <ul class="promises">
@@ -89,7 +101,7 @@
     </section>
 
     <!-- confirm: support terms -->
-    <section class="section light" aria-labelledby="how-title">
+    <section class="section linen" aria-labelledby="how-title">
       <div class="wrap">
         <div class="note-band" data-reveal>
           <div><h3 id="how-title">How support works</h3><p>Support can be ongoing or as needed. Either way, you’ll know how to reach us, what’s covered, and what anything extra would cost before we do it.</p></div>
@@ -101,7 +113,7 @@
       </div>
     </section>
 
-    <section class="section light" aria-labelledby="faq-title" style="padding-top:0">
+    <section class="section linen" aria-labelledby="faq-title" style="padding-top:0">
       <div class="wrap cols">
         <div class="sticky"><p class="kicker">Questions</p><h2 id="faq-title" data-reveal>Common questions.</h2></div>
         <div data-reveal>
@@ -112,9 +124,9 @@
       </div>
     </section>
 
-    <section class="section cta" aria-labelledby="cta-title">
+    <section class="section cta dark" aria-labelledby="cta-title">
       <div class="wrap cta-grid">
-        <h2 id="cta-title" data-reveal>Tell us what’s getting in the way.</h2>
+        <h2 id="cta-title" data-reveal>Tell us what’s getting <em>in the way.</em></h2>
         <div data-reveal>
           <p class="lede">Describe the problem or share your site, and we’ll reply with what we’d check first and what it would involve.</p>
           <div class="btn-row"><a class="btn" href="contact.html?intent=review">Get a free website review <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="website-design.html">Thinking about a rebuild?</a></div>

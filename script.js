@@ -321,20 +321,64 @@
     io.observe(root);
   });
 
-  /* ---------- scrollytelling: the sticky screen follows the step in view ---------- */
+  /* ---------- scrollytelling: the sticky screen follows the chapter in view ---------- */
   $$('.story').forEach((story) => {
     const figs = $$('.story-screen figure', story);
     const steps = $$('.story-step', story);
+    const count = $('.story-count', story);
     if (!figs.length || !('IntersectionObserver' in window)) return;
+    const show = (step) => {
+      const i = Number(step.dataset.fig ?? steps.indexOf(step));
+      figs.forEach((f, j) => f.classList.toggle('is-active', j === i));
+      steps.forEach((s) => s.classList.toggle('is-active', s === step));
+      if (count) {
+        const n = steps.indexOf(step) + 1;
+        $('b', count).textContent = String(n).padStart(2, '0');
+        $('.lbl', count).textContent = (figs[i] && $('figcaption', figs[i]) || {}).textContent || '';
+        count.style.setProperty('--p', (n / steps.length).toFixed(3));
+      }
+    };
+    show(steps[0]);
+    // the sticky screens sit stacked behind the visible one, so lazy loading would leave a chapter blank when it arrives:
+    // fetch them all as the story approaches
+    const near = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      near.disconnect();
+      $$('.story-screen img', story).forEach((img) => { img.loading = 'eager'; });
+    }, { rootMargin: '100% 0px' });
+    near.observe(story);
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const i = Number(en.target.dataset.fig ?? steps.indexOf(en.target));
-        figs.forEach((f, j) => f.classList.toggle('is-active', j === i));
-      });
+      entries.forEach((en) => { if (en.isIntersecting) show(en.target); });
     }, { rootMargin: '-45% 0px -45% 0px' });
     steps.forEach((s) => io.observe(s));
   });
+
+  /* ---------- illustrations that play once, when they come into view ---------- */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }), { threshold: 0.35 });
+    $$('[data-inview]').forEach((el) => io.observe(el));
+
+    // ambient motion (the hero's sun and floating devices, the closing sun) rests while offscreen
+    const rest = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-paused', !en.isIntersecting)));
+    $$('.hero, .cta').forEach((el) => rest.observe(el));
+  } else {
+    $$('[data-inview]').forEach((el) => el.classList.add('in'));
+  }
+
+  /* ---------- buttons lean toward the pointer, a little ---------- */
+  if (finePointer.matches && !reduce.matches) {
+    const cap = (v, m) => Math.max(-m, Math.min(m, v));
+    $$('.btn:not([type="submit"])').forEach((btn) => {
+      btn.addEventListener('pointermove', (e) => {
+        if (e.buttons) return;
+        const r = btn.getBoundingClientRect();
+        btn.style.translate = `${cap((e.clientX - r.left - r.width / 2) * 0.12, 6)}px ${cap((e.clientY - r.top - r.height / 2) * 0.22, 4)}px`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.translate = ''; });
+    });
+  }
 
   /* ---------- annotated screenshots: hovering a note lights its pin ---------- */
   $$('[data-annotated]').forEach((wrap) => {

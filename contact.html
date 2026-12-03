@@ -12,11 +12,12 @@
   <meta property="og:description" content="Ask for a free website review or tell us about a new project. A small web studio in Canton, Georgia, working with businesses across Metro Atlanta and remotely.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- build:seo -->
-  <meta name="theme-color" content="#0b1110">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#f7f3ec">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- Intro animations only hide content while JS is running; if script.js never starts, everything stays visible. -->
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.siteReady)document.documentElement.classList.remove('js')},2500)</script>
@@ -53,12 +54,13 @@
       <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Contact</span></nav>
         <p class="kicker">Contact</p>
-        <h1 id="page-title">Let’s talk about your website.</h1>
+        <h1 id="page-title">Let’s talk about <em>your website.</em></h1>
         <p class="lede">Ask for a free review of the site you have, or tell us about the one you need. James or Samuel will reply by email with specific suggestions and the next step.</p>
+        <p class="repliers"><span class="faces" aria-hidden="true"><span>J</span><span>S</span></span>You’ll hear back from one of the two people who do the work.</p>
       </div>
     </section>
 
-    <section class="section light" aria-label="Contact form" style="padding-top:clamp(48px,6vw,88px)">
+    <section class="section mist" aria-label="Contact form" style="padding-top:clamp(48px,6vw,88px)">
       <div class="wrap contact-grid">
         <form class="form" id="contact-form" data-endpoint="" novalidate aria-labelledby="form-title">
           <h2 class="full" id="form-title"><span data-intent-show="review">Request your free review</span><span data-intent-show="project">Tell us about your project</span></h2>

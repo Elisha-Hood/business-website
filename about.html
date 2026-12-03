@@ -12,11 +12,12 @@
   <meta property="og:description" content="Meet James and Samuel, the two people behind a small web studio in Canton, Georgia. One shapes the plan, the other builds it, and you work directly with both.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- build:seo -->
-  <meta name="theme-color" content="#0b1110">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#f7f3ec">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- Intro animations only hide content while JS is running; if script.js never starts, everything stays visible. -->
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.siteReady)document.documentElement.classList.remove('js')},2500)</script>
@@ -50,15 +51,18 @@
 
   <main id="main">
     <section class="page-head" aria-labelledby="page-title">
-      <div class="wrap">
+      <div class="wrap ph-grid">
+        <div>
         <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">About</span></nav>
         <p class="kicker">About the studio</p>
-        <h1 id="page-title">Two people. One studio in Canton.</h1>
+        <h1 id="page-title">Two people. <em>One studio in Canton.</em></h1>
         <p class="lede">One of us focuses on understanding your business and shaping the project; the other builds it and the technology behind it. You work directly with both.</p>
+        </div>
+        <div class="ph-art" aria-hidden="true"><div class="venn" data-inview><div class="c c1"><b>James</b><small>Your goals, the plan and how it should feel</small></div><div class="c c2"><b>Samuel</b><small>The build, and the systems behind it</small></div><span class="mid">Your project</span></div></div>
       </div>
     </section>
 
-    <section class="section tight" aria-labelledby="team-title" style="padding-top:0">
+    <section class="section tight mist" aria-labelledby="team-title">
       <div class="wrap">
         <h2 id="team-title" class="sr-only">The team</h2>
         <!-- confirm: founder photos (none yet; monograms are used until real portraits are supplied) -->
@@ -81,13 +85,13 @@
       </div>
     </section>
 
-    <section class="section light" aria-labelledby="why-title">
+    <section class="section linen" aria-labelledby="why-title">
       <div class="wrap cols">
-        <div class="sticky"><p class="kicker">Why two roles</p><h2 id="why-title" data-reveal>Nothing gets lost between the plan and the build.</h2></div>
+        <div class="sticky"><p class="kicker">Why two roles</p><h2 id="why-title" data-reveal>Nothing gets lost between the plan <em>and the build.</em></h2></div>
         <div data-reveal><div class="prose"><p>James makes sure the plan reflects how your business actually works. Samuel makes sure the finished site does what the plan promised.</p><p>There’s no account manager in between, so the people you talk to are the people doing the work, and decisions get made with both the business and the technical side in the room.</p></div></div>
       </div>
     </section>
-    <section class="section light" aria-labelledby="together-title" style="padding-top:0">
+    <section class="section linen" aria-labelledby="together-title" style="padding-top:0">
       <div class="wrap cols">
         <div class="sticky"><p class="kicker">How we work together</p><h2 id="together-title" data-reveal>From your goals to a finished site.</h2></div>
         <div data-reveal><ul class="list"><li><span class="num">01</span><span><strong>James turns your goals into a direction</strong><span class="t">Priorities, page plan, tone and design direction, agreed with you before the build starts.</span></span></li><li><span class="num">02</span><span><strong>Samuel builds it, and anything behind it</strong><span class="t">Layouts, forms, integrations and launch, checked on common phones, tablets and desktop browsers.</span></span></li><li><span class="num">03</span><span><strong>We review it together</strong><span class="t">Design and build decisions are made side by side, so the finished site feels like one piece rather than two halves.</span></span></li></ul></div>
@@ -99,9 +103,9 @@
         <div data-reveal><div class="prose"><p>Most of our clients are in Canton, Woodstock, Holly Springs and across Cherokee County and Metro Atlanta, and we can meet in person locally.</p><p>We also work remotely by video call, phone and email with businesses outside Georgia. Our local focus is where we do most of our work, not a limit on who we work with.</p></div></div>
       </div>
     </section>
-    <section class="section cta" aria-labelledby="cta-title">
+    <section class="section cta dark" aria-labelledby="cta-title">
       <div class="wrap cta-grid">
-        <h2 id="cta-title" data-reveal>Talk to the people who will build your site.</h2>
+        <h2 id="cta-title" data-reveal>Talk to the people who will <em>build your site.</em></h2>
         <div data-reveal>
           <p class="lede">Tell us about your business, or ask for a free review of the website you have now.</p>
           <div class="btn-row"><a class="btn" href="contact.html?intent=project">Discuss your project <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="contact.html?intent=review">Get a free website review</a></div>

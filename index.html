@@ -12,11 +12,12 @@
   <meta property="og:description" content="A two-person web studio in Canton, Georgia. Well-built, fairly priced websites for small businesses across Cherokee County and Metro Atlanta. See real before-and-afters.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- build:seo -->
-  <meta name="theme-color" content="#0b1110">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#f7f3ec">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="preload" as="image" href="assets/work/if-before-desktop-1440x900.webp" imagesrcset="assets/work/if-before-desktop-720x450.webp 720w, assets/work/if-before-desktop-1440x900.webp 1440w" imagesizes="(min-width: 1080px) 52vw, 1px" media="(min-width: 760px)">
   <!-- Intro animations only hide content while JS is running; if script.js never starts, everything stays visible. -->
@@ -55,7 +56,7 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="kicker reveal-in">Web design &amp; development · Canton, GA</p>
-          <h1 id="hero-title"><span class="line"><span>Your work is good.</span></span><span class="line"><span>Your website</span></span><span class="line"><span>should <em class="accent">prove it.</em></span></span></h1>
+          <h1 id="hero-title"><span class="line"><span>Your work is good.</span></span><span class="line"><span>Your website</span></span><span class="line"><span>should <em>prove it.<svg class="scribble" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13C42 6 92 4 132 9s50 6 64-3" pathLength="1" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></span></span></h1>
           <p class="lede reveal-in">We’re a two-person studio in Canton, Georgia. We design and build fast, well-made websites for small businesses, without the big-agency price tag or the padding.</p>
           <div class="btn-row reveal-in d2">
             <a class="btn" href="contact.html?intent=review">Get a free website review <span class="arrow" aria-hidden="true">→</span></a>
@@ -66,6 +67,7 @@
 
         <div class="hero-visual">
           <div class="stage" role="group" aria-label="Before and after: two of our real projects">
+            <div class="horizon" aria-hidden="true"><span class="sun"></span></div>
             <input class="sr-only stage-range" type="range" min="0" max="100" value="50" aria-label="Compare the old and new site. Higher shows more of the new site.">
             <div class="rig">
               <div class="device browser">
@@ -77,6 +79,7 @@
                   <span class="seam-line" aria-hidden="true"></span><span class="seam-knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
                 </div>
                 <div class="pins" aria-hidden="true"></div>
+                <span class="seam-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to compare</span>
               </div>
               <div class="device phone">
                 <div class="screen">
@@ -89,7 +92,7 @@
               </div>
             </div>
           </div>
-          <p class="stage-readout" aria-hidden="true"><b>Drag</b> across the screen to compare</p>
+          <p class="stage-readout" aria-hidden="true"><span><b>Move across the screen</b> to see what changed, and why</span></p>
           <ul class="stage-notes" aria-label="What changed"></ul>
           <div class="stage-foot">
             <div class="stage-tabs" role="group" aria-label="Choose a project">
@@ -103,10 +106,10 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="work-title">
+    <section class="section dark" aria-labelledby="work-title">
       <div class="wrap">
         <div class="section-head split">
-          <div><p class="kicker">Selected work</p><h2 id="work-title" data-reveal>Real businesses. Real before-and-afters.</h2></div>
+          <div><p class="kicker">Selected work</p><h2 id="work-title" data-reveal>Real businesses. <em>Real before-and-afters.</em></h2></div>
           <p class="lede" data-reveal>We’d rather show you than tell you. Here are two recent projects, from the first conversation to launch.</p>
         </div>
         
@@ -143,10 +146,10 @@
       </div>
     </section>
 
-    <section class="section light" aria-labelledby="svc-title">
+    <section class="section" aria-labelledby="svc-title">
       <div class="wrap">
         <div class="section-head split">
-          <div><p class="kicker">What we do</p><h2 id="svc-title" data-reveal>What a small business website needs. Nothing it doesn’t.</h2></div>
+          <div><p class="kicker">What we do</p><h2 id="svc-title" data-reveal>What a small business website needs. <em>Nothing it doesn’t.</em></h2></div>
           <p class="lede" data-reveal>Every project is scoped to your business, in writing, before work starts. If something isn’t worth paying for, we’ll tell you.</p>
         </div>
         <div class="svc" data-reveal>
@@ -170,10 +173,10 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="team-title">
+    <section class="section mist" aria-labelledby="team-title">
       <div class="wrap">
         <div class="section-head split">
-          <div><p class="kicker">Who you’ll work with</p><h2 id="team-title" data-reveal>Small on purpose.</h2></div>
+          <div><p class="kicker">Who you’ll work with</p><h2 id="team-title" data-reveal>Small on <em>purpose.</em></h2></div>
           <p class="lede" data-reveal>There’s no account manager in between. The two people you talk to are the two people planning and building your site.</p>
         </div>
         <div class="duo">
@@ -201,10 +204,10 @@
       </div>
     </section>
 
-    <section class="section light" aria-labelledby="process-title">
+    <section class="section linen" aria-labelledby="process-title">
       <div class="wrap">
         <div class="section-head split">
-          <div><p class="kicker">How a project runs</p><h2 id="process-title" data-reveal>From first conversation to launch.</h2></div>
+          <div><p class="kicker">How a project runs</p><h2 id="process-title" data-reveal>From first conversation <em>to launch.</em></h2></div>
           <p class="lede" data-reveal>Four stages, no surprises. You approve the scope and the design direction before we build anything.</p>
         </div>
         <ol class="steps">
@@ -216,9 +219,9 @@
       </div>
     </section>
 
-    <section class="section cta" aria-labelledby="cta-title">
+    <section class="section cta dark" aria-labelledby="cta-title">
       <div class="wrap cta-grid">
-        <h2 id="cta-title" data-reveal>Send us your site. We’ll tell you what we’d fix first.</h2>
+        <h2 id="cta-title" data-reveal>Send us your site. <em>We’ll tell you what we’d fix first.</em></h2>
         <div data-reveal>
           <p class="lede">A free review by a person, not a scanner. We look at your site on a phone and a computer and reply with specific suggestions. Planning something new instead? Tell us about the business and we’ll recommend a scope.</p>
           <div class="btn-row"><a class="btn" href="contact.html?intent=review">Get a free website review <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="contact.html?intent=project">Plan a new site</a></div>
