@@ -1,6 +1,6 @@
 # Working on this repo
 
-Read [`docs/REDESIGN-V2.md`](docs/REDESIGN-V2.md) first. It covers the creative direction, the architecture, the testing setup and the open issues of the current redesign.
+On the `living-canvas` branch, read [`docs/LIVING-CANVAS.md`](docs/LIVING-CANVAS.md) first. Otherwise, read [`docs/REDESIGN-V2.md`](docs/REDESIGN-V2.md) first. It covers the creative direction, the architecture, the testing setup and the open issues of the current redesign.
 
 Rules:
 - Work on `redesign-v2`. **Never merge into `main` or deploy without the owner's explicit approval.**

@@ -108,7 +108,7 @@ The owners chose Living Canvas and asked for it to be developed into the whole s
 
 - Static HTML/CSS/JS; no framework, no dependencies.
 - `assets/silk.js`: `window.Silk(canvas, opts)` → `{ track, start, stop, still, enter, pointer, palette, redraw, scale, quality }`.
-  - Up to 6 pools at once (the visible ones); each pool's rect, feather, strength, ink, night, radius, wobble, calm and flow are passed as uniforms.
+  - Up to 6 pools at once (when more are near the screen, the nearest win); each pool's rect, feather, strength, ink, night, radius, wobble, calm and flow are passed as uniforms.
   - Pixels outside every pool return the page colour immediately (cheap).
   - **Frame pacing:** 60 fps while busy (scroll, entrance, ripple), about 30 fps while drifting, and no frames at all when nothing visible is lit or motion is paused. It stops when the tab is hidden.
   - **Adaptive quality:** canvas scale 0.5 on desktop and 0.36 on small screens, ×0.8 on machines with 4 or fewer cores. A frame-time monitor steps the scale down, then drops the second sheet (quality 0).
@@ -143,8 +143,9 @@ The owners chose Living Canvas and asked for it to be developed into the whole s
 Run these from the repo root with `python3 -m http.server 8080 --bind 127.0.0.1` serving:
 
 - `node scripts/build.mjs`: the page checks and the preview build.
-- `BASE=http://127.0.0.1:8080/ node tests/smoke.mjs`: 271 checks. They cover:
+- `BASE=http://127.0.0.1:8080/ node tests/smoke.mjs`: 276 checks. They cover:
   - overflow, errors and header overlap at 360, 390, 768, 1024 and 1440 on all pages;
+  - the hero's tilted devices never covering the intro, the buttons or the project switch;
   - noindex, one h1 and alt text;
   - links and #targets;
   - WebGL on, context loss falling back to CSS, and no-WebGL;
@@ -159,7 +160,7 @@ Run these from the repo root with `python3 -m http.server 8080 --bind 127.0.0.1`
 Done for this build, with the tools kept in the session scratchpad:
 
 - **Contrast against the rendered light:**
-  - **Method:** each page is rendered with text made transparent, then every text box's background pixels are compared with the text colour, using the 10th percentile, at 1440 and 390, with WebGL on and with it off.
+  - **Method:** each page is rendered with text made transparent, then every text box's background pixels are compared with the text colour, using the 10th percentile, at 1440, 1024, 880, 768 and 390, with WebGL on and with it off.
   - **Result:** everything passes 4.5:1 (or 3:1 for large text). The only exception is the drag hint, which is invisible while paused, so the check reads a transparent element; when shown, it is a white pill.
 - **axe-core 4** (WCAG 2.0, 2.1 and 2.2 AA plus best practice) on all nine pages at 1440 and 390: 0 violations. axe's own contrast rule is off because it can't read WebGL pixels; the pixel test above covers contrast.
 - **Throttled performance** (Chromium emulation, cache disabled):
@@ -175,6 +176,7 @@ Done for this build, with the tools kept in the session scratchpad:
 
 ## 5. Not verified
 
+- **Captures:** full-length screenshots are stitched from screen-sized frames, because the canvas is fixed to the viewport (a single full-page screenshot only lights the first screen). Where frames join, the light's edge can show a line that isn't on the live site.
 - Real phones, tablets and GPUs, and Safari and Firefox. Everything above is Chromium only.
   - `@view-transition` and `:has()` degrade gracefully where they're unsupported.
   - Safari's `mix-blend-mode` on the keyword needs a real-device check.
