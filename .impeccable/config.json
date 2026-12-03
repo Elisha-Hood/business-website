@@ -15,6 +15,15 @@
         "rule": "overused-font",
         "value": "mona sans",
         "createdAt": "2026-12-03T06:56:30.654Z"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-03T09:00:09.905Z",
+        "reason": "Claude: L111 is a CSS border-triangle play icon (border-radius 0) in the pause-motion button, not an accent border on a rounded card"
       }
     ]
   }
