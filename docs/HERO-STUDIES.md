@@ -92,3 +92,40 @@ Automated checks only, in a software renderer. This is not a compliance claim an
 - Reduced motion, paused motion and no-WebGL give a complete still page.
 - Text contrast against the rendered material passes everywhere measured. The lowest value is 4.86:1 (the small "Studio" wordmark in the header at 1440 wide); body text is 7.2:1 or more.
 - Not measured: rendering cost, real devices, real GPUs, screen readers.
+
+## The Living Canvas II (surface and lattice)
+
+`studies/living-ii.html`, with `studies/living-ii/`. The first Living Canvas is kept unchanged for comparison, and tagged `checkpoint/living-canvas-1`.
+
+**The lattice is the material's own coordinates.** It is not an overlay. Lines run:
+- along each sheet, at fixed fractions of its width, so they stretch when it stretches;
+- across it, along the counter-phase, so they twist when it twists;
+- round it, at golden steps of U.
+
+Each sheet's contour is drawn the same way. Lines are a constant width in pixels, so they stay crisp on large displays.
+
+**Surface and structure.** A slow field in the same coordinates decides where the material is smooth skin and where it opens into lattice. The skin thins where its structure shows, so the two always meet in soft, travelling boundaries.
+
+**Colour.** The colour is brighter: electric blue, cyan, violet, magenta and lavender, with ProGlide leaning to cyan and porcelain. Colour turns across each fold: cyan on the lit face, violet in the fold. Lines take a neighbouring colour on the ramp.
+
+**Life.**
+- The three depths of the material turn at different speeds.
+- Definition, twist and scale drift on incommensurate periods.
+- At rest the two sources drift a little apart, giving an asymmetric, two-eyed spiral, then meet again. When they meet, the lattice gains a finer level.
+
+**Opening (about 5 s, interruptible).**
+1. The light emerges from the core and becomes a spiral, with brighter colour.
+2. The lattice grows outward from the core.
+3. The type arrives at 2.35 s, about 0.4 s later than in the first version, so the artwork shows itself first.
+4. The front sheet over the stage opens as lattice in front of the devices.
+5. The material settles into regions of skin and structure.
+
+**Resolution.** The engine renders at 0.85 of the screen (0.7 on phones) rather than 0.5, because the lines need pixels. The shared runner still lowers it on machines that cannot keep up.
+
+**Checked** (automated, software renderer only):
+- axe: no violations at 1440 and 390.
+- No targets under 44 px.
+- The skip link, the keyboard switch and the no-WebGL fallback work.
+- Text contrast passes everywhere measured. The lowest value is 7.04:1.
+
+**Not measured:** rendering cost (heavier than the first version, by design), real devices, real GPUs and screen readers. Refraction from the brief is not attempted. Depth comes from translucency, occlusion, layering and lighting.

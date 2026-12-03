@@ -1,0 +1,54 @@
+/* The Living Canvas II, on top of Afterglow's stylesheet (../../liquid/a/style.css). The artwork is the only
+   expressive thing on the page, so the interface is quieter: no glowing borders, no floor glow, plain
+   porcelain for the main action. */
+
+/* the front sheet of the material, drawn over the stage while it opens */
+canvas.front { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 4; pointer-events: none; display: none; }
+canvas.front.on { display: block; }
+
+/* the devices: depth set per frame from the shared clock, never by a transition */
+.cam { transition: transform .9s var(--ease); translate: 0 0 calc(var(--dz, 0) * 1px); }
+.cam::after { display: none; }
+.op-full .laptop, .op-full .phone { animation: none; }
+.op-full .stage { animation: op-fade .6s var(--ease) 4.2s both; }
+.js-reveal .stage { animation: none; }
+
+/* the text arrives as the material becomes structured */
+.op-full .top { animation-delay: 2.7s; }
+.op-full .ln:nth-child(1) > span { animation-delay: 2.35s; }
+.op-full .ln:nth-child(2) > span { animation-delay: 2.48s; }
+.op-full .ln-glow > span { animation: op-rise 1.1s var(--ease) 2.61s both, op-sheen 2.6s var(--ease) 2.61s both; }
+.op-full .lede { animation-delay: 2.85s; }
+.op-full .ctas { animation-delay: 3s; }
+.op-full .deck { animation-delay: 4.15s; }
+
+/* ---------- a quieter interface ---------- */
+.top { background: linear-gradient(rgba(7, 6, 26, .88), rgba(7, 6, 26, .6) 70%, rgba(7, 6, 26, 0)); }
+.lede { color: #d6d8fb; }
+.pill-lit { background: #eef0fd; color: #0b0a24; border: 0; box-shadow: none; }
+.pill-lit:hover { background: #fff; box-shadow: none; }
+.pill:hover { box-shadow: none; border-color: rgba(214, 216, 251, .7); }
+.tile { background: rgba(14, 12, 44, .55); }
+.tile[aria-pressed="true"] { background: rgba(28, 24, 78, .85); border: 1px solid rgba(214, 216, 251, .55); box-shadow: none; transform: none; }
+.screen { box-shadow: 0 0 0 1px rgba(214, 216, 251, .16), 0 40px 70px -24px rgba(2, 1, 14, .85); }
+.screen::after { background: linear-gradient(115deg, rgba(255, 255, 255, .08), transparent 30%); }
+.phone { box-shadow: 0 0 0 1px rgba(214, 216, 251, .2), 0 30px 50px -18px rgba(2, 1, 14, .9); }
+.seam { background: #f4f5ff; box-shadow: 0 0 0 1px rgba(7, 6, 26, .35); }
+.knob { background: rgba(7, 6, 26, .78); box-shadow: none; }
+.pins li, .pins li.is-after { box-shadow: 0 0 0 3px rgba(7, 6, 26, .6); }
+
+/* ---------- the studio: the material separates into a form for each of us ---------- */
+.studio { min-height: 100vh; min-height: 100svh; align-content: center; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 8vw, 140px); }
+.person { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; }
+.form { width: clamp(120px, 12vw, 168px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(214, 216, 251, calc(.28 * var(--f, 1))); }
+.person b { display: block; font-stretch: 118%; font-weight: 500; font-size: 1.35rem; }
+.person div > span { display: block; color: var(--mist); max-width: 34ch; margin-top: 6px; }
+.coda { padding-top: 0; color: var(--mist); }
+.coda p { max-width: 56ch; }
+
+@media (max-width: 899px) {
+  .pair { grid-template-columns: 1fr; gap: 40px; }
+  .person { grid-template-columns: 112px minmax(0, 1fr); gap: 20px; }
+  .form { width: 112px; }
+}
