@@ -147,7 +147,7 @@ a { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 @media (min-width: 760px) { .scribbles { grid-template-columns: 1fr 1fr; } }
 .scribbles li { position: relative; padding-left: 40px; color: var(--ink); font-weight: 500; }
 .scribbles li::before { content: ""; position: absolute; left: 0; top: -2px; width: 28px; height: 28px; background: var(--cobalt); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M4 15c3 2 5 5 7 8 4-8 8-14 14-19' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M4 15c3 2 5 5 7 8 4-8 8-14 14-19' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-.said { max-width: 60ch; margin-top: 26px; padding: 14px 18px; border-radius: 14px; background: #fff; border-left: 6px solid var(--butter); }
+.said { max-width: 60ch; margin-top: 26px; padding: 14px 18px; border-radius: 14px; background: #fff6cc; box-shadow: inset 0 0 0 1.5px var(--butter); }
 
 .flip { display: grid; perspective: 1800px; }
 .flip > div { grid-area: 1 / 1; border-radius: 20px; border: 2px solid var(--ink); box-shadow: 0 8px 0 var(--ink); overflow: hidden; backface-visibility: hidden; transition: rotate .9s var(--ease); }

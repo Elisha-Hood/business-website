@@ -1,0 +1,21 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "concepts/**/index.html"
+        ],
+        "createdAt": "2026-12-03T06:56:30.650Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "mona sans",
+        "createdAt": "2026-12-03T06:56:30.654Z"
+      }
+    ]
+  }
+}
