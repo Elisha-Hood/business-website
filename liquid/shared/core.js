@@ -50,6 +50,9 @@
     // opts.dpr: let the canvas use up to this many device pixels per CSS pixel (default 1, as before)
     scale *= Math.min(window.devicePixelRatio || 1, opts.dpr || 1);
     const minScale = opts.min || .3;
+    // opts.fluid: draw every frame (up to about 60 fps) even at rest, so the motion keeps one even rhythm instead
+    // of switching between 30 and 60 as the page is touched; a device that cannot hold it settles on a steady 30
+    let gap = opts.fluid ? 15 : 32;
     const init = () => {
       g = canvas.getContext('webgl', { antialias: false, alpha: !!opts.alpha, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: opts.power || 'default', preserveDrawingBuffer: false });
       if (!g) return false;
@@ -107,11 +110,16 @@
       if (!awake && !busy) { last = 0; return; }
       // opts.lite: while it holds (and nothing is scrolling), a busy field still paints at about 30 fps
       const lite = busy && opts.lite && opts.lite() && now - scrolled > 300;
-      if ((!busy || lite) && now - drawn < 32) { raf = requestAnimationFrame(frame); return; }
+      // with opts.fluid, scrolling keeps the same pace as rest (a 120 Hz screen still gets an even 60)
+      if ((lite || !busy || opts.fluid) && now - drawn < (lite ? 32 : gap)) { raf = requestAnimationFrame(frame); return; }
       const dt = Math.min(.05, (now - (last || now)) / 1000);
-      if (busy && last) {
-        if (dt > 1 / 30 + .004) slow++; else slow = Math.max(0, slow - .5);
-        if (++frames > 40 && slow > 16 && now - scrolled > 600) { frames = 0; slow = 0; if (scale > minScale) scale = Math.max(minScale, scale * .82); }
+      if ((busy || gap < 32) && last) {
+        if (dt > (gap < 32 ? 1 / 45 : 1 / 30 + .004)) slow++; else slow = Math.max(0, slow - .5);
+        if (++frames > 40 && slow > 16 && now - scrolled > 600) {
+          frames = 0; slow = 0;
+          if (gap < 32) gap = 32;  // first an even 30 fps, then (only if still slow) a lower resolution
+          else if (scale > minScale) scale = Math.max(minScale, scale * .82);
+        }
       }
       last = now; drawn = now;
       api.draw(dt, now);

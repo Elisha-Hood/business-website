@@ -107,6 +107,13 @@ uniform vec4 uLt[3]; // their wind, turn, hue offset, mirror
 uniform float uLc[3]; // how far each opens its core (0 for the middle sections; the close opens it, so no coil shows)
 uniform vec4 uN[3];
 uniform float uNa[3];
+// our own atan2: some phone GPUs get the built-in one wrong where x crosses zero, which shows as a vertical
+// seam straight through each spiral's centre. A polynomial (error ~1e-5 rad), continuous everywhere but the usual cut
+float at2(float y, float x){
+  float ax = abs(x), ay = abs(y), t = min(ax, ay) / max(max(ax, ay), 1e-20), z = t * t;
+  float r = ((-.0464964749 * z + .15931422) * z - .327622764) * z * t + t;
+  r = ay > ax ? 1.5707963 - r : r; r = x < 0. ? 3.1415927 - r : r; return y < 0. ? -r : r;
+}
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y); }
@@ -116,7 +123,7 @@ vec3 film(float x){ return .5 + .5 * cos(6.2831853 * (x + vec3(0., .33, .67))); 
 float lines(float v, float aa){ float d = .5 - abs(fract(v) - .5); return smoothstep(aa * 1.4, 0., d) * smoothstep(.45, .12, aa); }
 // two families of logarithmic spirals crossing: curved cells that keep their shape at every scale
 float lat(vec2 q, float N, float K, float rot, float pix){
-  float r = length(q) + 1e-4, a = atan(q.y, q.x) - rot, L = log(r);
+  float r = length(q) + 1e-4, a = at2(q.y, q.x) - rot, L = log(r);
   float aa = N / 6.2831853 * sqrt(1. + K * K) * pix / r;
   return max(lines((a + K * L) * N / 6.2831853, aa), lines((a - K * L) * N / 6.2831853, aa));
 }
@@ -125,20 +132,20 @@ float bend(float rr, float fi){ return .3 * sin(log(rr + .06) * 1.6 - uTime * .0
 vec2 stretch(vec2 v){ vec2 e = vec2(cos(uStrA), sin(uStrA)), n = vec2(-e.y, e.x); return e * dot(v, e) * uStr + n * dot(v, n) / uStr; }
 // the lattice, with the sheets' own flow added to its angle so the grid bends with them
 float latw(vec2 q, float N, float K, float rot, float pix, float da){
-  float r = length(q) + 1e-4, a = atan(q.y, q.x) - rot + da, L = log(r);
+  float r = length(q) + 1e-4, a = at2(q.y, q.x) - rot + da, L = log(r);
   float aa = N / 6.2831853 * sqrt(1. + K * K) * pix / r;
   return max(lines((a + K * L) * N / 6.2831853, aa), lines((a - K * L) * N / 6.2831853, aa));
 }
 // the two families of the lattice apart, so each can carry its own colour
 vec2 lat2(vec2 q, float N, float K, float rot, float pix, float da){
-  float r = length(q) + 1e-4, a = atan(q.y, q.x) - rot + da, L = log(r);
+  float r = length(q) + 1e-4, a = at2(q.y, q.x) - rot + da, L = log(r);
   float aa = N / 6.2831853 * sqrt(1. + K * K) * pix / r;
   return vec2(lines((a + K * L) * N / 6.2831853, aa), lines((a - K * L) * N / 6.2831853, aa));
 }
 float roundSD(vec2 uv, vec4 r, float asp, float rad){ vec4 s = r + vec4(rad / asp, rad, -rad / asp, -rad); s.zw = max(s.zw, s.xy + 1e-3); return rectSD(uv, s, asp) - rad; }
 float segSD(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); return length(pa - ba * h); }
 vec3 mini(vec2 q, float a){
-  float rq = length(q), aq = atan(q.y, q.x); vec3 c = vec3(0.);
+  float rq = length(q), aq = at2(q.y, q.x); vec3 c = vec3(0.);
   for (int i = 0; i < 2; i++) {
     float fi = float(i);
     float s = aq + uTw * 1.15 * log(rq + .06) - uTime * (.09 + .03 * fi) + fi * 3.1;
@@ -167,7 +174,7 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
   for (int j = 0; j < 3; j++) {
     float fi = float(2 - j);
     vec2 q = p * (1. + fi * .3);
-    float rr = length(q), aq = atan(q.y, q.x);
+    float rr = length(q), aq = at2(q.y, q.x);
     // a fan of three ribbons aimed into the section (Lt.y), each swaying on its own slow rhythm, curling lightly
     float sway = .16 * sin(uTime * (.043 + .011 * fi) + fi * 2.1 + Lt.z * 6.) + .07 * sin(uTime * .097 + fi * 4.);
     float s = aq - Lt.y - .55 * (fi - 1.) - sway + Lt.x * .45 * log(rr + .06)
@@ -181,7 +188,7 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     float shade = .5 + .5 * sqrt(max(1. - x * x, 0.)), hl = exp(-pow((x + .38) / .22, 2.));
     float edge = smoothstep(aa * 1.8, 0., abs(d - width)) * smoothstep(.06, .025, fw);
     float fall = smoothstep(Lc * .5, .25 + Lc, rr) * exp(-rr * (.75 + fi * .14));
-    vec3 sc = pal5(fi * .29 + rr * .42 - uTime * .014 + x * .06 + Lt.z);
+    vec3 sc = pal5(fi * .29 + rr * .42 - uTime * .014 + sin(w * 6.2831853) / (6.2831853 * width) * .06 + Lt.z);
     float glow = .55 + .45 * pow(.5 + .5 * sin(rr * 2. - uTime * .14 + fi * 2.3), 2.);
     float near = mix(.6, 1., (2. - fi) / 2.);
     float a = body * (.5 + .3 * shade) * fall * L.w * near;
@@ -239,7 +246,7 @@ void main(){
     if (oi <= 0.) continue;
     float depth = 1. + fi * .32;
     vec2 q = p * depth + (uPtr - .5) * (.03 + fi * .035);
-    float rq = length(q), aq = atan(q.y, q.x);
+    float rq = length(q), aq = at2(q.y, q.x);
     float rr = rq / (.08 + .92 * oi);
     float spin = uTime * (.045 + .018 * fi) * (1. + uMom * 1.5 + uRip * 2.);
     float s = aq + (uTw * (1. + .06 * fi) + uMom * .35 + uRip * .4) * log(rr + .06) - spin + fi * 1.9
@@ -259,7 +266,7 @@ void main(){
     vec3 irid = film(w * 1.6 + rr * 1.1 + fi * .23 + uTime * .015);
     // Afterglow's colours travel along each sheet, each sheet starting elsewhere in the cycle, so neighbours
     // separate: violet, pink, electric blue, cyan
-    float hc = fract(fi * .29 + rr * .42 - uTime * .014 + x * .06);
+    float hc = fract(fi * .29 + rr * .42 - uTime * .014 + sin(w * 6.2831853) / (6.2831853 * width) * .06);  // continuous where w wraps
     // five stops: violet, pink, magenta, electric blue, cyan (magenta is pink leaning into violet)
     vec3 mg = mg2(uCb, uCa);  // rich magenta, kept in the palette's family
     float h5 = hc * 5.;
@@ -290,7 +297,7 @@ void main(){
 #if EXP == 1
   // contours etched into the sheets: half-golden steps on a softened hexagon, turning slowly
   {
-    float a = atan(p.y, p.x) - uSpin * .5, seg = 1.0471976;
+    float a = at2(p.y, p.x) - uSpin * .5, seg = 1.0471976;
     float hr = r0 * mix(1., cos(mod(a, seg) - seg * .5) / .8660254, .55) + 1e-4;
     float lv = log(hr) / .2406;
     float ln = lines(lv, pix / uSc / (hr * .2406));
@@ -299,7 +306,7 @@ void main(){
   // the iris the hero opens through: its edge is a line of the same light
   if (uIrA > 0.) {
     vec2 q = (uv - uC) * vec2(asp, 1.);
-    float th = atan(q.y, q.x);
+    float th = at2(q.y, q.x);
     float R = uIr * (1. + .07 * sin(3. * th + uIrPh));
     float d = length(q) - R;
     vec3 rc = mix(vec3(1.), film(sin(th) * .25 + R * .8 + uTime * .05) * (uCa + .4), .55);
@@ -329,7 +336,7 @@ void main(){
     vec2 g2 = gb * 1.618 + (uPtr - .5) * .06;                                // a deeper, finer layer that moves more
     float L2 = latw(g2, 12., 1.1, -uSpin * .7, pix * 1.618 / uSc, dab * .6);
     // cells that fill with colour for a while
-    float a1 = atan(gb.y, gb.x) - uSpin + dab, Lg = log(gr / uSc);
+    float a1 = at2(gb.y, gb.x) - uSpin + dab, Lg = log(gr / uSc);
     vec2 cs = vec2(a1 + 1.1 * Lg, a1 - 1.1 * Lg) * 12. / 6.2831853;
     vec2 id = floor(cs), fc = fract(cs);
     float ph = uTime * .05 + hash(id) * 7.;
@@ -349,7 +356,7 @@ void main(){
     float node = smoothstep(pix * 3.2, pix * 1.2, length(nd));
     // intricate places come and go: some regions gather a finer golden layer, others stay open
     float band = exp(-pow((log(gr / uSc) + .55) / .55, 2.));                  // a ring of intricacy round the work
-    float sector = pow(.5 + .5 * cos(atan(gb.y, gb.x) - uTime * .035 - 1.), 2.); // turning slowly, so it comes and goes
+    float sector = pow(.5 + .5 * cos(at2(gb.y, gb.x) - uTime * .035 - 1.), 2.); // turning slowly, so it comes and goes
     float dense = clamp(band * (.35 + .65 * sector) + .25 * smoothstep(.55, .85, def), 0., 1.);
     float L3 = latw(gb * 2.618, 12., 1.1, uSpin * 1.3, pix * 2.618 / uSc, dab * .4);
     float rich = .35 * (1. - uClean);                                                    // a phone draws only the main grid and its nodes
@@ -377,7 +384,7 @@ void main(){
     float sq = i == 2 ? 1. : 0.;
     vec2 qa = abs(q);
     float r = mix(length(q), pow(pow(qa.x, 4.) + pow(qa.y, 4.), .25), sq) + 1e-4;
-    float ang = atan(q.y, q.x), dir = i == 1 ? 1. : -1.;
+    float ang = at2(q.y, q.x), dir = i == 1 ? 1. : -1.;
     float px = pix / n.z;
     float rim = smoothstep(px * 1.5, 0., abs(r - .68));
     vec3 nc = i == 1 ? mix(uCc, uCd, .35 + .3 * sin(ang + uTime * .1)) : i == 2 ? mix(uCb, uCa, .35 + .3 * sin(ang + uTime * .1)) : mix(uCa, uCc, .3);
@@ -428,6 +435,9 @@ void main(){
   }
   allow = keepAll;
   vec3 outc = night + col * allow;
+  // a fixed, invisible grain of about one level: dark gradients would otherwise step into bands, and a phone
+  // enlarging the drawing turns each step into a faint vertical line
+  outc += (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 37.1) - 1.) * 1.3 / 255.;
   gl_FragColor = vec4(outc, 1.);
 }`;
 
@@ -737,6 +747,10 @@ void main(){
 
     // the studio's progress: how far the portraits' row has come up the screen
     const or = orbit.getBoundingClientRect();
+    // every measurement this frame needs comes first, before anything is written, so no frame forces the
+    // browser to lay the page out again halfway through (that was a stutter in the opening and in the studio)
+    const orbR = orbs.map((o) => o.getBoundingClientRect()), bloomR = blooms.map((b) => b.el.getBoundingClientRect());
+    const keepV = keep(), stageR = stage.getBoundingClientRect(), hr = heroEl.getBoundingClientRect();
     const pr = clamp((innerHeight * .9 - or.top) / (innerHeight * .5 + or.height * .4), 0, 1);
     const f = eio(sm(.0, .55, pr)); // hero → studio (from scroll, also when still)
     let anchor = centre(orbit, .5, .5);
@@ -747,7 +761,6 @@ void main(){
     }
     // the artwork's centre is fixed to the page: measured once from the stage, then held in pixels from the
     // hero's top, so nothing in the layout (content arriving, a frame resizing) can pull it
-    const hr = heroEl.getBoundingClientRect();
     if (!AN) { const s0 = stage.getBoundingClientRect(); AN = [s0.left - hr.left + s0.width * SRC[0], s0.top - hr.top + s0.height * SRC[1]]; HR0 = hr.top; }
     // the stage's place at the top of the page, so scrolling moves the content, not the artwork
     // the artwork belongs to the hero: its centre scrolls with the page; only its breathing is its own
@@ -789,7 +802,7 @@ void main(){
     // name as the row scrolls in, growing as it arrives; then it assembles
     const home = [st.c[0], st.c[1]];
     for (let i = 0; i < 3; i++) {
-      const r = orbs[i].getBoundingClientRect();
+      const r = orbR[i];
       const na = S ? 1 : sm(i * .14, .5 + i * .14, pr);
       // on a phone the rows are stacked: each light simply wakes in place
       const k = MOB ? 1 : eio(na), tx = (r.left + r.width / 2) / innerWidth, ty = 1 - (r.top + r.height / 2) / vh();
@@ -805,7 +818,7 @@ void main(){
     LA.fill(0); LT.fill(0); LC.fill(0);
     if (blooms.length) {
       const H = vh(), alive2 = S ? 1 : sm(END - 200, END + 1400, t);
-      let ws = blooms.map((b) => { const r = b.el.getBoundingClientRect(); const ov = (Math.min(r.bottom, H * 1.35) - Math.max(r.top, -H * .35)) / (H * 1.7); return { b, r, ov, w: sm(0, .35, ov) }; })
+      let ws = blooms.map((b) => { const r = bloomR[b.i]; const ov = (Math.min(r.bottom, H * 1.35) - Math.max(r.top, -H * .35)) / (H * 1.7); return { b, r, ov, w: sm(0, .35, ov) }; })
         .filter((o) => o.w > .001).sort((a, b) => b.ov - a.ov);
       // three slots (a short section puts three in reach); a fourth would hand over slowly, never in one frame
       const ov4 = ws[3] ? ws[3].ov : -1;
@@ -826,12 +839,12 @@ void main(){
         LT.set([b.tw + live * (.2 * Math.sin(tm * .047 + b.i * 1.7) + .1 * Math.sin(tm * .083 + b.i)), aim + live * (prog - .5) * .5, b.hue, b.m], j * 4); LC[j] = b.core;
       });
     }
-    const [K, KS] = keep();
+    const [K, KS] = keepV;
     const rk = S ? 1 : sm(1700, 2300, t);
     if (rk < 1) for (let j = 0; j < KS.length; j++) KS[j] = 1 - (1 - KS[j]) * rk;
     return {
       uHv: EXP === 2 ? sm(-vh() * .9, vh() * .15, hr.bottom) : 1, uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc * kH(), uGeo: st.geo, uSpin: st.spin,
-      uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stage.getBoundingClientRect()),
+      uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stageR),
       uStr: st.str, uStrA: st.strA, uWarp: st.warp,
       uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uClean: MOB ? 1 : 0, uB: st.B || [0, 0, 0, 1], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
     };
@@ -844,7 +857,8 @@ void main(){
         scale: .8, small: .58, dpr: 2, min: .7, vh: true, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
         uniforms: ['uHv', 'uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
-        lite: () => !!gx,  // during a switch the field paints every other frame, leaving the screens the time
+        lite: () => !!gx,
+        fluid: true,  // during a switch the field paints every other frame, leaving the screens the time
       });
     } catch (e) { runner = null; }
     if (!runner) {
