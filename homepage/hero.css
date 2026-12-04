@@ -9,4 +9,12 @@
 /* the outgoing site during a project switch: a frozen copy over the devices, under the reveal lattice */
 .cam-was { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
 .cam-was::after { display: none; }
-.lat.gx { stroke-width: 2.1; filter: drop-shadow(0 0 3px rgba(120, 190, 255, .7)); }
+.lat .lat-f { display: none; }
+/* while it crosses the devices: fine engraved lines like the field's, woven with a finer family, a soft glow */
+.lat.gx { stroke-width: 1.3; filter: drop-shadow(0 0 2px rgba(120, 190, 255, .45)); }
+.lat.gx .lat-f { display: inline; stroke-width: .8; }
+.lat.gx path.lat-f { stroke-opacity: .5; }
+/* the outgoing copy keeps only its picture: its labels, pins and slider handle go as the switch gathers,
+   so every control in view belongs to the project now selected; the new ones arrive with the reveal */
+.cam-was .tag, .cam-was .pins, .cam-was .seam, .cam-was .knob { opacity: 0; transition: opacity .28s var(--ease); }
+@starting-style { .cam-was .tag, .cam-was .pins, .cam-was .seam, .cam-was .knob { opacity: 1; } }

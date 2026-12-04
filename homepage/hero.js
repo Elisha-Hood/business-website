@@ -466,6 +466,18 @@ void main(){
       }
       latG.appendChild(svgEl('path', { d, pathLength: 1 }));
     }
+    // the finer family between them, as in the field's deeper layer; shown only while it crosses the devices
+    for (const s of [1, -1]) for (let j = 0; j < 36; j++) {
+      if (j % 3 === 0) continue;  // thirds between the main lines: at the devices the main cells are wide, so the band subdivides them
+      const th0 = ((j / 3) / 12) * Math.PI * 2;
+      let d = '';
+      for (let i = 0; i <= 160; i++) {
+        const rr = 28 * Math.pow(rMax / 28, i / 160), th = th0 - s * K * Math.log(rr / H);
+        d += `${i ? 'L' : 'M'}${(latC[0] + Math.cos(th) * rr).toFixed(1)} ${(latC[1] - Math.sin(th) * rr).toFixed(1)}`;
+      }
+      latG.appendChild(svgEl('path', { d, pathLength: 1, class: 'lat-f' }));
+    }
+    for (let rr = 28 * 1.618; rr < rMax; rr *= Math.pow(1.618, 1 / 3)) latG.appendChild(svgEl('circle', { cx: latC[0], cy: latC[1], r: rr.toFixed(1), pathLength: 1, class: 'lat-f', 'stroke-opacity': .32 }));
     // and its golden rings, as in the field behind
     for (let rr = 28 * 1.618; rr < rMax; rr *= 1.618) latG.appendChild(svgEl('circle', { cx: latC[0], cy: latC[1], r: rr.toFixed(1), pathLength: 1, 'stroke-opacity': .55 }));
     // lit nodes where the two families cross, as in the field
@@ -554,13 +566,13 @@ void main(){
     const R = gx.r0 + (gx.r1 - gx.r0) * k, x = gx.cx.toFixed(1), y = gx.cy.toFixed(1);
     gx.clone.style.cssText = cam.style.cssText + `;width:${cam.offsetWidth}px`;
     const cr = gx.clone.getBoundingClientRect(), sr = stage.getBoundingClientRect(), ox = (sr.left + gx.cx - cr.left).toFixed(1), oy = (sr.top + gx.cy - cr.top).toFixed(1);
-    const m = `radial-gradient(circle at ${ox}px ${oy}px, transparent ${R.toFixed(1)}px, #000 ${(R + 72).toFixed(1)}px)`;
+    const m = `radial-gradient(circle at ${ox}px ${oy}px, transparent ${R.toFixed(1)}px, #000 ${(R + 110).toFixed(1)}px)`;
     gx.clone.style.maskImage = gx.clone.style.webkitMaskImage = m;
     latLook();
     latSvg.style.display = ''; latSvg.classList.add('gx');
     latG.style.strokeDasharray = 'none'; latG.style.strokeDashoffset = 0;
     latN.style.opacity = .95;
-    const band = `radial-gradient(circle at ${x}px ${y}px, transparent ${(R - 260).toFixed(1)}px, #000 ${(R - 40).toFixed(1)}px, #000 ${(R + 50).toFixed(1)}px, rgba(0,0,0,.62) ${(R + 260).toFixed(1)}px)`;  // over the current site, brightest at the front, gone behind it
+    const band = `radial-gradient(circle at ${x}px ${y}px, transparent ${(R - 380).toFixed(1)}px, rgba(0,0,0,.55) ${(R - 150).toFixed(1)}px, #000 ${(R - 10).toFixed(1)}px, #000 ${(R + 110).toFixed(1)}px, rgba(0,0,0,.22) ${(R + 300).toFixed(1)}px)`;  // a woven band at the front, receding gently behind it, faint ahead
     latSvg.style.maskImage = latSvg.style.webkitMaskImage = band;
     latSvg.style.opacity = (g * (1 - q)).toFixed(3);
     st.gx = [st.c[0], st.c[1], (R + 20) / innerHeight, g * (1 - q)];  // the field's lattice lights along the same front
