@@ -803,7 +803,7 @@ void main(){
   h = hero({
     buttons: '.tile',
     sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, EXP === 2 ? 1250 : 900]] },
-    leave: EXP === 2 ? async (k, btn) => { $$('.tile').forEach((t) => t.setAttribute('aria-pressed', String(t === btn))); readoutEl && readoutEl.classList.add('swapping'); st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(); await new Promise((d) => setTimeout(d, 300)); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
+    leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(); readoutEl && readoutEl.classList.add('swapping'); await new Promise((d) => setTimeout(d, 300)); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
     enter: EXP === 2 ? () => { if (gx) { gx.go = performance.now(); runner && runner.busy(2400); } } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
   });
   if (fine.matches && h) {
