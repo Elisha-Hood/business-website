@@ -185,7 +185,9 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     bod += body * smoothstep(Lc * .5, .2 + Lc, rr); shc += sc * body; shw += body;
   }
   float gr = length(p) + 1e-4;
-  vec2 F = lat2(p, 12., 1.1, uSpin + Lt.y, pix / L.z, .5 * (noise(p * 1.3 + vec2(0., uTime * .04)) - .5));
+  // the grid turns and curls with its sheets (their spin and part of their wind), so colour and geometry move as one
+  float lgr = log(length(p) + .06);
+  vec2 F = lat2(p, 12., 1.1, uTime * .045 + Lt.y, pix / L.z, .5 * (noise(p * 1.3 + vec2(0., uTime * .04)) - .5) + (abs(Lt.x) - 1.1) * .45 * lgr);
   float vis = clamp(.04 + clamp(bod, 0., 1.) * .9, 0., 1.) * smoothstep(.03, .14, gr) * exp(-gr * .55) * L.w;
   vec3 gc = shc / max(shw, .001);
   float cs = .5 + .5 * sin(log(gr) * 2.2 - uTime * .08);
@@ -752,8 +754,13 @@ void main(){
         .filter((o) => o.w > .001).sort((a, b) => b.w - a.w).slice(0, 2);
       ws.forEach(({ b, r, w }, j) => {
         const prog = clamp((H - r.top) / (H + r.height), 0, 1); // 0 as it enters, 1 as it leaves
-        LA.set([(r.left + r.width * b.x) / innerWidth, 1 - (r.top + r.height * b.y) / H, b.z * kH() * (1 + (S ? 0 : .06 * Math.sin(st.time * .029 + b.i * 2))), w * b.k * alive2], j * 4);
-        LT.set([b.tw + (S ? 0 : .22 * Math.sin(st.time * .043 + b.i * 1.7)), (S ? 0 : (prog - .5) * .9) + b.i * 1.3, b.hue, b.m], j * 4); LC[j] = b.core;
+        // each bloom lives on its own: its centre wanders a little, it breathes on two slow rhythms, its wind
+        // tightens and opens, and it turns as its section passes through the view
+        const tm = st.time, live = S ? 0 : 1;
+        const dx = live * (.022 * Math.sin(tm * .023 + b.i * 1.9) + .01 * Math.sin(tm * .057 + b.i)), dy = live * (.028 * Math.sin(tm * .019 + b.i * 2.6) + .012 * Math.sin(tm * .049 + b.i * .7));
+        const br = 1 + live * (.1 * Math.sin(tm * .031 + b.i * 2) + .05 * Math.sin(tm * .071 + b.i * 1.3));
+        LA.set([(r.left + r.width * b.x) / innerWidth + dx, 1 - (r.top + r.height * b.y) / H + dy, b.z * kH() * br, w * b.k * alive2], j * 4);
+        LT.set([b.tw + live * (.34 * Math.sin(tm * .047 + b.i * 1.7) + .16 * Math.sin(tm * .083 + b.i)), live * (prog - .5) * 1.5 + b.i * 1.3, b.hue, b.m], j * 4); LC[j] = b.core;
       });
     }
     const [K, KS] = keep();
