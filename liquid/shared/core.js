@@ -34,6 +34,14 @@
        pointer), about 30 fps while it only drifts, nothing at all when paused, hidden or (opts.awake
        returns false) when nothing lit is on screen.
      - Context loss: html.no-gl, the CSS fallback; restored when the context comes back. */
+  // a steady viewport height: the largest seen at this width. A phone's toolbar sliding away changes innerHeight on
+  // every frame of a scroll; a drawing sized to that would be reallocated and rescaled the whole time
+  // Starts from the large viewport (100lvh: toolbars hidden), so the first scroll does not resize it either.
+  const lvh = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;height:100lvh;width:0;visibility:hidden'; document.documentElement.appendChild(d); const h = d.offsetHeight; d.remove(); return Math.max(innerHeight, h || 0); };
+  let VW = innerWidth, VH = lvh();
+  const vh = () => { if (innerWidth !== VW) { VW = innerWidth; VH = lvh(); } else if (innerHeight > VH) VH = innerHeight; return VH; };
+  let scrolled = 0;
+  addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true });
   function gl(canvas, frag, opts = {}) {
     let g, prog, U = {}, raf = 0, last = 0, drawn = 0, slow = 0, frames = 0, lost = false, busyUntil = 0;
     const names = opts.uniforms || [];
@@ -71,10 +79,10 @@
       else g.uniform4fv(u, v);
     };
     const size = () => {
-      const w = Math.max(2, Math.round(innerWidth * scale)), h = Math.max(2, Math.round(innerHeight * scale));
+      const H = opts.vh ? vh() : innerHeight, w = Math.max(2, Math.round(innerWidth * scale)), h = Math.max(2, Math.round(H * scale));
       // the drawing is made for the window's inner size, so show it at exactly that size: a CSS height of 100lvh
       // stretched it vertically on phones while the address bar was showing
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; canvas.style.height = innerHeight + 'px'; g.viewport(0, 0, w, h); }
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; canvas.style.height = H + 'px'; g.viewport(0, 0, w, h); }
     };
     const api = {
       get scale() { return scale; },
@@ -101,7 +109,7 @@
       const dt = Math.min(.05, (now - (last || now)) / 1000);
       if (busy && last) {
         if (dt > 1 / 30 + .004) slow++; else slow = Math.max(0, slow - .5);
-        if (++frames > 40 && slow > 16) { frames = 0; slow = 0; if (scale > minScale) scale = Math.max(minScale, scale * .82); }
+        if (++frames > 40 && slow > 16 && now - scrolled > 600) { frames = 0; slow = 0; if (scale > minScale) scale = Math.max(minScale, scale * .82); }
       }
       last = now; drawn = now;
       api.draw(dt, now);
@@ -394,18 +402,18 @@
   /* Text asks the light for room: elements marked data-keep="0..1" (how much light may stay) are passed
      to the shader as up to n rectangles, nearest the screen first. Elements still fading in ask in
      proportion to their opacity, so no empty patch shows before the text arrives. */
-  function keeps(n = 8) {
+  function keeps(n = 8, height = () => innerHeight) {
     const els = $$('[data-keep]');
     const R = new Float32Array(n * 4), S = new Float32Array(n); S.f1 = true;
     return () => {
       R.fill(0); S.fill(1);
       let k = 0;
-      const vw = innerWidth, vh = innerHeight;
+      const vw = innerWidth, vh = height();
       for (const el of els) {
         if (k >= n) break;
         const r = el.getBoundingClientRect();
         if (r.bottom < -80 || r.top > vh + 80 || !r.width) continue;
-        let op = 1; for (let e = el; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+        let op = 1; if (!el._shown) { for (let e = el; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op > .999) el._shown = true; }
         if (op < .05) continue;
         R.set([r.left / vw, 1 - r.bottom / vh, r.right / vw, 1 - r.top / vh], k * 4);
         S[k] = 1 - (1 - (+el.dataset.keep || 0)) * Math.min(1, op);
@@ -422,5 +430,5 @@
   // Approach a target smoothly, independent of frame rate.
   const follow = (cur, target, dt, rate = 6) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 
-  window.L = { $, $$, clamp, still, wait, fine, gl, compare, hero, chapters, PROJECTS, CHAPTERS, chapterBody, scenes, keeps, centre, magnetic, arrive, menu, hex, mix, sm, follow, setMotion };
+  window.L = { vh, $, $$, clamp, still, wait, fine, gl, compare, hero, chapters, PROJECTS, CHAPTERS, chapterBody, scenes, keeps, centre, magnetic, arrive, menu, hex, mix, sm, follow, setMotion };
 })();

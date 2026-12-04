@@ -69,7 +69,7 @@
    scroll. One clock (window.OPEN) runs the shader, the DOM reveal and the CSS text animations; any input
    hurries the rest of the opening to its end within about 240 ms. */
 (function () {
-  const { $, $$, still, gl, hero, keeps, centre, magnetic, menu, hex, mix, sm, follow, fine, clamp } = window.L;
+  const { vh, $, $$, still, gl, hero, keeps, centre, magnetic, menu, hex, mix, sm, follow, fine, clamp } = window.L;
   const root = document.documentElement;
   const EXP = +root.dataset.exp || 1;
   const O = window.OPEN || { mode: 'still', t: () => 1e9 };
@@ -95,15 +95,16 @@
 #extension GL_OES_standard_derivatives : enable
 precision highp float;
 uniform vec2 uRes, uC, uPtr;
+uniform float uHv;  // how much of the hero's own artwork is in view (0 once it has scrolled well away)
 uniform float uTime, uOpen, uMom, uTw, uInt, uRip, uArms, uSc, uGeo, uSpin, uIr, uIrA, uIrPh, uStr, uStrA, uWarp, uF, uClean;  // uClean: a phone's quieter drawing (fewer sheets, one arm each, only the main grid)
 uniform vec3 uCa, uCb, uCc, uCd;
 uniform vec4 uK[8];
 uniform float uKs[8];
 uniform vec4 uStage;
 uniform vec4 uB;    // a second curl: centre (uv), turn, reach
-uniform vec4 uL[2];  // lower blooms: centre (uv), size, strength
-uniform vec4 uLt[2]; // their wind, turn, hue offset, mirror
-uniform float uLc[2]; // how far each opens its core (0 for the middle sections; the close opens it, so no coil shows)
+uniform vec4 uL[3];  // lower blooms: centre (uv), size, strength
+uniform vec4 uLt[3]; // their wind, turn, hue offset, mirror
+uniform float uLc[3]; // how far each opens its core (0 for the middle sections; the close opens it, so no coil shows)
 uniform vec4 uN[3];
 uniform float uNa[3];
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -154,44 +155,39 @@ vec3 pal5(float hc){
   vec3 mg = mg2(uCb, uCa); float h5 = fract(hc) * 5.;
   return h5 < 1. ? mix(uCa, uCb, smoothstep(0., 1., h5)) : h5 < 2. ? mix(uCb, mg, smoothstep(1., 2., h5)) : h5 < 3. ? mix(mg, uCd, smoothstep(2., 3., h5)) : h5 < 4. ? mix(uCd, uCc, smoothstep(3., 4., h5)) : mix(uCc, uCa, smoothstep(4., 5., h5));
 }
-// a lower bloom: the hero's sheets (three of them) round another centre, drawn the same way, with its own
-// lattice engraved over them, sharing their flow
+// a lower bloom: three broad sheets of the hero's light round another centre, nothing else. Each only adds
+// light (no dark shapes), its rim fades smoothly where it would get too fine to draw, and there is no lattice,
+// so no line here is ever cut off.
 void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, float Lc){
   if (L.w <= .001) return;
   vec2 q0 = (uv - L.xy) * vec2(asp, 1.); q0.x *= Lt.w;
   vec2 p = stretch(q0) / L.z;
-  float bod = 0., shw = 0.; vec3 shc = vec3(0.);
   for (int j = 0; j < 3; j++) {
     float fi = float(2 - j);
-    vec2 q = p * (1. + fi * .32);
+    vec2 q = p * (1. + fi * .3);
     float rr = length(q), aq = atan(q.y, q.x);
-    float s = aq + Lt.x * .55 * (1. + .06 * fi) * log(rr + .06) - uTime * (.04 + .015 * fi) - Lt.y + fi * 1.9
-            + .55 * (noise(q * 1.3 + vec2(fi * 3.1 + 7.3, uTime * .04)) - .5);
-    float w = fract(s / 6.2831853 + fi * .37) - .5, d = abs(w);
-    float width = .12 + .04 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
+    // a fan of three ribbons aimed into the section (Lt.y), each swaying on its own slow rhythm, curling lightly
+    float sway = .16 * sin(uTime * (.043 + .011 * fi) + fi * 2.1 + Lt.z * 6.) + .07 * sin(uTime * .097 + fi * 4.);
+    float s = aq - Lt.y - .55 * (fi - 1.) - sway + Lt.x * .45 * log(rr + .06)
+            + .3 * (noise(q * 1.1 + vec2(fi * 3.1 + 7.3, uTime * .03)) - .5);
+    float w = fract(s / 6.2831853 + .5) - .5, d = abs(w);
+    float width = .05 + .014 * sin(rr * 2.2 + fi * 1.3 + uTime * .05);
     float fw = fwidth(w), aa = min(fw, .05) * .9 + 1e-4;
     float body = smoothstep(width + aa, width - aa, d), x = w / width;
-    float shade = .5 + .5 * sqrt(max(1. - x * x, 0.)), hl = exp(-pow((x + .38) / .2, 2.));
-    float edge = smoothstep(aa * 1.6, 0., abs(d - width)) * step(fw, .08);
-    float fall = smoothstep(Lc * .5, .2 + Lc, rr) * exp(-rr * (.7 + fi * .14));
+    float dout = max(d - width, 0.) * 6.2831853 * rr;                       // distance outside the sheet, in screen units
+    float halo = exp(-dout * dout / .006);
+    float shade = .5 + .5 * sqrt(max(1. - x * x, 0.)), hl = exp(-pow((x + .38) / .22, 2.));
+    float edge = smoothstep(aa * 1.8, 0., abs(d - width)) * smoothstep(.06, .025, fw);
+    float fall = smoothstep(Lc * .5, .25 + Lc, rr) * exp(-rr * (.75 + fi * .14));
     vec3 sc = pal5(fi * .29 + rr * .42 - uTime * .014 + x * .06 + Lt.z);
-    float glow = .45 + .55 * pow(.5 + .5 * sin(rr * 2.4 - uTime * .16 + fi * 2.3), 2.);
+    float glow = .55 + .45 * pow(.5 + .5 * sin(rr * 2. - uTime * .14 + fi * 2.3), 2.);
     float near = mix(.6, 1., (2. - fi) / 2.);
-    float a = body * (.34 + .28 * shade) * fall * L.w * near;
-    col = mix(col, (sc * (.38 + .82 * shade) + mix(sc, vec3(1.), .14) * hl * .42) * glow * near, a);
-    col += mix(sc, vec3(1.), .1) * edge * .3 * fall * L.w * (.55 + .45 * glow) * near;
-    bod += body * smoothstep(Lc * .5, .2 + Lc, rr); shc += sc * body; shw += body;
+    float a = body * (.5 + .3 * shade) * fall * L.w * near;
+    vec3 surf = (sc * (.42 + .86 * shade) + mix(sc, vec3(1.), .16) * hl * .42) * glow * near;
+    col = mix(col, max(col, surf), a);
+    col += sc * halo * (1. - body) * .16 * fall * L.w * glow * near;      // the light it gives off
+    col += mix(sc, vec3(1.), .15) * edge * .28 * fall * fall * 1.6 * L.w * glow * near;  // the rim fades with its sheet, never a lone line
   }
-  float gr = length(p) + 1e-4;
-  // the grid turns and curls with its sheets (their spin and part of their wind), so colour and geometry move as one
-  float lgr = log(length(p) + .06);
-  vec2 F = lat2(p, 12., 1.1, uTime * .045 + Lt.y, pix / L.z, .5 * (noise(p * 1.3 + vec2(0., uTime * .04)) - .5) + (abs(Lt.x) * .55 - .62) * .45 * lgr);
-  float vis = clamp(.04 + clamp(bod, 0., 1.) * .9, 0., 1.) * smoothstep(.03, .14, gr) * exp(-gr * .55) * L.w;
-  vec3 gc = shc / max(shw, .001);
-  float cs = .5 + .5 * sin(log(gr) * 2.2 - uTime * .08);
-  vec3 cA = mix(mix(uCc, uCd, cs), gc, .35) * 1.25, cB = mix(mix(uCb, mg2(uCb, uCa), 1. - cs), gc, .35) * 1.2;
-  col *= 1. - .3 * max(F.x, F.y) * vis * smoothstep(.0, .5, shw);
-  col += (cA * F.x + cB * F.y) * .32 * vis;
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes;
@@ -216,8 +212,10 @@ void main(){
   // the sheets, farthest first, each one a defined surface: a crisp edge, shading across its width as if
   // it were curved, a contour where it turns, a fold line inside it, and translucent over the ones behind.
   // The same pixel-exact antialiasing as the lattice, so the two have the same definition.
+  float bsoft = 0.;
   for (int j = 0; j < 5; j++) {
     float fi = float(4 - j);
+    if (uHv <= .002) break;
     if (fi > 2.5) continue;  // three broad sheets, no stack of parallel bands
     float oi = smoothstep(fi * .07, .55 + fi * .09, o);
     if (oi <= 0.) continue;
@@ -237,7 +235,7 @@ void main(){
     float x = w / width;                                                  // -1..1 across the sheet
     float shade = .5 + .5 * sqrt(max(1. - x * x, 0.));                   // rounder in the middle
     float hl = exp(-pow((x + .38) / .2, 2.));                             // where its curve catches the light
-    float edge = smoothstep(aa * 1.6, 0., abs(d - width)) * step(fw, .08);
+    float edge = smoothstep(aa * 1.6, 0., abs(d - width)) * smoothstep(.08, .035, fw);
     float fall = smoothstep(.0, .16, rr) * exp(-rr * (.62 + fi * .14));
     vec3 irid = film(w * 1.6 + rr * 1.1 + fi * .23 + uTime * .015);
     // Afterglow's colours travel along each sheet, each sheet starting elsewhere in the cycle, so neighbours
@@ -252,18 +250,20 @@ void main(){
     // a few lit curves over quieter ones, with dark between them
     float glow = .45 + .55 * pow(.5 + .5 * sin(rr * 2.4 - uTime * .16 + fi * 2.3), 2.);
     float near = mix(.55, 1., (4. - fi) / 4.);
-    float a = body * (.36 + .3 * shade) * fall * oi * mix(.75, 1., near);
+    float a = body * (.36 + .3 * shade) * fall * oi * mix(.75, 1., near) * uHv;
     vec3 surf = sc * (.38 + .82 * shade) + mix(sc, vec3(1.), .14) * hl * .42;
     col = mix(col, surf * uInt * glow * near, a);
-    col += mix(sc, vec3(1.), .1) * (edge * .3) * fall * oi * uInt * (.55 + .45 * glow) * near;
+    col += mix(sc, vec3(1.), .1) * (edge * .3) * fall * oi * uHv * uInt * (.55 + .45 * glow) * near;
     bodies += body * oi * smoothstep(.0, .16, rr);
+    bsoft += smoothstep(width + .07, width - .03, d) * oi * smoothstep(.0, .16, rr);  // a soft footprint, so the grid fades in and out over a sheet instead of switching at its edge
     shc += sc * body * oi; shw += body * oi;
   }
   // the core wakes first, and stays as a small light at the centre
   float coreR = mix(.002, .05, smoothstep(0., .35, o)) * (1. + .08 * sin(uTime * .7));
-  col += uCa * exp(-r0 * r0 / coreR) * .3 * uInt;  // a small coloured light at the source, no white
+  col += uCa * exp(-r0 * r0 / coreR) * .3 * uInt * uHv;  // a small coloured light at the source, no white
   bloomL(col, uv, asp, pix, uL[0], uLt[0], uLc[0]);
   bloomL(col, uv, asp, pix, uL[1], uLt[1], uLc[1]);
+  bloomL(col, uv, asp, pix, uL[2], uLt[2], uLc[2]);
   
   bodies = clamp(bodies, 0., 1.);
   vec3 lc = mix(mix(uCc, vec3(.92, .94, 1.), .45), film(length(p) * .9 + uTime * .01) * (uCa + .35), .3);
@@ -289,7 +289,7 @@ void main(){
 #endif
 
 #if EXP == 2
-  {
+  if (uHv > .002) {
     vec2 g = stretch((uvf - uC) * vec2(asp, 1.));
     float da = uWarp * .55 * (noise(g / uSc * 1.3 + vec2(0., uTime * .04)) - .5);   // the nearest sheet's own flow, bending the grid
     float gr = length(g) + 1e-4;
@@ -297,7 +297,7 @@ void main(){
     float front = 2.6 * (.08 + .92 * smoothstep(0., .55, o)) * uSc + .25;
     float grow = smoothstep(front, front - .35, gr);
     float def = smoothstep(.3, .72, noise(g * 1.35 + vec2(uTime * .02, -uTime * .015)));
-    float vis = clamp(mix(.07, .025, uWarp) + .3 * def * def + bodies * .95, 0., 1.) * (1. - .85 * uF) * grow * smoothstep(.015, .1, gr) * exp(-gr * .75);
+    float vis = clamp(mix(.07, .025, uWarp) + .3 * def * def + clamp(bsoft, 0., 1.) * .95, 0., 1.) * uHv * (1. - .85 * uF) * grow * smoothstep(.04, .3, gr) * exp(-gr * .75);  // kept back from the source, where the grid would crowd
     float ds = roundSD(uv, uStage, asp, .03);
     // the lattice breathes with the sheets: the same scale (expansion moves the cells outward in log space)
     // and part of the same twist, so when the spiral curls tighter the grid curls with it
@@ -354,22 +354,16 @@ void main(){
     col += mini(q / (.3 + .7 * a), a);
 #elif EXP == 2
     // Meridian's distinct forms, kept small and quiet: a crisp rim round each portrait (round for James,
-    // a rounded square for Samuel), two short sweeping arcs that turn slowly, and inside one arc a little
-    // patch of the lattice, the main artwork's structure in miniature
+    // a rounded square for Samuel), and a soft light round it that breathes
     float sq = i == 2 ? 1. : 0.;
     vec2 qa = abs(q);
     float r = mix(length(q), pow(pow(qa.x, 4.) + pow(qa.y, 4.), .25), sq) + 1e-4;
     float ang = atan(q.y, q.x), dir = i == 1 ? 1. : -1.;
     float px = pix / n.z;
     float rim = smoothstep(px * 1.5, 0., abs(r - .68));
-    float s1 = fract((ang * dir - uTime * .05 + float(i) * 2.1) / 6.2831853);
-    float arc1 = smoothstep(px * 1.5, 0., abs(r - .84)) * smoothstep(0., .05, s1) * smoothstep(.36 * a, .36 * a - .08, s1);
-    float s2 = fract((ang * dir - uTime * .05 + float(i) * 2.1 + 3.4) / 6.2831853);
-    float arc2 = smoothstep(px * 1.5, 0., abs(r - .96)) * smoothstep(0., .05, s2) * smoothstep(.2 * a, .2 * a - .06, s2);
-    float patch = lat(q * 1.6, 8., 1.1, dir * uSpin * 1.5 + float(i), px / 1.6) * smoothstep(.7, .74, r) * smoothstep(1.02, .92, r)
-                * smoothstep(0., .1, s1) * smoothstep(.3 * a, .2 * a, s1);
     vec3 nc = i == 1 ? mix(uCc, uCd, .35 + .3 * sin(ang + uTime * .1)) : i == 2 ? mix(uCb, uCa, .35 + .3 * sin(ang + uTime * .1)) : mix(uCa, uCc, .3);
-    col += nc * (rim * .55 + arc1 * .8 + arc2 * .55 + patch * .35) * a;
+    float halo = exp(-pow((r - .68) / .07, 2.));                          // a soft light round the rim, breathing
+    col += nc * (rim * .55 + halo * (.1 + .05 * sin(uTime * .4 + float(i) * 2.))) * a;
 #else
     col += mix(uCa, vec3(1.), .4) * exp(-dot(q, q) * 1.6) * .45 * a;
 #endif
@@ -377,7 +371,7 @@ void main(){
 #if EXP == 2
   // and the lattice threads them together
   for (int i = 0; i < 2; i++) {
-    float a = min(uNa[i], uNa[i + 1]);
+    float a = smoothstep(.92, 1., min(uNa[i], uNa[i + 1]));  // only once both have arrived: never a line across the text
     if (a <= .001) continue;
     vec2 pa = uN[i].xy * vec2(asp, 1.), pb = uN[i + 1].xy * vec2(asp, 1.), pp = uv * vec2(asp, 1.);
     vec2 dir = normalize(pb - pa);
@@ -417,18 +411,18 @@ void main(){
   const canvas = $('canvas.field'), stage = $('[data-stage]'), cam = $('[data-cam]'), heroEl = $('.hero');
   const screenEl = $('.screen'), cmpD = $('[data-cmp=d]'), phone = $('.phone'), baseEl = $('.base');
   const orbit = $('.orbit'), orbs = $$('.orb'), nodes = $$('.node'), studio = $('.studio');
-  const keep = keeps(8);
+  const keep = keeps(8, vh);
   // the lower blooms: data-bloom="x, y, size, wind, mirror, hue, strength[, open core]" (x, y in section fractions);
   // a section may hold several, split by ;
   const blooms = $$('[data-bloom]').flatMap((el) => el.dataset.bloom.split(';').map((b) => { const v = b.split(',').map(Number); return { el, x: v[0], y: v[1], z: v[2], tw: v[3], m: v[4], hue: v[5], k: v[6], core: v[7] || 0 }; })).map((b, i) => ((b.i = i), b));
-  const LA = new Float32Array(8), LT = new Float32Array(8); LA.many = LT.many = true;
-  const LC = new Float32Array(2); LC.f1 = true;
+  const LA = new Float32Array(12), LT = new Float32Array(12); LA.many = LT.many = true;
+  const LC = new Float32Array(3); LC.f1 = true;
   let h = null;
   const N = new Float32Array(12); N.many = true;
   const NA = new Float32Array(3); NA.f1 = true;
   const st = { time: 30, spin: 0, open: 0, mom: 1, rip: 0, ptr: [.5, .5], ptrT: [.5, .5], pal: PAL.if.map((c) => c.slice()), palT: PAL.if, c: null, sc: 1, tw: .62, int: 1.15, rv: -1, ir: 0, irA: 0, irPh: 0, geo: 0, fr: 0, pr: -1, str: 1, strA: .6, warp: 0, obs: 0, f: 0, sv: null, seamV: 0, seamA: 0 };
 
-  const rectUV = (r) => [r.left / innerWidth, 1 - r.bottom / innerHeight, r.right / innerWidth, 1 - r.top / innerHeight];
+  const rectUV = (r) => [r.left / innerWidth, 1 - r.bottom / vh(), r.right / innerWidth, 1 - r.top / vh()];
   const farCorner = (r, c) => Math.max(...[[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - c[0], y - c[1])));
   const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 
@@ -442,7 +436,7 @@ void main(){
       pts.push(`${(c[0] - r.left + Math.cos(a) * rr).toFixed(1)}px ${(c[1] - r.top - Math.sin(a) * rr).toFixed(1)}px`);
     }
     stage.style.clipPath = `polygon(${pts.join(',')})`;
-    st.ir = R / innerHeight; st.irPh = ph; st.irA = sm(0, .05, rv) * (1 - sm(.82, 1, rv));
+    st.ir = R / vh(); st.irPh = ph; st.irA = sm(0, .05, rv) * (1 - sm(.82, 1, rv));
     cam.style.setProperty('--dz', (-200 * (1 - eo(rv))).toFixed(1));
     cam.style.setProperty('--glow', sm(.5, 1, rv).toFixed(3));
   }
@@ -451,11 +445,11 @@ void main(){
   let latSvg = null, latG = null, latN = null, latC = [0, 0];
   // its size is held to the window's height at load (re-read only when the width changes), so a change of
   // height alone, like a preview frame or a phone's toolbar, neither stretches nor rescales it
-  let AN = null, HR0 = 0, H0 = innerHeight, W0 = innerWidth;
+  let AN = null, HR0 = 0, H0 = vh(), W0 = innerWidth;
   // on a phone the artwork is an ambience: broader, calmer, one curl, and it drifts at part of the scroll
   // (a gentle parallax), so it never visibly lags behind the page
   const MOB = innerWidth < 700, PAR = MOB ? .4 : 1, CALM = MOB ? .5 : 1;
-  const kH = () => H0 / innerHeight;
+  const kH = () => H0 / vh();
   function buildLat() {
     if (latSvg) latSvg.remove();
     const r = stage.getBoundingClientRect(), c = [r.left + r.width * SRC[0], r.top + r.height * SRC[1]];
@@ -567,7 +561,7 @@ void main(){
     clone.setAttribute('aria-hidden', 'true'); clone.inert = true; clone.classList.add('cam-was');
     clone.style.width = cam.offsetWidth + 'px';
     cam.after(clone);
-    const sr = stage.getBoundingClientRect(), sx = st.c[0] * innerWidth - sr.left, sy = (1 - st.c[1]) * innerHeight - sr.top;
+    const sr = stage.getBoundingClientRect(), sx = st.c[0] * innerWidth - sr.left, sy = (1 - st.c[1]) * vh() - sr.top;
     const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => {
       const svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('class', 'gx-grid'); svg.setAttribute('aria-hidden', 'true');
@@ -704,7 +698,7 @@ void main(){
     let anchor = centre(orbit, .5, .5);
     if (EXP === 3 && rib) {
       const p = rib.lastChild.getPointAtLength(Math.max(.001, pr) * ribLen);
-      anchor = [(or.left + p.x) / innerWidth, 1 - (or.top + p.y) / innerHeight];
+      anchor = [(or.left + p.x) / innerWidth, 1 - (or.top + p.y) / vh()];
       if (pr !== st.pr) rib.lastChild.style.strokeDasharray = S ? 'none' : `${(pr * ribLen).toFixed(1)} ${ribLen.toFixed(1)}`;
     }
     // the artwork's centre is fixed to the page: measured once from the stage, then held in pixels from the
@@ -714,7 +708,7 @@ void main(){
     // the stage's place at the top of the page, so scrolling moves the content, not the artwork
     // the artwork belongs to the hero: its centre scrolls with the page; only its breathing is its own
     // the source sits beyond the stage's upper right, partly off the frame: the hero is framed by its sweeps
-    let c = EXP === 2 ? [(hr.left + AN[0]) / innerWidth, 1 - (HR0 + (hr.top - HR0) * PAR + AN[1]) / innerHeight] : mix(centre(stage, .36, .38), anchor, f);
+    let c = EXP === 2 ? [(hr.left + AN[0]) / innerWidth, 1 - (HR0 + (hr.top - HR0) * PAR + AN[1]) / vh()] : mix(centre(stage, .36, .38), anchor, f);
     let sc = (EXP === 2 ? SC0 : 1) + (STUDIO.sc - 1) * f;
     const tm0 = st.time, alive = S ? 0 : sm(END - 400, END + 900, t);
     // breathing: expansion and contraction on two slow rhythms
@@ -734,7 +728,7 @@ void main(){
     st.str = 1 + free * CALM * (S ? .14 : .14 + .08 * Math.sin(tm * .037));
     st.strA = S ? .6 : .6 + tm * .021 + 1.3 * Math.sin(tm * .013);
     // the second curl wanders along the left and lower edge, sometimes beyond it, and swells and turns back
-    st.B = [.08 + .2 * Math.sin(tm * .017), .22 + .22 * Math.sin(tm * .011 + 1), (MOB ? 0 : 1) * (S ? .5 : free) * (1. * Math.sin(tm * .021 + .4) + .3 * Math.sin(tm * .047)), .5];
+    st.B = [.08 + .2 * Math.sin(tm * .017), .22 + .22 * Math.sin(tm * .011 + 1), 0, .5];  // the second curl is retired: it pinched the sheets into streaks
     st.warp = settle;
     st.geo = EXP === 2 ? 3.2 * (S ? 1 : eo(sm(.45, 1, st.open))) : sm(.45, 1, st.open);
 
@@ -742,7 +736,7 @@ void main(){
     const rvOpen = S ? 1 : clamp((t - (EXP === 3 ? 2400 : 2500)) / (EXP === 3 ? 1600 : 1400), 0, 1);
     const rv = S ? 1 : Math.min(rvOpen, sw());
     if (EXP === 2) { if (S) gxStop(); else gxFrame(); }
-    if (rv < 1 || st.rv !== 1) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * innerHeight], !!tw && rvOpen >= 1);
+    if (rv < 1 || st.rv !== 1) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * vh()], !!tw && rvOpen >= 1);
     st.rv = rv;
     // after the reveal the material flows round the work; during a switch it lets go and closes over it
     st.f = f;
@@ -753,8 +747,9 @@ void main(){
     for (let i = 0; i < 3; i++) {
       const r = orbs[i].getBoundingClientRect();
       const na = S ? 1 : sm(i * .14, .5 + i * .14, pr);
-      const k = eio(na), tx = (r.left + r.width / 2) / innerWidth, ty = 1 - (r.top + r.height / 2) / innerHeight;
-      N.set([home[0] + (tx - home[0]) * k, home[1] + (ty - home[1]) * k, (r.width / 2) * NODE / innerHeight * (.35 + .65 * k), 0], i * 4);
+      // on a phone the rows are stacked: each light simply wakes in place
+      const k = MOB ? 1 : eio(na), tx = (r.left + r.width / 2) / innerWidth, ty = 1 - (r.top + r.height / 2) / vh();
+      N.set([home[0] + (tx - home[0]) * k, home[1] + (ty - home[1]) * k, (r.width / 2) * NODE / vh() * (.35 + .65 * k), 0], i * 4);
       if (Math.abs(na - NA[i]) > .002 || st.pr < 0) nodes[i].style.setProperty('--na', na.toFixed(3));
       NA[i] = na;
     }
@@ -762,12 +757,17 @@ void main(){
 
     // the comparison slider is the page's, not the artwork's: nothing it does reaches the field
 
-    // the two lower blooms nearest the view; each is placed on its section, so it scrolls with it
+    // the lower blooms nearest the view; each is placed on its section, so it scrolls with it
     LA.fill(0); LT.fill(0); LC.fill(0);
     if (blooms.length) {
-      const H = innerHeight, alive2 = S ? 1 : sm(END - 200, END + 1400, t);
-      const ws = blooms.map((b) => { const r = b.el.getBoundingClientRect(); const ov = (Math.min(r.bottom, H * 1.35) - Math.max(r.top, -H * .35)) / (H * 1.7); return { b, r, w: sm(0, .35, ov) }; })
-        .filter((o) => o.w > .001).sort((a, b) => b.w - a.w).slice(0, 2);
+      const H = vh(), alive2 = S ? 1 : sm(END - 200, END + 1400, t);
+      let ws = blooms.map((b) => { const r = b.el.getBoundingClientRect(); const ov = (Math.min(r.bottom, H * 1.35) - Math.max(r.top, -H * .35)) / (H * 1.7); return { b, r, ov, w: sm(0, .35, ov) }; })
+        .filter((o) => o.w > .001).sort((a, b) => b.ov - a.ov);
+      // three slots (a short section puts three in reach); a fourth would hand over slowly, never in one frame
+      const ov4 = ws[3] ? ws[3].ov : -1;
+      ws.length = Math.min(ws.length, 3);
+      ws.forEach((o) => { o.w *= sm(0, .25, o.ov - ov4); });
+      ws.sort((a, b) => a.b.i - b.b.i);
       ws.forEach(({ b, r, w }, j) => {
         const prog = clamp((H - r.top) / (H + r.height), 0, 1); // 0 as it enters, 1 as it leaves
         // each bloom lives on its own: its centre wanders a little, it breathes on two slow rhythms, its wind
@@ -775,15 +775,18 @@ void main(){
         const tm = st.time, live = S ? 0 : 1;
         const dx = live * (.022 * Math.sin(tm * .023 + b.i * 1.9) + .01 * Math.sin(tm * .057 + b.i)), dy = live * (.028 * Math.sin(tm * .019 + b.i * 2.6) + .012 * Math.sin(tm * .049 + b.i * .7));
         const br = 1 + live * (.1 * Math.sin(tm * .031 + b.i * 2) + .05 * Math.sin(tm * .071 + b.i * 1.3));
-        LA.set([(r.left + r.width * b.x) / innerWidth + dx, 1 - (H * .5 + (r.top + r.height * b.y - H * .5) * PAR) / H + dy, b.z * kH() * br, w * b.k * alive2 * (MOB ? .8 : 1)], j * 4);
-        LT.set([b.tw + live * (.34 * Math.sin(tm * .047 + b.i * 1.7) + .16 * Math.sin(tm * .083 + b.i)), live * (prog - .5) * 1.5 + b.i * 1.3, b.hue, b.m], j * 4); LC[j] = b.core;
+        const py = (y) => 1 - (H * .5 + (y - H * .5) * PAR) / H;
+        const lx = (r.left + r.width * b.x) / innerWidth + dx, ly = py(r.top + r.height * b.y) + dy;
+        const aim = Math.atan2(py(r.top + r.height * .5) - ly, ((r.left + r.width * .5) / innerWidth - lx) * (innerWidth / H) * b.m);
+        LA.set([lx, ly, b.z * kH() * br, w * b.k * alive2 * (MOB ? .8 : 1)], j * 4);
+        LT.set([b.tw + live * (.2 * Math.sin(tm * .047 + b.i * 1.7) + .1 * Math.sin(tm * .083 + b.i)), aim + live * (prog - .5) * .5, b.hue, b.m], j * 4); LC[j] = b.core;
       });
     }
     const [K, KS] = keep();
     const rk = S ? 1 : sm(1700, 2300, t);
     if (rk < 1) for (let j = 0; j < KS.length; j++) KS[j] = 1 - (1 - KS[j]) * rk;
     return {
-      uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc * kH(), uGeo: st.geo, uSpin: st.spin,
+      uHv: EXP === 2 ? sm(-vh() * .9, vh() * .15, hr.bottom) : 1, uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc * kH(), uGeo: st.geo, uSpin: st.spin,
       uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stage.getBoundingClientRect()),
       uStr: st.str, uStrA: st.strA, uWarp: st.warp,
       uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uClean: MOB ? 1 : 0, uB: st.B || [0, 0, 0, 1], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
@@ -794,8 +797,8 @@ void main(){
     if (EXP === 3) buildRibbon();
     try {
       runner = gl(canvas, FRAG, {
-        scale: .8, small: .58, dpr: 2, min: .4, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
-        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
+        scale: .8, small: .58, dpr: 2, min: .7, vh: true, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
+        uniforms: ['uHv', 'uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
       });
     } catch (e) { runner = null; }
@@ -817,13 +820,13 @@ void main(){
     clearTimeout(rz);
     rz = setTimeout(() => {
       pBase = null;
-      if (innerWidth !== W0) { W0 = innerWidth; H0 = innerHeight; AN = null; }
+      if (innerWidth !== W0) { W0 = innerWidth; H0 = vh(); AN = null; }
       if (EXP === 2 && latSvg) { latSvg.remove(); latSvg = null; }
       if (EXP === 3) { if (trace) { trace.remove(); trace = null; } buildRibbon(); }
       st.rv = -1; runner && runner.busy(300);
     }, 150);
   });
-  if (fine.matches) addEventListener('pointermove', (e) => { if (!still()) { st.ptrT = [e.clientX / innerWidth, 1 - e.clientY / innerHeight]; runner && runner.busy(500); } }, { passive: true });
+  if (fine.matches) addEventListener('pointermove', (e) => { if (!still()) { st.ptrT = [e.clientX / innerWidth, 1 - e.clientY / vh()]; runner && runner.busy(500); } }, { passive: true });
   document.addEventListener('motionchange', () => { if (still()) tw = null; st.rv = -1; runner && runner.kick(); });
 
   /* ---------- the hero: same projects and comparison as Afterglow ---------- */
