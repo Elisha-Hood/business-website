@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Living Canvas III: hero study | Studio preview</title>
+  <meta name="description" content="The Living Canvas III: one living material, surface and lattice, that becomes the hero. Internal preview, not the live site.">
+  <!-- Preview default: keep out of search results. Only the production build (with indexing deliberately enabled) removes this. -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- build:seo -->
+  <meta name="theme-color" content="#0a0920">
+  <link rel="icon" href="../assets/brand/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../liquid/shared/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="../assets/work/if-live-home-desktop-1600.webp" imagesrcset="../assets/work/if-live-home-desktop-960.webp 960w, ../assets/work/if-live-home-desktop-1600.webp 1600w" imagesizes="(max-width: 899px) 90vw, 56vw" fetchpriority="high">
+  <link rel="stylesheet" href="../liquid/shared/base.css">
+  <link rel="stylesheet" href="../liquid/a/style.css">
+  <link rel="stylesheet" href="living-iii/style.css">
+  <script>!function(d){var s=false;try{s=localStorage.getItem('motion')==='paused'}catch(e){}d.className='js'+(s||matchMedia('(prefers-reduced-motion: reduce)').matches?' still':'')}(document.documentElement)</script>
+  <script src="../liquid/shared/open.js" data-key="living-iii"></script>
+  <script src="../liquid/shared/core.js" defer></script>
+  <script src="living-iii/scene.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="field" aria-hidden="true"></canvas>
+  <canvas class="front" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <!-- confirm: business name (provisional “Studio”, name to come) -->
+    <a class="brand" href="../index.html"><img src="../assets/brand/icon.svg" alt="" width="28" height="28"><span>Studio</span><small>name to come</small><span class="sr-only">, home</span></a>
+    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#studio">Studio</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+    <button class="motion" type="button" data-motion aria-pressed="false"><span class="motion-i" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
+    <a class="pill pill-top" href="../contact.html?intent=review">Free website review</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" data-scene="0" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 class="hero-title" id="hero-title" data-keep=".18">
+          <span class="ln"><span>Your work is good.</span></span>
+          <span class="ln"><span>Your website should</span></span>
+          <span class="ln ln-glow"><span>prove it.</span></span>
+        </h1>
+        <p class="lede" data-keep=".2">We’re James and Samuel, a two-person web studio in Canton, Georgia. We design and build fast, beautiful websites for small businesses, without the big-agency price tag.</p>
+        <div class="ctas" data-keep=".25">
+          <a class="pill pill-lit magnetic" href="../contact.html?intent=review">Get a free website review</a>
+          <a class="quiet" href="#work">See the work</a>
+        </div>
+      </div>
+
+      <!-- confirm: Robbie Grupp has approved showing ProGlide Academy, its screenshots and the live link as one of our projects -->
+      <div class="stage" data-stage>
+        <div class="cam" data-cam>
+          <div class="laptop">
+            <div class="screen">
+              <div class="cmp" data-cmp="d">
+                <img class="cmp-after" data-img="after-d" src="../assets/work/if-live-home-desktop-1600.webp" srcset="../assets/work/if-live-home-desktop-960.webp 960w, ../assets/work/if-live-home-desktop-1600.webp 1600w" sizes="(max-width: 899px) 90vw, 56vw" width="1600" height="1000" alt="" fetchpriority="high" decoding="async">
+                <div class="cmp-before"><img data-img="before-d" src="../assets/work/if-before-desktop-1440x900.webp" srcset="../assets/work/if-before-desktop-720x450.webp 720w, ../assets/work/if-before-desktop-1440x900.webp 1440w" sizes="(max-width: 899px) 90vw, 56vw" width="1440" height="900" alt="" decoding="async"></div>
+                <ol class="pins" data-pins aria-hidden="true"></ol>
+                <span class="tag tag-b" data-label="before">Old site</span><span class="tag tag-a" data-label="after">New site</span>
+                <div class="seam" aria-hidden="true"><span class="knob"></span></div>
+                <label class="sr-only" for="seam" data-range-label>Compare the old and new Impressive Finishes homepage. Left arrow shows more of the old site, right arrow more of the new one.</label>
+                <input class="cmp-range" id="seam" type="range" min="0" max="100" value="24">
+              </div>
+            </div>
+            <div class="base" aria-hidden="true"></div>
+          </div>
+          <div class="phone" aria-hidden="true">
+            <div class="cmp" data-cmp="m">
+              <img class="cmp-after" data-img="after-m" src="../assets/work/if-live-home-mobile-360w.webp" width="360" height="779" alt="" decoding="async">
+              <div class="cmp-before"><img data-img="before-m" src="../assets/work/if-before-mobile-360w.webp" width="360" height="779" alt="" decoding="async"></div>
+              <div class="seam"><span class="knob"></span></div>
+            </div>
+          </div>
+        </div>
+        <p class="shots-say sr-only" data-shots aria-live="polite"></p>
+      </div>
+
+      <div class="deck" data-keep=".2">
+        <div class="tiles" role="group" aria-label="Choose a project">
+          <button type="button" class="tile" data-project="if" aria-pressed="true"><img src="../assets/work/if-thumb-176x110.webp" width="176" height="110" alt=""><b>Impressive Finishes</b><span>Redesign</span></button>
+          <button type="button" class="tile" data-project="pg" aria-pressed="false"><img src="../assets/work/pg-thumb-176x110.webp" width="176" height="110" alt=""><b>ProGlide Academy</b><span>New build</span></button>
+        </div>
+        <ol class="readout" data-readout aria-live="polite"></ol>
+        <p class="hint" aria-hidden="true">Drag across the screens</p>
+      </div>
+    </section>
+
+    <section class="studio" id="studio" data-scene="1" aria-labelledby="studio-title">
+      <div class="studio-copy" data-keep=".2">
+        <h2 class="h2 h2-big" id="studio-title">Small on purpose.</h2>
+        <p>There’s no account manager in between. The two people you talk to are the two people planning and building your site, and you can reach both of us. We’re based in Canton, work across Cherokee County and Metro Atlanta, and work remotely with owners anywhere.</p>
+      </div>
+      <!-- confirm: founder photos (none yet; the material forms a space for each of us until real portraits are supplied) -->
+      <ul class="pair" aria-label="Who you work with">
+        <li class="person"><span class="form" aria-hidden="true"></span><div data-keep=".18"><b>James</b><span>Client relationships, creative direction and strategy. Usually your first conversation: learns how your business works and shapes what the site should say.</span></div></li>
+        <li class="person"><span class="form" aria-hidden="true"></span><div data-keep=".18"><b>Samuel</b><span>Development and technical systems. Turns the plan into a working site, and builds the paid course or booking flow when a project needs more than pages.</span></div></li>
+      </ul>
+      <p class="photo-note" data-keep=".18">Photos of us are on the way.</p>
+    </section>
+    <section class="coda" aria-label="About this study">
+      <p>This is where the study ends: a hero and one section, to show how the material carries on below the fold. <a href="index.html">Back to the hero studies</a>, or compare with <a href="living-ii.html?replay=1">the Living Canvas II</a>, <a href="living.html?replay=1">the first Living Canvas</a> or <a href="harmonic.html?replay=1">Harmonic Geometry</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot" data-keep=".2">
+    <p>A two-person web studio in Canton, Georgia. Websites for small businesses across Cherokee County and Metro Atlanta, and for owners anywhere we can work with remotely.</p>
+    <nav aria-label="Footer">
+      <a href="../work.html">Our work</a>
+      <a href="../website-design.html">Website design</a>
+      <a href="../website-maintenance.html">Maintenance &amp; support</a>
+      <a href="../about.html">About the studio</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+    <p class="foot-small">Concept preview. Not the live site, and the studio name is still to come. <a href="index.html">All hero studies</a></p>
+  </footer>
+</body>
+</html>

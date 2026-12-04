@@ -129,3 +129,29 @@ Each sheet's contour is drawn the same way. Lines are a constant width in pixels
 - Text contrast passes everywhere measured. The lowest value is 7.04:1.
 
 **Not measured:** rendering cost (heavier than the first version, by design), real devices, real GPUs and screen readers. Refraction from the brief is not attempted. Depth comes from translucency, occlusion, layering and lighting.
+
+## The Living Canvas III (the geometry refined, the seam as transformation)
+
+`studies/living-iii.html`, with `studies/living-iii/`. Living Canvas II is kept unchanged for comparison.
+
+**Cleaner geometry.**
+- The lattice is drawn as if on a rounded sheet. Lines along it sit at equal angles round its curve, so they gather toward the edges, like lines on a tube.
+- Lines have a hierarchy: major lines on every sheet, minor ones only on the nearest. The golden rings appear only at the core.
+- Lines are clearest where the sheet faces the viewer.
+
+**Composed placement.** An intricate rosette at the core, a frame of structure round the stage, and open skin beyond. Living Canvas II's travelling regions are still there underneath.
+
+**The comparison seam is a line of transformation.**
+- Near the seam, inside and around the stage, the lattice tightens by one more level.
+- On the new side the material is structured and brighter; on the old side it is calmer and cooler.
+- While the slider moves (dragged, or swept during the opening or a project switch), the seam itself becomes a braid of the material. Strands either side cross wherever the field's two spiral families pass an integer phase, so the braid moves as the material turns.
+- The braid is drawn by the front pass, which is switched on only while the slider moves, so a still comparison stays clean.
+
+**Checked** (automated, software renderer only):
+- axe: no violations at 1440 and 390.
+- No targets under 44 px.
+- The skip link, the keyboard switch and the no-WebGL fallback work.
+- Text contrast passes everywhere measured. The lowest value is 8.01:1.
+- The braid was checked in frame-exact captures of a drag: it is centred on the seam when the slider stops.
+
+**Not measured:** rendering cost, real devices, real GPUs and screen readers.
