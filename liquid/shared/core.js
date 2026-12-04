@@ -67,7 +67,7 @@
       g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
       g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
       g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-      U = { uRes: g.getUniformLocation(prog, 'uRes') };
+      U = { uRes: g.getUniformLocation(prog, 'uRes'), uOff: g.getUniformLocation(prog, 'uOff') };
       names.forEach((n) => (U[n] = g.getUniformLocation(prog, n)));
       return true;
     };
@@ -81,7 +81,29 @@
       else if (v.length === 4 && !v.many) g.uniform4fv(u, v);
       else g.uniform4fv(u, v);
     };
+    // opts.ride: the canvas scrolls with the page instead of staying fixed, so between two drawings the browser
+    // moves the art and the content together (on phones scrolling happens off the main thread, and a fixed
+    // canvas whose art follows the page lags a frame behind it, which reads as the art being dragged). It is
+    // drawn a little taller than the window and re-placed at each drawing; the shader still sees the window
+    // (uRes is the window's size in buffer pixels, uOff where the window starts above the canvas' bottom)
+    const ride = !!opts.ride, RIDE = .15;
+    if (ride) Object.assign(canvas.style, { position: 'absolute', top: '0', bottom: 'auto', width: '100%', willChange: 'transform' });
+    let rideOff = 0, rideRes = [1, 1];
+    const place = () => {
+      const H = vh(), O = Math.round(H * RIDE), Hc = H + 2 * O, sy = scrollY;
+      const docH = document.body.offsetHeight, T = Math.max(0, Math.min(sy - O, docH - Hc));  // never past the page's end
+      canvas.style.transform = `translate3d(0,${T}px,0)`;
+      const k = canvas.height / Hc;
+      rideOff = (T + Hc - sy - H) * k;
+      rideRes = [canvas.width * innerWidth / (document.documentElement.clientWidth || innerWidth), H * k];
+    };
     const size = () => {
+      if (ride) {
+        const H = vh(), Hc = H + 2 * Math.round(H * RIDE), cw = document.documentElement.clientWidth || innerWidth;
+        const w = Math.max(2, Math.round(cw * scale)), h = Math.max(2, Math.round(Hc * scale));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; canvas.style.height = Hc + 'px'; g.viewport(0, 0, w, h); }
+        return;
+      }
       const H = opts.vh ? vh() : innerHeight, w = Math.max(2, Math.round(innerWidth * scale)), h = Math.max(2, Math.round(H * scale));
       // the drawing is made for the window's inner size, so show it at exactly that size: a CSS height of 100lvh
       // stretched it vertically on phones while the address bar was showing
@@ -92,7 +114,8 @@
       draw(dt = 0, now = performance.now()) {
         if (lost) return;
         size();
-        g.uniform2f(U.uRes, canvas.width, canvas.height);
+        if (ride) { place(); g.uniform2f(U.uRes, rideRes[0], rideRes[1]); if (U.uOff) g.uniform1f(U.uOff, rideOff); }
+        else g.uniform2f(U.uRes, canvas.width, canvas.height);
         const vals = opts.update(dt, now) || {};
         for (const n in vals) set(n, vals[n]);
         g.drawArrays(g.TRIANGLES, 0, 3);

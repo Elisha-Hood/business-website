@@ -95,6 +95,7 @@
 #extension GL_OES_standard_derivatives : enable
 precision highp float;
 uniform vec2 uRes, uC, uPtr;
+uniform float uOff;  // the canvas rides with the page: where the window starts above its bottom, in buffer pixels
 uniform float uHv;  // how much of the hero's own artwork is in view (0 once it has scrolled well away)
 uniform float uTime, uOpen, uMom, uTw, uInt, uRip, uArms, uSc, uGeo, uSpin, uIr, uIrA, uIrPh, uStr, uStrA, uWarp, uF, uClean;  // uClean: a phone's quieter drawing (fewer sheets, one arm each, only the main grid)
 uniform vec3 uCa, uCb, uCc, uCd;
@@ -221,7 +222,7 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
   col += ((cA * F.x + cB * F.y) * .3 + mix(gc, vec3(1.), .5) * F.x * F.y * .35 * (1. - .6 * uClean)) * vis;
 }
 void main(){
-  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 uv = (gl_FragCoord.xy - vec2(0., uOff)) / uRes;
   float asp = uRes.x / uRes.y, pix = 1. / uRes.y;
   // the material flows freely behind the work: nothing bends it into the stage's shape
   vec2 uvf = uv;
@@ -495,9 +496,9 @@ void main(){
   // its size is held to the window's height at load (re-read only when the width changes), so a change of
   // height alone, like a preview frame or a phone's toolbar, neither stretches nor rescales it
   let AN = null, HR0 = 0, H0 = vh(), W0 = innerWidth;
-  // on a phone the artwork is an ambience: broader, calmer, one curl, and it drifts at part of the scroll
-  // (a gentle parallax), so it never visibly lags behind the page
-  const MOB = innerWidth < 700, PAR = MOB ? .4 : 1, CALM = MOB ? .5 : 1;
+  // on a phone the artwork is an ambience: broader, calmer, one curl. It is fixed to the page (no parallax):
+  // the canvas rides with the scroll, so art and content always move together
+  const MOB = innerWidth < 700, PAR = 1, CALM = MOB ? .5 : 1;
   const kH = () => H0 / vh();
   function buildLat() {
     if (latSvg) latSvg.remove();
@@ -602,7 +603,7 @@ void main(){
   // site shows, behind it the new one, and within it the two alternate cell by cell, a checkerboard of
   // rings and sectors, so the change itself is made of grid; the only lines drawn are those cells' edges.
   function gxStop() { readoutEl && readoutEl.classList.remove('swapping'); if (!gx) return; gx.clone.remove(); gx = null; }
-  function gxStart() {
+  function gxStart(dir) {
     gxStop();
     const clone = cam.cloneNode(true);
     // a picture only: no ids and no data hooks, so the hero's own queries never find it
@@ -610,7 +611,6 @@ void main(){
     clone.setAttribute('aria-hidden', 'true'); clone.inert = true; clone.classList.add('cam-was');
     clone.style.width = cam.offsetWidth + 'px';
     cam.after(clone);
-    const sr = stage.getBoundingClientRect(), sx = st.c[0] * innerWidth - sr.left, sy = (1 - st.c[1]) * vh() - sr.top;
     const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => {
       const svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('class', 'gx-grid'); svg.setAttribute('aria-hidden', 'true');
@@ -620,53 +620,51 @@ void main(){
       cmp.after(svg);
       return { cmp, svg, path: svg.querySelector('path') };
     });
-    // the front's travel: from just before the nearest screen corner to just past the farthest
-    const W = Math.max(56, Math.min(120, innerHeight * .11));
-    const ds = screens.flatMap(({ cmp }) => { const r = cmp.getBoundingClientRect(); return [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - sr.left - sx, y - sr.top - sy)); });
-    const rMid = (Math.min(...ds) + Math.max(...ds)) / 2;
-    gx = { clone, screens, at: performance.now(), go: performance.now(), css: '', geo: null, sx, sy, W, r0: Math.min(...ds) - W - 8, r1: Math.max(...ds) + 8, S: Math.max(3, (W / 2) / rMid * 180 / Math.PI) };
+    // the band's travel across all the screens together: from just before the first edge to just past the last
+    const W = Math.max(48, Math.min(96, innerHeight * .09));
+    const rs = screens.map(({ cmp }) => cmp.getBoundingClientRect());
+    gx = { clone, screens, dir, at: performance.now(), go: performance.now(), css: '', geo: null, W,
+      x0: Math.min(...rs.map((r) => r.left)) - W - 6, x1: Math.max(...rs.map((r) => r.right)) + 6 };
   }
   function gxFrame() {
     if (!gx) return;
-    // one movement from the click: the band sets off at once on a soft start, and the grid fades in as it goes
-    const now = performance.now(), P = 360, T = 2000, Q = 520;
-    const u = clamp((now - gx.go) / T, 0, 1), k = u * u * u * (u * (u * 6 - 15) + 10);  // smootherstep: no jolt at either end
-    const g = sm(0, P, now - gx.at), q = sm(T - 120, T + Q, now - gx.go);
-    const R = gx.r0 + (gx.r1 - gx.r0) * k, W = gx.W, S = gx.S;
-    // the copy follows the devices only when they actually move; its geometry is measured only then, so a
-    // frame never writes a style and then forces a layout to read it back
+    // one movement from the click, on a firm ease-in-out: quick through the middle, settled at either end
+    const now = performance.now(), P = 220, T = 1500, Q = 360;
+    const u = clamp((now - gx.go) / T, 0, 1), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    const g = sm(0, P, now - gx.at), q = sm(T - 80, T + Q, now - gx.go);
+    // where the band's leading edge is, along the direction of travel, in page pixels
+    const X = gx.dir > 0 ? gx.x0 + (gx.x1 - gx.x0) * k : gx.x1 - (gx.x1 - gx.x0) * k;
     const css = cam.style.cssText + `;width:${cam.offsetWidth}px`;
     if (css !== gx.css) { gx.css = css; gx.clone.style.cssText = css; gx.geo = null; }
-    if (!gx.geo) {
-      const sr = stage.getBoundingClientRect();
-      gx.geo = gx.screens.map((sc) => {
-        // the screen's own coordinates (it is tilted with its device, so measure its projected box)
-        const r = sc.cmp.getBoundingClientRect(), kx = sc.cmp.offsetWidth / r.width, ky = sc.cmp.offsetHeight / r.height;
-        return { kx, ky, kr: (kx + ky) / 2, lx: (sr.left + gx.sx - r.left) * kx, ly: (sr.top + gx.sy - r.top) * ky, Wd: sc.cmp.offsetWidth, H: sc.cmp.offsetHeight };
-      });
-    }
+    if (!gx.geo) gx.geo = gx.screens.map((sc) => {
+      // the screen's own coordinates (it is tilted with its device, so measure its projected box)
+      const r = sc.cmp.getBoundingClientRect();
+      return { left: r.left, kx: sc.cmp.offsetWidth / r.width, Wd: sc.cmp.offsetWidth, H: sc.cmp.offsetHeight };
+    });
     gx.screens.forEach((sc, n) => {
-      const { kr, lx, ly, Wd, H } = gx.geo[n];
-      const a = R * kr, w = W * kr, at = `${lx.toFixed(1)}px ${ly.toFixed(1)}px`;
-      const ring = (r1, r2) => `radial-gradient(circle at ${at}, transparent ${r1.toFixed(1)}px, #000 ${(r1 + .6).toFixed(1)}px, #000 ${r2.toFixed(1)}px, transparent ${(r2 + .6).toFixed(1)}px)`;
-      // old site shows: beyond the band, and in the band's checkerboard (outer half on odd sectors, inner half on even)
-      const m = [`radial-gradient(circle at ${at}, transparent ${(a + w).toFixed(1)}px, #000 ${(a + w + .6).toFixed(1)}px)`, ring(a, a + w), ring(a + w / 2, a + w),
-        `repeating-conic-gradient(from 0deg at ${at}, #000 0deg ${S.toFixed(2)}deg, transparent ${S.toFixed(2)}deg ${(2 * S).toFixed(2)}deg)`].join(', ');
+      const { left, kx, Wd, H } = gx.geo[n];
+      const w = gx.W * kx, c = w / 2;  // square cells: two columns across the band, rows of the same size
+      // the band in the screen's own x: behind it the new site, ahead of it the old, within it a checkerboard
+      const e = (X - left) * kx, lo = gx.dir > 0 ? e - w : e, hi = gx.dir > 0 ? e : e + w, mid = (lo + hi) / 2;
+      const side = gx.dir > 0 ? 'to right' : 'to left';
+      const at = (v) => (gx.dir > 0 ? v : Wd - v).toFixed(1) + 'px';
+      const ahead = gx.dir > 0 ? hi : lo;
+      const stripe = (a, b) => `linear-gradient(${side}, transparent ${at(gx.dir > 0 ? a : b)}, #000 ${at(gx.dir > 0 ? a : b)}, #000 ${at(gx.dir > 0 ? b : a)}, transparent ${at(gx.dir > 0 ? b : a)})`;
+      // old site shows: ahead of the band, and in the band's checkerboard (the leading column on odd rows, the trailing one on even)
+      const m = [`linear-gradient(${side}, transparent ${at(ahead)}, #000 ${at(ahead)})`, stripe(lo, hi), gx.dir > 0 ? stripe(mid, hi) : stripe(lo, mid),
+        `repeating-linear-gradient(to bottom, #000 0 ${c.toFixed(1)}px, transparent ${c.toFixed(1)}px ${(2 * c).toFixed(1)}px)`].join(', ');
       Object.assign(sc.cmp.style, { maskImage: m, webkitMaskImage: m, maskComposite: 'add, intersect, exclude', webkitMaskComposite: 'source-over, source-in, xor' });
-      // the cells' edges: three arcs across the band and the sector lines between them, only where the screen is
-      const ang = [[0, 0], [Wd, 0], [0, H], [Wd, H]].map(([x, y]) => Math.atan2(x - lx, -(y - ly)) * 180 / Math.PI);
-      const mid = ang[0]; const un = ang.map((v) => v + 360 * Math.round((mid - v) / 360));
-      const lo = Math.floor(Math.min(...un) / S) * S, hi = Math.max(...un);
+      // the cells' edges: the band's three verticals and the rows between them, only where the screen is
       let d = '';
-      const pt = (rr, deg) => { const t = deg * Math.PI / 180; return `${(lx + Math.sin(t) * rr).toFixed(1)} ${(ly - Math.cos(t) * rr).toFixed(1)}`; };
-      if (a + w > 0) {
-        for (const rr of [a, a + w / 2, a + w]) if (rr > 0) d += `M${pt(rr, lo)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${pt(rr, hi)} `;
-        for (let deg = lo; deg <= hi; deg += S) d += `M${pt(Math.max(a, 0), deg)} L${pt(a + w, deg)} `;
+      if (hi > 0 && lo < Wd) {
+        for (const x of [lo, mid, hi]) if (x > 0 && x < Wd) d += `M${x.toFixed(1)} 0V${H} `;
+        const a = Math.max(lo, 0).toFixed(1), b = Math.min(hi, Wd).toFixed(1);
+        for (let y = c; y < H; y += c) d += `M${a} ${y.toFixed(1)}H${b} `;
       }
       sc.path.setAttribute('d', d);
       sc.svg.style.opacity = (g * (1 - q)).toFixed(3);
     });
-    if (k > .42 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the front reaches the middle
+    if (k > .45 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the band reaches the middle
     if (now - gx.go > T + Q) gxStop();
   }
 
@@ -832,7 +830,6 @@ void main(){
       ws.forEach((o) => { o.w *= sm(0, .25, o.ov - ov4); });
       ws.sort((a, b) => a.b.i - b.b.i);
       ws.forEach(({ b, r, w }, j) => {
-        const prog = clamp((H - r.top) / (H + r.height), 0, 1); // 0 as it enters, 1 as it leaves
         // each bloom lives on its own: its centre wanders a little, it breathes on two slow rhythms, its wind
         // tightens and opens, and it turns as its section passes through the view
         const tm = st.time, live = S ? 0 : 1;
@@ -842,7 +839,7 @@ void main(){
         const lx = (r.left + r.width * b.x) / innerWidth + dx, ly = py(r.top + r.height * b.y) + dy;
         const aim = Math.atan2(py(r.top + r.height * .5) - ly, ((r.left + r.width * .5) / innerWidth - lx) * (innerWidth / H) * b.m);
         LA.set([lx, ly, b.z * kH() * br, w * b.k * alive2 * (MOB ? .8 : 1)], j * 4);
-        LT.set([b.tw + live * (.2 * Math.sin(tm * .047 + b.i * 1.7) + .1 * Math.sin(tm * .083 + b.i)), aim + live * (prog - .5) * .5, b.hue, b.m], j * 4); LC[j] = b.core;
+        LT.set([b.tw + live * (.2 * Math.sin(tm * .047 + b.i * 1.7) + .1 * Math.sin(tm * .083 + b.i)), aim, b.hue, b.m], j * 4); LC[j] = b.core;
       });
     }
     const [K, KS] = keepV;
@@ -863,7 +860,7 @@ void main(){
         scale: .8, small: .58, dpr: 2, min: .7, vh: true, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
         uniforms: ['uHv', 'uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
-        lite: () => !!gx,
+        lite: () => !!gx, ride: true,
         fluid: true,  // during a switch the field paints every other frame, leaving the screens the time
       });
     } catch (e) { runner = null; }
@@ -908,7 +905,7 @@ void main(){
   h = hero({
     buttons: '.tile',
     sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, EXP === 2 ? 1250 : 900]] },
-    leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(); readoutEl && readoutEl.classList.add('swapping'); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
+    leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(k === 'if' ? 1 : -1); readoutEl && readoutEl.classList.add('swapping'); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
     enter: EXP === 2 ? () => { if (gx) runner && runner.busy(2600); } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
   });
   if (fine.matches && h) {
