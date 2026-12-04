@@ -398,7 +398,11 @@ void main(){
   for (int i = 0; i < 8; i++) {
     vec4 r = uK[i];
     if (r.z <= r.x) continue;
-    allow = min(allow, mix(1., uKs[i], smoothstep(.1, -.03, rectSD(uv, r, asp))));  // a tighter fade, so the sheets stay defined up to it
+    // behind text the light only softens: a wide, faint ellipse, never a box, so the artwork keeps its own
+    // shapes and is not carved round the layout (the text carries its own soft shadow for legibility)
+    vec2 kc = (r.xy + r.zw) * .5, kh = (r.zw - r.xy) * .5 + vec2(.06 / asp, .06);
+    float kd = length((uv - kc) / kh);
+    allow = min(allow, mix(1., mix(1., uKs[i], .55), smoothstep(1.6, .55, kd)));
   }
   vec3 outc = night + col * allow;
   gl_FragColor = vec4(outc, 1.);
@@ -450,6 +454,10 @@ void main(){
 
   /* ---------- 2: the lattice in front of the stage ---------- */
   let latSvg = null, latG = null, latN = null, latC = [0, 0];
+  // its size is held to the window's height at load (re-read only when the width changes), so a change of
+  // height alone, like a preview frame or a phone's toolbar, neither stretches nor rescales it
+  let AN = null, H0 = innerHeight, W0 = innerWidth;
+  const kH = () => H0 / innerHeight;
   function buildLat() {
     if (latSvg) latSvg.remove();
     const r = stage.getBoundingClientRect(), c = [r.left + r.width * SRC[0], r.top + r.height * SRC[1]];
@@ -459,7 +467,7 @@ void main(){
     [['0', '#4fe6ff'], ['.3', '#3f6bff'], ['.55', '#8a5cff'], ['.8', '#e04cff'], ['1', '#ff5fbf']].forEach(([o, c]) => grad.appendChild(svgEl('stop', { offset: o, 'stop-color': c })));
     defs.appendChild(grad); latSvg.appendChild(defs);
     latG = svgEl('g', { stroke: 'url(#lat-g)' });
-    const rMax = farCorner(r, c) * 1.1, H = innerHeight * SC0, K = 1.1;
+    const rMax = farCorner(r, c) * 1.1, H = H0 * SC0, K = 1.1;
     for (const s of [1, -1]) for (let j = 0; j < 12; j++) {
       const th0 = (j / 12) * Math.PI * 2;
       let d = '';
@@ -674,11 +682,14 @@ void main(){
       anchor = [(or.left + p.x) / innerWidth, 1 - (or.top + p.y) / innerHeight];
       if (pr !== st.pr) rib.lastChild.style.strokeDasharray = S ? 'none' : `${(pr * ribLen).toFixed(1)} ${ribLen.toFixed(1)}`;
     }
-    const sr0 = stage.getBoundingClientRect();
+    // the artwork's centre is fixed to the page: measured once from the stage, then held in pixels from the
+    // hero's top, so nothing in the layout (content arriving, a frame resizing) can pull it
+    const hr = heroEl.getBoundingClientRect();
+    if (!AN) { const s0 = stage.getBoundingClientRect(); AN = [s0.left - hr.left + s0.width * SRC[0], s0.top - hr.top + s0.height * SRC[1]]; }
     // the stage's place at the top of the page, so scrolling moves the content, not the artwork
     // the artwork belongs to the hero: its centre scrolls with the page; only its breathing is its own
     // the source sits beyond the stage's upper right, partly off the frame: the hero is framed by its sweeps
-    let c = EXP === 2 ? [(sr0.left + sr0.width * SRC[0]) / innerWidth, 1 - (sr0.top + sr0.height * SRC[1]) / innerHeight] : mix(centre(stage, .36, .38), anchor, f);
+    let c = EXP === 2 ? [(hr.left + AN[0]) / innerWidth, 1 - (hr.top + AN[1]) / innerHeight] : mix(centre(stage, .36, .38), anchor, f);
     let sc = (EXP === 2 ? SC0 : 1) + (STUDIO.sc - 1) * f;
     const tm0 = st.time, alive = S ? 0 : sm(END - 400, END + 900, t);
     // breathing: expansion and contraction on two slow rhythms
@@ -741,7 +752,7 @@ void main(){
         .filter((o) => o.w > .001).sort((a, b) => b.w - a.w).slice(0, 2);
       ws.forEach(({ b, r, w }, j) => {
         const prog = clamp((H - r.top) / (H + r.height), 0, 1); // 0 as it enters, 1 as it leaves
-        LA.set([(r.left + r.width * b.x) / innerWidth, 1 - (r.top + r.height * b.y) / H, b.z * (1 + (S ? 0 : .06 * Math.sin(st.time * .029 + b.i * 2))), w * b.k * alive2], j * 4);
+        LA.set([(r.left + r.width * b.x) / innerWidth, 1 - (r.top + r.height * b.y) / H, b.z * kH() * (1 + (S ? 0 : .06 * Math.sin(st.time * .029 + b.i * 2))), w * b.k * alive2], j * 4);
         LT.set([b.tw + (S ? 0 : .22 * Math.sin(st.time * .043 + b.i * 1.7)), (S ? 0 : (prog - .5) * .9) + b.i * 1.3, b.hue, b.m], j * 4); LC[j] = b.core;
       });
     }
@@ -749,7 +760,7 @@ void main(){
     const rk = S ? 1 : sm(1700, 2300, t);
     if (rk < 1) for (let j = 0; j < KS.length; j++) KS[j] = 1 - (1 - KS[j]) * rk;
     return {
-      uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc, uGeo: st.geo, uSpin: st.spin,
+      uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc * kH(), uGeo: st.geo, uSpin: st.spin,
       uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stage.getBoundingClientRect()),
       uStr: st.str, uStrA: st.strA, uWarp: st.warp, uSeam: seamU, uSeamA: st.seamA,
       uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
@@ -783,6 +794,7 @@ void main(){
     clearTimeout(rz);
     rz = setTimeout(() => {
       pBase = null;
+      if (innerWidth !== W0) { W0 = innerWidth; H0 = innerHeight; AN = null; }
       if (EXP === 2 && latSvg) { latSvg.remove(); latSvg = null; }
       if (EXP === 3) { if (trace) { trace.remove(); trace = null; } buildRibbon(); }
       st.rv = -1; runner && runner.busy(300);
