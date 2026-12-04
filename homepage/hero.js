@@ -95,7 +95,7 @@
 #extension GL_OES_standard_derivatives : enable
 precision highp float;
 uniform vec2 uRes, uC, uPtr;
-uniform float uTime, uOpen, uMom, uTw, uInt, uRip, uArms, uSc, uGeo, uSpin, uIr, uIrA, uIrPh, uFr, uStr, uStrA, uWarp, uSeamA, uObs, uF;
+uniform float uTime, uOpen, uMom, uTw, uInt, uRip, uArms, uSc, uGeo, uSpin, uIr, uIrA, uIrPh, uStr, uStrA, uWarp, uSeamA, uF;
 uniform vec3 uSeam;
 uniform vec3 uCa, uCb, uCc, uCd;
 uniform vec4 uK[8];
@@ -195,15 +195,8 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt){
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes;
   float asp = uRes.x / uRes.y, pix = 1. / uRes.y;
-  // at rest the material flows round the work, so its sweeps frame the devices (shared by sheets and lattice)
+  // the material flows freely behind the work: nothing bends it into the stage's shape
   vec2 uvf = uv;
-  if (uObs > 0.) {
-    vec2 e = vec2(.0015, 0.);
-    vec2 gn = vec2(roundSD(uv + e.xy, uStage, asp, .12) - roundSD(uv - e.xy, uStage, asp, .12), roundSD(uv + e.yx, uStage, asp, .12) - roundSD(uv - e.yx, uStage, asp, .12));
-    gn = normalize(gn + 1e-6);
-    // rounded, and gentler, so the sheets bend round the work without leaving a box-shaped hole
-    uvf -= gn / vec2(asp, 1.) * uObs * .05 * exp(-max(roundSD(uv, uStage, asp, .12), 0.) * 5.);
-  }
   // the second curl: the material turns round a slow point on the left, so forms grow from that side too
   // and meet the main sweeps; the lattice reads the same coordinates, so it curls with them
   if (uB.z != 0.) {
@@ -307,7 +300,6 @@ void main(){
     float def = smoothstep(.3, .72, noise(g * 1.35 + vec2(uTime * .02, -uTime * .015)));
     float vis = clamp(mix(.07, .025, uWarp) + .3 * def * def + bodies * .95, 0., 1.) * (1. - .85 * uF) * grow * smoothstep(.015, .1, gr) * exp(-gr * .75);
     float ds = roundSD(uv, uStage, asp, .03);
-    vis *= mix(1., smoothstep(0., .1, ds), uFr);                       // the structure makes room for the device
     // the lattice breathes with the sheets: the same scale (expansion moves the cells outward in log space)
     // and part of the same twist, so when the spiral curls tighter the grid curls with it
     vec2 gb = g / uSc;
@@ -352,20 +344,6 @@ void main(){
     float gap = max(max(F1.x, F1.y), L2 * .5);
     col *= 1. - .32 * gap * vis * smoothstep(.0, .5, shw);
     col += lat * vis * uInt * (1. + .5 * smoothstep(.1, .6, shw));
-    // around the device the geometry reorganises into frames
-    float fr = 0.;
-    // three frames at golden steps, each its own colour, brighter where they face the light
-    vec2 sc0 = vec2((uStage.x + uStage.z) * .5 * asp, (uStage.y + uStage.w) * .5);
-    float fa = atan(uv.y - sc0.y, uv.x * asp - sc0.x);
-    float lit = .55 + .45 * cos(fa - 2.2 + uTime * .03);
-    vec3 frc = vec3(0.);
-    for (int k = 0; k < 3; k++) {
-      float fk = float(k), dk = .013 * pow(1.618, fk + 1.);
-      float ln = smoothstep(pix * 1.4, 0., abs(ds - dk));
-      vec3 ck = k == 0 ? uCc : k == 1 ? uCa : uCb;
-      frc += mix(ck, vec3(1.), .3) * ln * (1. - fk * .25);
-    }
-    col += frc * lit * (.42 + .3 * uSeamA) * uFr * uInt * smoothstep(-.01, .01, ds) * (1. - uF);
   }
 #endif
 
@@ -716,7 +694,6 @@ void main(){
     if (rv < 1 || st.rv !== 1) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * innerHeight], !!tw && rvOpen >= 1);
     st.rv = rv;
     // after the reveal the material flows round the work; during a switch it lets go and closes over it
-    st.obs = (S ? 1 : sm(.85, 1, rv) * sm(END - 300, END + 700, t)) * (1 - f);
     st.f = f;
 
     // the portraits: as in Meridian, each form travels from the light in the hero to its place beside the
@@ -758,9 +735,9 @@ void main(){
     if (rk < 1) for (let j = 0; j < KS.length; j++) KS[j] = 1 - (1 - KS[j]) * rk;
     return {
       uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc, uGeo: st.geo, uSpin: st.spin,
-      uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uFr: EXP === 2 ? st.fr : 0, uStage: rectUV(stage.getBoundingClientRect()),
+      uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stage.getBoundingClientRect()),
       uStr: st.str, uStrA: st.strA, uWarp: st.warp, uSeam: seamU, uSeamA: st.seamA,
-      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uObs: st.obs, uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uK: K, uKs: KS, uN: N, uNa: NA,
+      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uK: K, uKs: KS, uN: N, uNa: NA,
     };
   }
 
@@ -769,7 +746,7 @@ void main(){
     try {
       runner = gl(canvas, FRAG, {
         scale: .8, small: .72, dpr: 2, min: .45, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
-        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uFr', 'uStr', 'uStrA', 'uWarp', 'uSeam', 'uSeamA', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uObs', 'uF', 'uB', 'uGx', 'uL', 'uLt', 'uK', 'uKs', 'uN', 'uNa'],
+        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uSeam', 'uSeamA', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uB', 'uGx', 'uL', 'uLt', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01 || st.seamV > .01, awake: () => true,
       });
     } catch (e) { runner = null; }
