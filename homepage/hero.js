@@ -115,8 +115,14 @@ float at2(float y, float x){
   r = ay > ax ? 1.5707963 - r : r; r = x < 0. ? 3.1415927 - r : r; return y < 0. ? -r : r;
 }
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y); }
+// the noise's corner values from whole-number arithmetic only (every step exact below 2^24), so two neighbouring
+// cells always agree on the corner they share. hash() magnifies rounding, and phone compilers may reorder
+// (i + 1) * k, so the cells disagreed and each sheet's flow broke along straight lines on phones
+vec2 perm(vec2 x){ return mod((x * 34. + 1.) * x, 289.); }
+float noise(vec2 p){ vec2 i = mod(floor(p), 289.), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+  vec2 j = mod(i + 1., 289.), a = perm(perm(vec2(i.x, j.x)) + i.y), b = perm(perm(vec2(i.x, j.x)) + j.y);
+  a = abs(fract(a * 7. / 289.) * 2. - 1.); b = abs(fract(b * 7. / 289.) * 2. - 1.);  // a triangle wave: still uniform, and the same for any value congruent mod 289
+  return mix(mix(a.x, a.y, u.x), mix(b.x, b.y, u.x), u.y); }
 float rectSD(vec2 uv, vec4 r, float asp){ vec2 c = (r.xy + r.zw) * .5, h = abs(r.zw - r.xy) * .5; vec2 d = abs(uv - c) - h; d.x *= asp; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
 vec3 film(float x){ return .5 + .5 * cos(6.2831853 * (x + vec3(0., .33, .67))); }
 // a line at every integer of v, antialiased with a known derivative (atan's seam would break fwidth)
