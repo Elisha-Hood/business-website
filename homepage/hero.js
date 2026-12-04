@@ -101,7 +101,6 @@ uniform vec4 uK[8];
 uniform float uKs[8];
 uniform vec4 uStage;
 uniform vec4 uB;    // a second curl: centre (uv), turn, reach
-uniform vec4 uGx;   // a project switch's front: centre (uv), radius (screen heights), strength
 uniform vec4 uL[2];  // lower blooms: centre (uv), size, strength
 uniform vec4 uLt[2]; // their wind, turn, hue offset, mirror
 uniform float uLc[2]; // how far each opens its core (0 for the middle sections; the close opens it, so no coil shows)
@@ -166,10 +165,10 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     float fi = float(2 - j);
     vec2 q = p * (1. + fi * .32);
     float rr = length(q), aq = atan(q.y, q.x);
-    float s = aq + Lt.x * (1. + .22 * fi) * log(rr + .06) - uTime * (.04 + .015 * fi) - Lt.y + fi * 1.9
+    float s = aq + Lt.x * .55 * (1. + .06 * fi) * log(rr + .06) - uTime * (.04 + .015 * fi) - Lt.y + fi * 1.9
             + .55 * (noise(q * 1.3 + vec2(fi * 3.1 + 7.3, uTime * .04)) - .5);
-    float w = fract(s * (fi < 1. || uClean > .5 ? 1. : 2.) / 6.2831853 + fi * .37) - .5, d = abs(w);
-    float width = .078 + .036 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
+    float w = fract(s / 6.2831853 + fi * .37) - .5, d = abs(w);
+    float width = .12 + .04 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
     float fw = fwidth(w), aa = min(fw, .05) * .9 + 1e-4;
     float body = smoothstep(width + aa, width - aa, d), x = w / width;
     float shade = .5 + .5 * sqrt(max(1. - x * x, 0.)), hl = exp(-pow((x + .38) / .2, 2.));
@@ -180,19 +179,19 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     float near = mix(.6, 1., (2. - fi) / 2.);
     float a = body * (.34 + .28 * shade) * fall * L.w * near;
     col = mix(col, (sc * (.38 + .82 * shade) + mix(sc, vec3(1.), .14) * hl * .42) * glow * near, a);
-    col += mix(sc, vec3(1.), .1) * edge * .9 * fall * L.w * (.55 + .45 * glow) * near;
+    col += mix(sc, vec3(1.), .1) * edge * .3 * fall * L.w * (.55 + .45 * glow) * near;
     bod += body * smoothstep(Lc * .5, .2 + Lc, rr); shc += sc * body; shw += body;
   }
   float gr = length(p) + 1e-4;
   // the grid turns and curls with its sheets (their spin and part of their wind), so colour and geometry move as one
   float lgr = log(length(p) + .06);
-  vec2 F = lat2(p, 12., 1.1, uTime * .045 + Lt.y, pix / L.z, .5 * (noise(p * 1.3 + vec2(0., uTime * .04)) - .5) + (abs(Lt.x) - 1.1) * .45 * lgr);
+  vec2 F = lat2(p, 12., 1.1, uTime * .045 + Lt.y, pix / L.z, .5 * (noise(p * 1.3 + vec2(0., uTime * .04)) - .5) + (abs(Lt.x) * .55 - .62) * .45 * lgr);
   float vis = clamp(.04 + clamp(bod, 0., 1.) * .9, 0., 1.) * smoothstep(.03, .14, gr) * exp(-gr * .55) * L.w;
   vec3 gc = shc / max(shw, .001);
   float cs = .5 + .5 * sin(log(gr) * 2.2 - uTime * .08);
   vec3 cA = mix(mix(uCc, uCd, cs), gc, .35) * 1.25, cB = mix(mix(uCb, mg2(uCb, uCa), 1. - cs), gc, .35) * 1.2;
   col *= 1. - .3 * max(F.x, F.y) * vis * smoothstep(.0, .5, shw);
-  col += (cA * F.x + cB * F.y) * .5 * vis;
+  col += (cA * F.x + cB * F.y) * .32 * vis;
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes;
@@ -219,7 +218,7 @@ void main(){
   // The same pixel-exact antialiasing as the lattice, so the two have the same definition.
   for (int j = 0; j < 5; j++) {
     float fi = float(4 - j);
-    if (uClean > .5 && fi > 2.5) continue;  // a phone keeps the three nearest sheets
+    if (fi > 2.5) continue;  // three broad sheets, no stack of parallel bands
     float oi = smoothstep(fi * .07, .55 + fi * .09, o);
     if (oi <= 0.) continue;
     float depth = 1. + fi * .32;
@@ -227,11 +226,11 @@ void main(){
     float rq = length(q), aq = atan(q.y, q.x);
     float rr = rq / (.08 + .92 * oi);
     float spin = uTime * (.045 + .018 * fi) * (1. + uMom * 1.5 + uRip * 2.);
-    float s = aq + (uTw * (1. + .22 * fi) + uMom * .35 + uRip * .4) * log(rr + .06) - spin + fi * 1.9
+    float s = aq + (uTw * (1. + .06 * fi) + uMom * .35 + uRip * .4) * log(rr + .06) - spin + fi * 1.9
             + .55 * (noise(q * 1.3 + vec2(fi * 3.1, uTime * .04)) - .5);
-    float arms = fi < 2. || uClean > .5 ? 1. : uArms;
+    float arms = 1.;
     float w = fract(s * arms / 6.2831853 + fi * .37) - .5, d = abs(w);
-    float width = .078 + .036 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
+    float width = .12 + .04 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
     float fw = fwidth(w);
     float aa = min(fw, .05) * .9 + 1e-4;
     float body = smoothstep(width + aa, width - aa, d);
@@ -239,7 +238,6 @@ void main(){
     float shade = .5 + .5 * sqrt(max(1. - x * x, 0.));                   // rounder in the middle
     float hl = exp(-pow((x + .38) / .2, 2.));                             // where its curve catches the light
     float edge = smoothstep(aa * 1.6, 0., abs(d - width)) * step(fw, .08);
-    float crease = smoothstep(aa * 1.3, 0., abs(d - width * .62)) * step(fw, .08) * .6;
     float fall = smoothstep(.0, .16, rr) * exp(-rr * (.62 + fi * .14));
     vec3 irid = film(w * 1.6 + rr * 1.1 + fi * .23 + uTime * .015);
     // Afterglow's colours travel along each sheet, each sheet starting elsewhere in the cycle, so neighbours
@@ -257,7 +255,7 @@ void main(){
     float a = body * (.36 + .3 * shade) * fall * oi * mix(.75, 1., near);
     vec3 surf = sc * (.38 + .82 * shade) + mix(sc, vec3(1.), .14) * hl * .42;
     col = mix(col, surf * uInt * glow * near, a);
-    col += mix(sc, vec3(1.), .1) * (edge * .95 + crease * .8) * fall * oi * uInt * (.55 + .45 * glow) * near;
+    col += mix(sc, vec3(1.), .1) * (edge * .3) * fall * oi * uInt * (.55 + .45 * glow) * near;
     bodies += body * oi * smoothstep(.0, .16, rr);
     shc += sc * body * oi; shw += body * oi;
   }
@@ -304,8 +302,8 @@ void main(){
     // the lattice breathes with the sheets: the same scale (expansion moves the cells outward in log space)
     // and part of the same twist, so when the spiral curls tighter the grid curls with it
     vec2 gb = g / uSc;
-    float tws = (uTw - 1.18) * .45 * log(gr / uSc + .06);
-    float dab = (da + tws) * (1. - .85 * uGx.w);  // during a switch the field's lattice settles onto the one crossing the devices
+    float tws = (uTw - .62) * .45 * log(gr / uSc + .06);
+    float dab = da + tws;
     vec2 F1 = lat2(gb, 12., 1.1, uSpin, pix / uSc, dab);
     float L1 = max(F1.x, F1.y);
     float R1 = lines(log(gr / uSc) / .4812 , pix / (gr * .4812));                 // rings at golden steps
@@ -320,7 +318,6 @@ void main(){
     float inner = smoothstep(0., .3, min(min(fc.x, 1. - fc.x), min(fc.y, 1. - fc.y)));
     col += (film(hash(id) + uTime * .01) * (uCa + .25)) * on * inner * .1 * vis * uInt * (1. - uClean);
     // the slider: along the seam, above and below the work, the lattice wakes
-    if (uGx.w > 0.) { float fd = length((uv - uGx.xy) * vec2(asp, 1.)) - uGx.z; vis = max(vis, uGx.w * .9 * exp(-fd * fd * 70.) * grow); }
     // the lines take the colour of the sheet they cross, a little lighter; outside the sheets, Afterglow's ice
     vec3 sheetC = shc / max(shw, .001);
     vec3 gc = mix(uCc * .95, sheetC * 1.35, smoothstep(.05, .6, shw));
@@ -336,8 +333,8 @@ void main(){
     float sector = pow(.5 + .5 * cos(atan(gb.y, gb.x) - uTime * .035 - 1.), 2.); // turning slowly, so it comes and goes
     float dense = clamp(band * (.35 + .65 * sector) + .25 * smoothstep(.55, .85, def), 0., 1.);
     float L3 = latw(gb * 2.618, 12., 1.1, uSpin * 1.3, pix * 2.618 / uSc, dab * .4);
-    float rich = 1. - uClean;                                                    // a phone draws only the main grid and its nodes
-    vec3 lat = cA * F1.x * .5 + cB * F1.y * .5 + mix(cA, cB, .5) * R1 * .16 * rich + mix(gc, vec3(1.), .55) * node * .55;
+    float rich = .35 * (1. - uClean);                                                    // a phone draws only the main grid and its nodes
+    vec3 lat = cA * F1.x * .32 + cB * F1.y * .32 + mix(cA, cB, .5) * R1 * .16 * rich + mix(gc, vec3(1.), .55) * node * .32;
     lat += (gc * L2 * (.05 + .22 * dense) + mix(cB, cA, .5) * L3 * .16 * dense * dense) * rich;
     vis *= 1. - .3 * uClean;
     // engraved: a fine dark gap either side of each line, then its lit core, so it reads over bright colour
@@ -413,8 +410,8 @@ void main(){
     pg: [hex('#2f7bff'), hex('#6ff0ff'), hex('#a46bff'), hex('#4b3dff')],
   };
   // where the light rests in the studio, per experiment: brightness, twist, size of the main spiral
-  const STUDIO = { 1: { int: .5, tw: 1.6, sc: 1 }, 2: { int: .55, tw: 1.4, sc: 1 }, 3: { int: .85, tw: 2.2, sc: .55 } }[EXP];
-  const SRC = innerWidth < 700 ? [1.3, -.85] : [1.07, -.34], SC0 = innerWidth < 700 ? 2 : 1.4, TW0 = 1.18; // on a phone, further out, so no vortex sits mid-screen // the source's place in stage units, its size, its wind
+  const STUDIO = { 1: { int: .5, tw: 1.6, sc: 1 }, 2: { int: .55, tw: .9, sc: 1 }, 3: { int: .85, tw: 2.2, sc: .55 } }[EXP];
+  const SRC = innerWidth < 700 ? [1.3, -.85] : [1.07, -.34], SC0 = innerWidth < 700 ? 2 : 1.4, TW0 = .62; // on a phone, further out, so no vortex sits mid-screen // the source's place in stage units, its size, its wind
   const NODE = { 1: 3.4, 2: 1.55, 3: 1.6 }[EXP]; // a portrait's light, in orb radii
 
   const canvas = $('canvas.field'), stage = $('[data-stage]'), cam = $('[data-cam]'), heroEl = $('.hero');
@@ -429,7 +426,7 @@ void main(){
   let h = null;
   const N = new Float32Array(12); N.many = true;
   const NA = new Float32Array(3); NA.f1 = true;
-  const st = { time: 30, spin: 0, open: 0, mom: 1, rip: 0, ptr: [.5, .5], ptrT: [.5, .5], pal: PAL.if.map((c) => c.slice()), palT: PAL.if, c: null, sc: 1, tw: 1.18, int: 1.15, rv: -1, ir: 0, irA: 0, irPh: 0, geo: 0, fr: 0, pr: -1, str: 1, strA: .6, warp: 0, obs: 0, f: 0, sv: null, seamV: 0, seamA: 0 };
+  const st = { time: 30, spin: 0, open: 0, mom: 1, rip: 0, ptr: [.5, .5], ptrT: [.5, .5], pal: PAL.if.map((c) => c.slice()), palT: PAL.if, c: null, sc: 1, tw: .62, int: 1.15, rv: -1, ir: 0, irA: 0, irPh: 0, geo: 0, fr: 0, pr: -1, str: 1, strA: .6, warp: 0, obs: 0, f: 0, sv: null, seamV: 0, seamA: 0 };
 
   const rectUV = (r) => [r.left / innerWidth, 1 - r.bottom / innerHeight, r.right / innerWidth, 1 - r.top / innerHeight];
   const farCorner = (r, c) => Math.max(...[[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - c[0], y - c[1])));
@@ -556,38 +553,65 @@ void main(){
   // front, the copy gives way behind it to the next site, and the lattice recedes into the field
   let gx = null;
   const readoutEl = $('[data-readout]');
-  function gxStop() { st.gx = null; readoutEl && readoutEl.classList.remove('swapping'); if (!gx) return; gx.clone.remove(); latSvg && (latSvg.classList.remove('gx'), latSvg.style.display = 'none', latSvg.style.maskImage = latSvg.style.webkitMaskImage = '', latSvg.style.opacity = 1); gx = null; }
+  const NS = 'http://www.w3.org/2000/svg';
+  // A project switch, kept to the screens: a copy of the outgoing devices sits over the incoming ones, and
+  // inside each screen a band of grid cells travels out from the artwork's centre. Ahead of the band the old
+  // site shows, behind it the new one, and within it the two alternate cell by cell, a checkerboard of
+  // rings and sectors, so the change itself is made of grid; the only lines drawn are those cells' edges.
+  function gxStop() { readoutEl && readoutEl.classList.remove('swapping'); if (!gx) return; gx.clone.remove(); gx = null; }
   function gxStart() {
     gxStop();
-    if (!latSvg) buildLat();
     const clone = cam.cloneNode(true);
     // a picture only: no ids and no data hooks, so the hero's own queries never find it
     [clone, ...clone.querySelectorAll('*')].forEach((e) => { e.removeAttribute('id'); [...e.attributes].forEach((at) => at.name.startsWith('data-') && e.removeAttribute(at.name)); });
     clone.setAttribute('aria-hidden', 'true'); clone.inert = true; clone.classList.add('cam-was');
     clone.style.width = cam.offsetWidth + 'px';
     cam.after(clone);
-    const r = stage.getBoundingClientRect(), cx = st.c[0] * innerWidth - r.left, cy = (1 - st.c[1]) * innerHeight - r.top;
-    const ds = [[0, 0], [r.width, 0], [0, r.height], [r.width, r.height]].map(([x, y]) => Math.hypot(x - cx, y - cy));
-    gx = { clone, at: performance.now(), go: 0, cx, cy, r0: Math.min(...ds) - 40, r1: Math.max(...ds) + 60 };
+    const sr = stage.getBoundingClientRect(), sx = st.c[0] * innerWidth - sr.left, sy = (1 - st.c[1]) * innerHeight - sr.top;
+    const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'gx-grid'); svg.setAttribute('aria-hidden', 'true');
+      Object.assign(svg.style, { left: cmp.offsetLeft + 'px', top: cmp.offsetTop + 'px', width: cmp.offsetWidth + 'px', height: cmp.offsetHeight + 'px' });
+      svg.innerHTML = '<defs><linearGradient id="gxg' + Math.random().toString(36).slice(2, 7) + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fe6ff"/><stop offset=".35" stop-color="#3f6bff"/><stop offset=".6" stop-color="#8a5cff"/><stop offset=".85" stop-color="#e04cff"/><stop offset="1" stop-color="#ff5fbf"/></linearGradient></defs><path/>';
+      svg.querySelector('path').setAttribute('stroke', `url(#${svg.querySelector('linearGradient').id})`);
+      cmp.after(svg);
+      return { cmp, svg, path: svg.querySelector('path') };
+    });
+    // the front's travel: from just before the nearest screen corner to just past the farthest
+    const W = Math.max(56, Math.min(120, innerHeight * .11));
+    const ds = screens.flatMap(({ cmp }) => { const r = cmp.getBoundingClientRect(); return [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - sr.left - sx, y - sr.top - sy)); });
+    const rMid = (Math.min(...ds) + Math.max(...ds)) / 2;
+    gx = { clone, screens, at: performance.now(), go: 0, sx, sy, W, r0: Math.min(...ds) - W - 8, r1: Math.max(...ds) + 8, S: Math.max(3, (W / 2) / rMid * 180 / Math.PI) };
   }
   function gxFrame() {
     if (!gx) return;
-    const now = performance.now(), P = 300, T = 1700, Q = 600;
-    // gather: the lattice develops over the current site; travel: the front crosses; recede
-    const g = sm(0, P, now - gx.at), k = gx.go ? .5 - .5 * Math.cos(Math.PI * clamp((now - gx.go) / T, 0, 1)) : 0, q = gx.go ? sm(T * .7, T + Q, now - gx.go) : 0;
-    const R = gx.r0 + (gx.r1 - gx.r0) * k, x = gx.cx.toFixed(1), y = gx.cy.toFixed(1);
+    const now = performance.now(), P = 300, T = 1700, Q = 500;
+    const g = sm(0, P, now - gx.at), k = gx.go ? .5 - .5 * Math.cos(Math.PI * clamp((now - gx.go) / T, 0, 1)) : 0, q = gx.go ? sm(T, T + Q, now - gx.go) : 0;
+    const R = gx.r0 + (gx.r1 - gx.r0) * k, sr = stage.getBoundingClientRect(), W = gx.W, S = gx.S;
     gx.clone.style.cssText = cam.style.cssText + `;width:${cam.offsetWidth}px`;
-    const cr = gx.clone.getBoundingClientRect(), sr = stage.getBoundingClientRect(), ox = (sr.left + gx.cx - cr.left).toFixed(1), oy = (sr.top + gx.cy - cr.top).toFixed(1);
-    const m = `radial-gradient(circle at ${ox}px ${oy}px, transparent ${R.toFixed(1)}px, #000 ${(R + 110).toFixed(1)}px)`;
-    gx.clone.style.maskImage = gx.clone.style.webkitMaskImage = m;
-    latLook();
-    latSvg.style.display = ''; latSvg.classList.add('gx');
-    latG.style.strokeDasharray = 'none'; latG.style.strokeDashoffset = 0;
-    latN.style.opacity = .95;
-    const band = `radial-gradient(circle at ${x}px ${y}px, transparent ${(R - 380).toFixed(1)}px, rgba(0,0,0,.55) ${(R - 150).toFixed(1)}px, #000 ${(R - 10).toFixed(1)}px, #000 ${(R + 110).toFixed(1)}px, rgba(0,0,0,.22) ${(R + 300).toFixed(1)}px)`;  // a woven band at the front, receding gently behind it, faint ahead
-    latSvg.style.maskImage = latSvg.style.webkitMaskImage = band;
-    latSvg.style.opacity = (g * (1 - q)).toFixed(3);
-    st.gx = [st.c[0], st.c[1], (R + 20) / innerHeight, g * (1 - q)];  // the field's lattice lights along the same front
+    for (const sc of gx.screens) {
+      // the screen's own coordinates (it is tilted with its device, so measure its projected box)
+      const r = sc.cmp.getBoundingClientRect(), kx = sc.cmp.offsetWidth / r.width, ky = sc.cmp.offsetHeight / r.height, kr = (kx + ky) / 2;
+      const lx = (sr.left + gx.sx - r.left) * kx, ly = (sr.top + gx.sy - r.top) * ky, a = R * kr, w = W * kr, at = `${lx.toFixed(1)}px ${ly.toFixed(1)}px`;
+      const ring = (r1, r2) => `radial-gradient(circle at ${at}, transparent ${r1.toFixed(1)}px, #000 ${(r1 + .6).toFixed(1)}px, #000 ${r2.toFixed(1)}px, transparent ${(r2 + .6).toFixed(1)}px)`;
+      // old site shows: beyond the band, and in the band's checkerboard (outer half on odd sectors, inner half on even)
+      const m = [`radial-gradient(circle at ${at}, transparent ${(a + w).toFixed(1)}px, #000 ${(a + w + .6).toFixed(1)}px)`, ring(a, a + w), ring(a + w / 2, a + w),
+        `repeating-conic-gradient(from 0deg at ${at}, #000 0deg ${S.toFixed(2)}deg, transparent ${S.toFixed(2)}deg ${(2 * S).toFixed(2)}deg)`].join(', ');
+      Object.assign(sc.cmp.style, { maskImage: m, webkitMaskImage: m, maskComposite: 'add, intersect, exclude', webkitMaskComposite: 'source-over, source-in, xor' });
+      // the cells' edges: three arcs across the band and the sector lines between them, only where the screen is
+      const H = sc.cmp.offsetHeight, Wd = sc.cmp.offsetWidth;
+      const ang = [[0, 0], [Wd, 0], [0, H], [Wd, H]].map(([x, y]) => Math.atan2(x - lx, -(y - ly)) * 180 / Math.PI);
+      const mid = ang[0]; const un = ang.map((v) => v + 360 * Math.round((mid - v) / 360));
+      const lo = Math.floor(Math.min(...un) / S) * S, hi = Math.max(...un);
+      let d = '';
+      const pt = (rr, deg) => { const t = deg * Math.PI / 180; return `${(lx + Math.sin(t) * rr).toFixed(1)} ${(ly - Math.cos(t) * rr).toFixed(1)}`; };
+      if (a + w > 0) {
+        for (const rr of [a, a + w / 2, a + w]) if (rr > 0) d += `M${pt(rr, lo)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${pt(rr, hi)} `;
+        for (let deg = lo; deg <= hi; deg += S) d += `M${pt(Math.max(a, 0), deg)} L${pt(a + w, deg)} `;
+      }
+      sc.path.setAttribute('d', d);
+      sc.svg.style.opacity = (g * (1 - q)).toFixed(3);
+    }
     if (k > .42 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the front reaches the middle
     if (gx.go && now - gx.go > T + Q) gxStop();
   }
@@ -706,7 +730,7 @@ void main(){
     // through it; both incommensurate, so the composition does not repeat. Still during the opening.
     const settle = S ? 1 : sm(END - 400, END + 900, t), tm = st.time;
     const free = EXP === 2 ? settle * (1 - .4 * f) : settle * (1 - f);
-    st.tw = TW0 + (STUDIO.tw - TW0) * f + free * CALM * (.34 * Math.sin(tm * .047) + .18 * Math.sin(tm * .083 + 1)) - (MOB ? .3 * settle : 0);  // from tightly curled to open
+    st.tw = TW0 + (STUDIO.tw - TW0) * f + free * CALM * (.16 * Math.sin(tm * .047) + .08 * Math.sin(tm * .083 + 1)) - (MOB ? .12 * settle : 0);  // a light curl that breathes
     st.str = 1 + free * CALM * (S ? .14 : .14 + .08 * Math.sin(tm * .037));
     st.strA = S ? .6 : .6 + tm * .021 + 1.3 * Math.sin(tm * .013);
     // the second curl wanders along the left and lower edge, sometimes beyond it, and swells and turns back
@@ -762,7 +786,7 @@ void main(){
       uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc * kH(), uGeo: st.geo, uSpin: st.spin,
       uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stage.getBoundingClientRect()),
       uStr: st.str, uStrA: st.strA, uWarp: st.warp,
-      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uClean: MOB ? 1 : 0, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
+      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uClean: MOB ? 1 : 0, uB: st.B || [0, 0, 0, 1], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
     };
   }
 
@@ -771,7 +795,7 @@ void main(){
     try {
       runner = gl(canvas, FRAG, {
         scale: .8, small: .58, dpr: 2, min: .4, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
-        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uGx', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
+        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
       });
     } catch (e) { runner = null; }
