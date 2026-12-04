@@ -334,12 +334,12 @@ void main(){
     float dense = clamp(band * (.35 + .65 * sector) + .25 * smoothstep(.55, .85, def), 0., 1.);
     float L3 = latw(gb * 2.618, 12., 1.1, uSpin * 1.3, pix * 2.618 / uSc, dab * .4);
     float rich = .35 * (1. - uClean);                                                    // a phone draws only the main grid and its nodes
-    vec3 lat = cA * F1.x * .32 + cB * F1.y * .32 + mix(cA, cB, .5) * R1 * .16 * rich + mix(gc, vec3(1.), .55) * node * .32;
+    vec3 lat = cA * F1.x * .32 + cB * F1.y * .32 + mix(cA, cB, .5) * R1 * .16 * rich + mix(gc, vec3(1.), .55) * node * .32 * (1. - .6 * uClean);  // on a phone the nodes are a whisper
     lat += (gc * L2 * (.05 + .22 * dense) + mix(cB, cA, .5) * L3 * .16 * dense * dense) * rich;
-    vis *= 1. - .3 * uClean;
+    vis *= 1. - .45 * uClean;
     // engraved: a fine dark gap either side of each line, then its lit core, so it reads over bright colour
     float gap = max(max(F1.x, F1.y), L2 * .5 * rich);
-    col *= 1. - .32 * gap * vis * smoothstep(.0, .5, shw);
+    col *= 1. - .32 * (1. - .6 * uClean) * gap * vis * smoothstep(.0, .5, shw);
     col += lat * vis * uInt * (1. + .5 * smoothstep(.1, .6, shw));
   }
 #endif
