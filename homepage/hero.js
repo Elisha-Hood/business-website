@@ -95,8 +95,7 @@
 #extension GL_OES_standard_derivatives : enable
 precision highp float;
 uniform vec2 uRes, uC, uPtr;
-uniform float uTime, uOpen, uMom, uTw, uInt, uRip, uArms, uSc, uGeo, uSpin, uIr, uIrA, uIrPh, uStr, uStrA, uWarp, uSeamA, uF;
-uniform vec3 uSeam;
+uniform float uTime, uOpen, uMom, uTw, uInt, uRip, uArms, uSc, uGeo, uSpin, uIr, uIrA, uIrPh, uStr, uStrA, uWarp, uF, uClean;  // uClean: a phone's quieter drawing (fewer sheets, one arm each, only the main grid)
 uniform vec3 uCa, uCb, uCc, uCd;
 uniform vec4 uK[8];
 uniform float uKs[8];
@@ -169,7 +168,7 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     float rr = length(q), aq = atan(q.y, q.x);
     float s = aq + Lt.x * (1. + .22 * fi) * log(rr + .06) - uTime * (.04 + .015 * fi) - Lt.y + fi * 1.9
             + .55 * (noise(q * 1.3 + vec2(fi * 3.1 + 7.3, uTime * .04)) - .5);
-    float w = fract(s * (fi < 1. ? 1. : 2.) / 6.2831853 + fi * .37) - .5, d = abs(w);
+    float w = fract(s * (fi < 1. || uClean > .5 ? 1. : 2.) / 6.2831853 + fi * .37) - .5, d = abs(w);
     float width = .078 + .036 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
     float fw = fwidth(w), aa = min(fw, .05) * .9 + 1e-4;
     float body = smoothstep(width + aa, width - aa, d), x = w / width;
@@ -220,6 +219,7 @@ void main(){
   // The same pixel-exact antialiasing as the lattice, so the two have the same definition.
   for (int j = 0; j < 5; j++) {
     float fi = float(4 - j);
+    if (uClean > .5 && fi > 2.5) continue;  // a phone keeps the three nearest sheets
     float oi = smoothstep(fi * .07, .55 + fi * .09, o);
     if (oi <= 0.) continue;
     float depth = 1. + fi * .32;
@@ -229,7 +229,7 @@ void main(){
     float spin = uTime * (.045 + .018 * fi) * (1. + uMom * 1.5 + uRip * 2.);
     float s = aq + (uTw * (1. + .22 * fi) + uMom * .35 + uRip * .4) * log(rr + .06) - spin + fi * 1.9
             + .55 * (noise(q * 1.3 + vec2(fi * 3.1, uTime * .04)) - .5);
-    float arms = fi < 2. ? 1. : uArms;
+    float arms = fi < 2. || uClean > .5 ? 1. : uArms;
     float w = fract(s * arms / 6.2831853 + fi * .37) - .5, d = abs(w);
     float width = .078 + .036 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
     float fw = fwidth(w);
@@ -245,8 +245,6 @@ void main(){
     // Afterglow's colours travel along each sheet, each sheet starting elsewhere in the cycle, so neighbours
     // separate: violet, pink, electric blue, cyan
     float hc = fract(fi * .29 + rr * .42 - uTime * .014 + x * .06);
-    // the comparison seam leans the colour a little either side of it while it moves
-    hc += .05 * uSeamA * clamp((uv.x - uSeam.x) * asp * 4., -1., 1.) * step(-1., uSeam.x);
     // five stops: violet, pink, magenta, electric blue, cyan (magenta is pink leaning into violet)
     vec3 mg = mg2(uCb, uCa);  // rich magenta, kept in the palette's family
     float h5 = hc * 5.;
@@ -320,11 +318,8 @@ void main(){
     float ph = uTime * .05 + hash(id) * 7.;
     float on = step(.88, hash(id + floor(ph))) * pow(sin(fract(ph) * 3.14159), 2.);
     float inner = smoothstep(0., .3, min(min(fc.x, 1. - fc.x), min(fc.y, 1. - fc.y)));
-    col += (film(hash(id) + uTime * .01) * (uCa + .25)) * on * inner * .1 * vis * uInt;
+    col += (film(hash(id) + uTime * .01) * (uCa + .25)) * on * inner * .1 * vis * uInt * (1. - uClean);
     // the slider: along the seam, above and below the work, the lattice wakes
-    float sx = (uv.x - uSeam.x) * asp, sy = max(max(uSeam.y - uv.y, uv.y - uSeam.z), 0.);
-    float seam = exp(-sx * sx * 90.) * exp(-sy * sy * 10.) * uSeamA * smoothstep(-.01, .02, ds);
-    vis = max(vis, seam * .85 * grow * smoothstep(.015, .1, gr));
     if (uGx.w > 0.) { float fd = length((uv - uGx.xy) * vec2(asp, 1.)) - uGx.z; vis = max(vis, uGx.w * .9 * exp(-fd * fd * 70.) * grow); }
     // the lines take the colour of the sheet they cross, a little lighter; outside the sheets, Afterglow's ice
     vec3 sheetC = shc / max(shw, .001);
@@ -341,10 +336,12 @@ void main(){
     float sector = pow(.5 + .5 * cos(atan(gb.y, gb.x) - uTime * .035 - 1.), 2.); // turning slowly, so it comes and goes
     float dense = clamp(band * (.35 + .65 * sector) + .25 * smoothstep(.55, .85, def), 0., 1.);
     float L3 = latw(gb * 2.618, 12., 1.1, uSpin * 1.3, pix * 2.618 / uSc, dab * .4);
-    vec3 lat = cA * F1.x * .5 + cB * F1.y * .5 + mix(cA, cB, .5) * R1 * .16 + mix(gc, vec3(1.), .55) * node * .55;
-    lat += gc * L2 * (.05 + .22 * dense) + mix(cB, cA, .5) * L3 * .16 * dense * dense;
+    float rich = 1. - uClean;                                                    // a phone draws only the main grid and its nodes
+    vec3 lat = cA * F1.x * .5 + cB * F1.y * .5 + mix(cA, cB, .5) * R1 * .16 * rich + mix(gc, vec3(1.), .55) * node * .55;
+    lat += (gc * L2 * (.05 + .22 * dense) + mix(cB, cA, .5) * L3 * .16 * dense * dense) * rich;
+    vis *= 1. - .3 * uClean;
     // engraved: a fine dark gap either side of each line, then its lit core, so it reads over bright colour
-    float gap = max(max(F1.x, F1.y), L2 * .5);
+    float gap = max(max(F1.x, F1.y), L2 * .5 * rich);
     col *= 1. - .32 * gap * vis * smoothstep(.0, .5, shw);
     col += lat * vis * uInt * (1. + .5 * smoothstep(.1, .6, shw));
   }
@@ -404,7 +401,7 @@ void main(){
     // shapes and is not carved round the layout (the text carries its own soft shadow for legibility)
     vec2 kc = (r.xy + r.zw) * .5, kh = (r.zw - r.xy) * .5 + vec2(.06 / asp, .06);
     float kd = length((uv - kc) / kh);
-    allow = min(allow, mix(1., mix(1., uKs[i], .55), smoothstep(1.6, .55, kd)));
+    allow = min(allow, mix(1., mix(1., uKs[i], .55 + .2 * uClean), smoothstep(1.6, .55, kd)));
   }
   vec3 outc = night + col * allow;
   gl_FragColor = vec4(outc, 1.);
@@ -417,7 +414,7 @@ void main(){
   };
   // where the light rests in the studio, per experiment: brightness, twist, size of the main spiral
   const STUDIO = { 1: { int: .5, tw: 1.6, sc: 1 }, 2: { int: .55, tw: 1.4, sc: 1 }, 3: { int: .85, tw: 2.2, sc: .55 } }[EXP];
-  const SRC = innerWidth < 700 ? [1.3, -.85] : [1.07, -.34], SC0 = 1.4, TW0 = 1.18; // on a phone, further out, so no vortex sits mid-screen // the source's place in stage units, its size, its wind
+  const SRC = innerWidth < 700 ? [1.3, -.85] : [1.07, -.34], SC0 = innerWidth < 700 ? 2 : 1.4, TW0 = 1.18; // on a phone, further out, so no vortex sits mid-screen // the source's place in stage units, its size, its wind
   const NODE = { 1: 3.4, 2: 1.55, 3: 1.6 }[EXP]; // a portrait's light, in orb radii
 
   const canvas = $('canvas.field'), stage = $('[data-stage]'), cam = $('[data-cam]'), heroEl = $('.hero');
@@ -429,7 +426,6 @@ void main(){
   const blooms = $$('[data-bloom]').flatMap((el) => el.dataset.bloom.split(';').map((b) => { const v = b.split(',').map(Number); return { el, x: v[0], y: v[1], z: v[2], tw: v[3], m: v[4], hue: v[5], k: v[6], core: v[7] || 0 }; })).map((b, i) => ((b.i = i), b));
   const LA = new Float32Array(8), LT = new Float32Array(8); LA.many = LT.many = true;
   const LC = new Float32Array(2); LC.f1 = true;
-  const seamEl = $('[data-stage] .seam');
   let h = null;
   const N = new Float32Array(12); N.many = true;
   const NA = new Float32Array(3); NA.f1 = true;
@@ -458,7 +454,10 @@ void main(){
   let latSvg = null, latG = null, latN = null, latC = [0, 0];
   // its size is held to the window's height at load (re-read only when the width changes), so a change of
   // height alone, like a preview frame or a phone's toolbar, neither stretches nor rescales it
-  let AN = null, H0 = innerHeight, W0 = innerWidth;
+  let AN = null, HR0 = 0, H0 = innerHeight, W0 = innerWidth;
+  // on a phone the artwork is an ambience: broader, calmer, one curl, and it drifts at part of the scroll
+  // (a gentle parallax), so it never visibly lags behind the page
+  const MOB = innerWidth < 700, PAR = MOB ? .4 : 1, CALM = MOB ? .5 : 1;
   const kH = () => H0 / innerHeight;
   function buildLat() {
     if (latSvg) latSvg.remove();
@@ -687,11 +686,11 @@ void main(){
     // the artwork's centre is fixed to the page: measured once from the stage, then held in pixels from the
     // hero's top, so nothing in the layout (content arriving, a frame resizing) can pull it
     const hr = heroEl.getBoundingClientRect();
-    if (!AN) { const s0 = stage.getBoundingClientRect(); AN = [s0.left - hr.left + s0.width * SRC[0], s0.top - hr.top + s0.height * SRC[1]]; }
+    if (!AN) { const s0 = stage.getBoundingClientRect(); AN = [s0.left - hr.left + s0.width * SRC[0], s0.top - hr.top + s0.height * SRC[1]]; HR0 = hr.top; }
     // the stage's place at the top of the page, so scrolling moves the content, not the artwork
     // the artwork belongs to the hero: its centre scrolls with the page; only its breathing is its own
     // the source sits beyond the stage's upper right, partly off the frame: the hero is framed by its sweeps
-    let c = EXP === 2 ? [(hr.left + AN[0]) / innerWidth, 1 - (hr.top + AN[1]) / innerHeight] : mix(centre(stage, .36, .38), anchor, f);
+    let c = EXP === 2 ? [(hr.left + AN[0]) / innerWidth, 1 - (HR0 + (hr.top - HR0) * PAR + AN[1]) / innerHeight] : mix(centre(stage, .36, .38), anchor, f);
     let sc = (EXP === 2 ? SC0 : 1) + (STUDIO.sc - 1) * f;
     const tm0 = st.time, alive = S ? 0 : sm(END - 400, END + 900, t);
     // breathing: expansion and contraction on two slow rhythms
@@ -707,11 +706,11 @@ void main(){
     // through it; both incommensurate, so the composition does not repeat. Still during the opening.
     const settle = S ? 1 : sm(END - 400, END + 900, t), tm = st.time;
     const free = EXP === 2 ? settle * (1 - .4 * f) : settle * (1 - f);
-    st.tw = TW0 + (STUDIO.tw - TW0) * f + free * (.34 * Math.sin(tm * .047) + .18 * Math.sin(tm * .083 + 1));  // from tightly curled to open
-    st.str = 1 + free * (S ? .14 : .14 + .08 * Math.sin(tm * .037));
+    st.tw = TW0 + (STUDIO.tw - TW0) * f + free * CALM * (.34 * Math.sin(tm * .047) + .18 * Math.sin(tm * .083 + 1)) - (MOB ? .3 * settle : 0);  // from tightly curled to open
+    st.str = 1 + free * CALM * (S ? .14 : .14 + .08 * Math.sin(tm * .037));
     st.strA = S ? .6 : .6 + tm * .021 + 1.3 * Math.sin(tm * .013);
     // the second curl wanders along the left and lower edge, sometimes beyond it, and swells and turns back
-    st.B = [.08 + .2 * Math.sin(tm * .017), .22 + .22 * Math.sin(tm * .011 + 1), (S ? .5 : free) * (1. * Math.sin(tm * .021 + .4) + .3 * Math.sin(tm * .047)), .5];
+    st.B = [.08 + .2 * Math.sin(tm * .017), .22 + .22 * Math.sin(tm * .011 + 1), (MOB ? 0 : 1) * (S ? .5 : free) * (1. * Math.sin(tm * .021 + .4) + .3 * Math.sin(tm * .047)), .5];
     st.warp = settle;
     st.geo = EXP === 2 ? 3.2 * (S ? 1 : eo(sm(.45, 1, st.open))) : sm(.45, 1, st.open);
 
@@ -737,14 +736,7 @@ void main(){
     }
     st.pr = pr;
 
-    // the slider: the lattice wakes along the seam while it moves
-    const se = seamEl && seamEl.getBoundingClientRect();
-    const seamU = se && se.height ? [(se.left + se.right) / 2 / innerWidth, 1 - se.bottom / innerHeight, 1 - se.top / innerHeight] : [-9, 0, 0];
-    const sv = h ? h.seam.value : 0;
-    if (st.sv != null && !S) st.seamV = Math.min(1, st.seamV + Math.abs(sv - st.sv) * .1);
-    st.sv = sv;
-    st.seamV = S ? 0 : follow(st.seamV, 0, dt, 1.2);
-    st.seamA = sm(0, .6, st.seamV) * sm(.9, 1, rv) * (1 - f);
+    // the comparison slider is the page's, not the artwork's: nothing it does reaches the field
 
     // the two lower blooms nearest the view; each is placed on its section, so it scrolls with it
     LA.fill(0); LT.fill(0); LC.fill(0);
@@ -759,7 +751,7 @@ void main(){
         const tm = st.time, live = S ? 0 : 1;
         const dx = live * (.022 * Math.sin(tm * .023 + b.i * 1.9) + .01 * Math.sin(tm * .057 + b.i)), dy = live * (.028 * Math.sin(tm * .019 + b.i * 2.6) + .012 * Math.sin(tm * .049 + b.i * .7));
         const br = 1 + live * (.1 * Math.sin(tm * .031 + b.i * 2) + .05 * Math.sin(tm * .071 + b.i * 1.3));
-        LA.set([(r.left + r.width * b.x) / innerWidth + dx, 1 - (r.top + r.height * b.y) / H + dy, b.z * kH() * br, w * b.k * alive2], j * 4);
+        LA.set([(r.left + r.width * b.x) / innerWidth + dx, 1 - (H * .5 + (r.top + r.height * b.y - H * .5) * PAR) / H + dy, b.z * kH() * br, w * b.k * alive2 * (MOB ? .8 : 1)], j * 4);
         LT.set([b.tw + live * (.34 * Math.sin(tm * .047 + b.i * 1.7) + .16 * Math.sin(tm * .083 + b.i)), live * (prog - .5) * 1.5 + b.i * 1.3, b.hue, b.m], j * 4); LC[j] = b.core;
       });
     }
@@ -769,8 +761,8 @@ void main(){
     return {
       uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc * kH(), uGeo: st.geo, uSpin: st.spin,
       uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stage.getBoundingClientRect()),
-      uStr: st.str, uStrA: st.strA, uWarp: st.warp, uSeam: seamU, uSeamA: st.seamA,
-      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
+      uStr: st.str, uStrA: st.strA, uWarp: st.warp,
+      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uClean: MOB ? 1 : 0, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
     };
   }
 
@@ -778,9 +770,9 @@ void main(){
     if (EXP === 3) buildRibbon();
     try {
       runner = gl(canvas, FRAG, {
-        scale: .8, small: .72, dpr: 2, min: .45, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
-        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uSeam', 'uSeamA', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uB', 'uGx', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
-        update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01 || st.seamV > .01, awake: () => true,
+        scale: .8, small: .58, dpr: 2, min: .4, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
+        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uGx', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
+        update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
       });
     } catch (e) { runner = null; }
     if (!runner) {
