@@ -155,3 +155,19 @@ Each sheet's contour is drawn the same way. Lines are a constant width in pixels
 - The braid was checked in frame-exact captures of a drag: it is centred on the seam when the slider stops.
 
 **Not measured:** rendering cost, real devices, real GPUs and screen readers.
+
+## Harmonic Geometry, refined (return to Study 2)
+
+`studies/harmonic-ii.html`, with its own copy of the engine in `studies/harmonic-ii/study.js`. The original `harmonic.html` still runs from `studies/shared/study.js`, unchanged. The Living Canvas pages stay for reference, and Living Canvas III is tagged `checkpoint/living-canvas-3`.
+
+**What is kept from the original:** Afterglow's sheets, the 12 × 2 crossing-spiral lattice with golden rings, the SVG lattice drawn in front of the empty stage that parts from the core, the frames round the device, the timings, the project switch and the studio's three portraits.
+
+**What changed:**
+- **Clarity.** The field renders at 0.9 of the screen instead of 0.46 (0.72 on phones; the runner still lowers it on slow machines). The star field and grain are gone, and the sheet rims are tighter.
+- **One material.** The lattice shares the sheets' warped coordinates (the same slow stretch and flow noise), and its lines take the colour of the sheet they cross.
+- **Colour.** Violet, pink and cyan travel along each sheet with different starting points, so neighbouring sheets separate. There is a little more saturation in the tone curve.
+- **Freedom.** After the opening, the twist breathes and an area-preserving stretch turns slowly through the spiral, so the composition moves between a round spiral and long, asymmetric sweeps. The reveal SVG follows the same stretch.
+- **The slider.** While it moves, the lattice and the frames wake along the seam, above and below the device.
+- **Studio.** Meridian's distinct forms, made of the lattice: rings for you, a round lattice for James and a rounded-square lattice for Samuel. Each assembles as it scrolls in.
+
+**Checked:** axe found no violations at 1440 and 390. The skip link, the keyboard switch and the no-WebGL fallback work. Text contrast passes; the lowest value is 6.6:1. These checks are automated, in a software renderer only. Not checked: rendering cost, real devices and screen readers.
