@@ -176,3 +176,11 @@ node scripts/build.mjs                             # page checks + preview build
 - Don't merge into `main` or deploy without the owner's approval.
 - Keep the noindex and `confirm` safeguards.
 - Never invent results, quotes or projects.
+
+## Chosen direction: Harmonic Geometry, bloom II (homepage/)
+
+The owners chose Bloom II (`studies/harmonic-vii`) as the direction for the new site. `homepage/` is the first
+real homepage in it: the polished hero (`homepage/hero.js`, from the Bloom II engine), selected work, the
+studio, services, process and the free-review close, all with approved copy. The root `index.html` is
+unchanged until the owners approve the swap. Reference points: branch `checkpoint/bloom-ii` (the approved
+Bloom II), branch `archive/foundry-digital` (the old Foundry Digital site, as on `main`).
