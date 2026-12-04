@@ -105,7 +105,9 @@
       const busy = now < busyUntil || (opts.busy && opts.busy(now));
       if (still()) { api.draw(0, now); last = 0; return; }
       if (!awake && !busy) { last = 0; return; }
-      if (!busy && now - drawn < 32) { raf = requestAnimationFrame(frame); return; }
+      // opts.lite: while it holds (and nothing is scrolling), a busy field still paints at about 30 fps
+      const lite = busy && opts.lite && opts.lite() && now - scrolled > 300;
+      if ((!busy || lite) && now - drawn < 32) { raf = requestAnimationFrame(frame); return; }
       const dt = Math.min(.05, (now - (last || now)) / 1000);
       if (busy && last) {
         if (dt > 1 / 30 + .004) slow++; else slow = Math.max(0, slow - .5);

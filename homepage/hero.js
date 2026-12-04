@@ -121,6 +121,7 @@ float lat(vec2 q, float N, float K, float rot, float pix){
   return max(lines((a + K * L) * N / 6.2831853, aa), lines((a - K * L) * N / 6.2831853, aa));
 }
 // the material's slow, area-keeping stretch along a turning axis; the lattice and the sheets share it
+float bend(float rr, float fi){ return .3 * sin(log(rr + .06) * 1.6 - uTime * .021 + fi * .7); }  // shared by sheets and grid
 vec2 stretch(vec2 v){ vec2 e = vec2(cos(uStrA), sin(uStrA)), n = vec2(-e.y, e.x); return e * dot(v, e) * uStr + n * dot(v, n) / uStr; }
 // the lattice, with the sheets' own flow added to its angle so the grid bends with them
 float latw(vec2 q, float N, float K, float rot, float pix, float da){
@@ -162,6 +163,7 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
   if (L.w <= .001) return;
   vec2 q0 = (uv - L.xy) * vec2(asp, 1.); q0.x *= Lt.w;
   vec2 p = stretch(q0) / L.z;
+  float soft = 0., shw = 0.; vec3 shc = vec3(0.);
   for (int j = 0; j < 3; j++) {
     float fi = float(2 - j);
     vec2 q = p * (1. + fi * .3);
@@ -169,7 +171,7 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     // a fan of three ribbons aimed into the section (Lt.y), each swaying on its own slow rhythm, curling lightly
     float sway = .16 * sin(uTime * (.043 + .011 * fi) + fi * 2.1 + Lt.z * 6.) + .07 * sin(uTime * .097 + fi * 4.);
     float s = aq - Lt.y - .55 * (fi - 1.) - sway + Lt.x * .45 * log(rr + .06)
-            + .3 * (noise(q * 1.1 + vec2(fi * 3.1 + 7.3, uTime * .03)) - .5);
+            + .3 * (noise(q * 1.1 + vec2(fi * 3.1 + 7.3, uTime * .03)) - .5) + bend(rr, fi);
     float w = fract(s / 6.2831853 + .5) - .5, d = abs(w);
     float width = .05 + .014 * sin(rr * 2.2 + fi * 1.3 + uTime * .05);
     float fw = fwidth(w), aa = min(fw, .05) * .9 + 1e-4;
@@ -187,7 +189,23 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     col = mix(col, max(col, surf), a);
     col += sc * halo * (1. - body) * .16 * fall * L.w * glow * near;      // the light it gives off
     col += mix(sc, vec3(1.), .15) * edge * .28 * fall * fall * 1.6 * L.w * glow * near;  // the rim fades with its sheet, never a lone line
+    float open = smoothstep(Lc * .5, .25 + Lc, rr);
+    soft += smoothstep(width + .07, width - .02, d) * open * near;  // a soft footprint: the grid gathers over a sheet without an edge
+    shc += sc * body * open; shw += body * open;
   }
+  // the bloom's grid, drawn in the front sheet's own coordinates: the same centre, turn, sway and flow, and
+  // part of its wind, so the geometry bends, breathes and turns with the colour as one material. Where it
+  // shows comes from a slow field of its own, so it gathers in places and leaves others open
+  float gr = length(p) + 1e-4, Lg = log(gr);
+  float sway0 = .16 * sin(uTime * .043 + Lt.z * 6.) + .07 * sin(uTime * .097);
+  float da = -Lt.y - sway0 + .3 * (noise(p * 1.1 + vec2(7.3, uTime * .03)) - .5) + Lt.x * .22 * Lg + bend(gr, 0.);
+  vec2 F = lat2(p, 20., 1.1, 0., pix / L.z, da);
+  float def = smoothstep(.32, .78, noise(p * 1.15 + vec2(uTime * .018, -uTime * .013) + Lt.z * 9.));
+  float vis = (.05 + .45 * def * def + .5 * clamp(soft, 0., 1.)) * smoothstep(Lc * .5 + .05, Lc + .4, gr) * exp(-gr * .55) * L.w * (1. - .15 * uClean);
+  vec3 gc = shw > .001 ? shc / shw : uCc;
+  float cs = .5 + .5 * sin(Lg * 2.2 - uTime * .08);
+  vec3 cA = mix(mix(uCc, uCd, cs), gc, .35) * 1.25, cB = mix(mix(uCb, mg2(uCb, uCa), 1. - cs), gc, .35) * 1.2;
+  col += ((cA * F.x + cB * F.y) * .3 + mix(gc, vec3(1.), .5) * F.x * F.y * .35 * (1. - .6 * uClean)) * vis;
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes;
@@ -225,7 +243,8 @@ void main(){
     float rr = rq / (.08 + .92 * oi);
     float spin = uTime * (.045 + .018 * fi) * (1. + uMom * 1.5 + uRip * 2.);
     float s = aq + (uTw * (1. + .06 * fi) + uMom * .35 + uRip * .4) * log(rr + .06) - spin + fi * 1.9
-            + .55 * (noise(q * 1.3 + vec2(fi * 3.1, uTime * .04)) - .5);
+            + .55 * (noise(q * 1.3 + vec2(fi * 3.1, uTime * .04)) - .5)
+            + uWarp * bend(rr, fi);  // a slow S along each sheet once the opening settles, so no edge runs straight
     float arms = 1.;
     float w = fract(s * arms / 6.2831853 + fi * .37) - .5, d = abs(w);
     float width = .12 + .04 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
@@ -303,7 +322,7 @@ void main(){
     // and part of the same twist, so when the spiral curls tighter the grid curls with it
     vec2 gb = g / uSc;
     float tws = (uTw - .62) * .45 * log(gr / uSc + .06);
-    float dab = da + tws;
+    float dab = da + tws + uWarp * bend(gr / uSc, 0.);  // the front sheet's S as well
     vec2 F1 = lat2(gb, 12., 1.1, uSpin, pix / uSc, dab);
     float L1 = max(F1.x, F1.y);
     float R1 = lines(log(gr / uSc) / .4812 , pix / (gr * .4812));                 // rings at golden steps
@@ -369,31 +388,45 @@ void main(){
 #endif
   }
 #if EXP == 2
-  // and the lattice threads them together
+  // and a thread of the grid joins them: a gentle curve like the lattice's own, tapering to nothing at both
+  // ends (no caps, so never an empty outline), its colour passing from one portrait's to the next, with a
+  // soft light drifting along it from one person to the next
   for (int i = 0; i < 2; i++) {
     float a = smoothstep(.92, 1., min(uNa[i], uNa[i + 1]));  // only once both have arrived: never a line across the text
     if (a <= .001) continue;
     vec2 pa = uN[i].xy * vec2(asp, 1.), pb = uN[i + 1].xy * vec2(asp, 1.), pp = uv * vec2(asp, 1.);
     vec2 dir = normalize(pb - pa);
-    pa += dir * uN[i].z; pb -= dir * uN[i + 1].z;
-    pb = mix(pa, pb, a);
-    float d = segSD(pp, pa, pb);
-    col += lc * exp(-pow(d / (pix * 1.4), 2.)) * .45 * a;
+    pa += dir * uN[i].z * .8; pb -= dir * uN[i + 1].z * .8;  // from just outside one rim (at .68) to the next
+    float len = length(pb - pa);
+    vec2 nrm = vec2(-dir.y, dir.x); if (nrm.x > .01) nrm = -nrm;      // a row bows upward, a column toward the margin
+    float h = len * .035, R = (len * len * .25 + h * h) / (2. * h);
+    vec2 cc = (pa + pb) * .5 - nrm * (R - h);
+    float t = dot(pp - pa, dir) / len;
+    float d = abs(length(pp - cc) - R);
+    float taper = smoothstep(0., .1, t) * smoothstep(1., .9, t);
+    float drift = exp(-pow((t - fract(uTime * .06 + float(i) * .5)) / .09, 2.));
+    vec3 tc = mix(i == 0 ? mix(uCa, uCc, .3) : mix(uCc, uCd, .35), i == 0 ? mix(uCc, uCd, .35) : mix(uCb, uCa, .35), clamp(t, 0., 1.));
+    col += mix(tc, vec3(1.), .25) * exp(-pow(d / (pix * 1.2), 2.)) * taper * (.32 + .4 * drift) * a;
+    col += tc * exp(-pow(d / (pix * 6.), 2.)) * taper * drift * .12 * a;  // the drifting light's soft glow
   }
 #endif
 
   col = 1. - exp(-col * 1.45);
   col = max(mix(vec3(dot(col, vec3(.3, .55, .15))), col, 1.28), 0.);
-  float allow = 1.;
+  float allow = 1., keepAll = 1.;
   for (int i = 0; i < 8; i++) {
     vec4 r = uK[i];
     if (r.z <= r.x) continue;
-    // behind text the light only softens: a wide, faint ellipse, never a box, so the artwork keeps its own
-    // shapes and is not carved round the layout (the text carries its own soft shadow for legibility)
-    vec2 kc = (r.xy + r.zw) * .5, kh = (r.zw - r.xy) * .5 + vec2(.06 / asp, .06);
-    float kd = length((uv - kc) / kh);
-    allow = min(allow, mix(1., mix(1., uKs[i], .55 + .2 * uClean), smoothstep(1.6, .55, kd)));
+    // behind text the light only softens. Each block's softening is measured from its edge in screen units
+    // (the same in every direction, whatever the block's shape) and the blocks combine as one field, so
+    // there is no crease where one takes over from another and no band in the gap between two
+    vec2 kc = (r.xy + r.zw) * .5 * vec2(asp, 1.), kh = (r.zw - r.xy) * .5 * vec2(asp, 1.);
+    vec2 kq = abs(uv * vec2(asp, 1.) - kc) - kh;
+    float sd = length(max(kq, 0.)) + min(max(kq.x, kq.y), 0.);
+    float dim = (1. - uKs[i]) * (.55 + .2 * uClean) * smoothstep(.3, -.06, sd);
+    keepAll *= 1. - dim;
   }
+  allow = keepAll;
   vec3 outc = night + col * allow;
   gl_FragColor = vec4(outc, 1.);
 }`;
@@ -575,25 +608,36 @@ void main(){
     const W = Math.max(56, Math.min(120, innerHeight * .11));
     const ds = screens.flatMap(({ cmp }) => { const r = cmp.getBoundingClientRect(); return [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - sr.left - sx, y - sr.top - sy)); });
     const rMid = (Math.min(...ds) + Math.max(...ds)) / 2;
-    gx = { clone, screens, at: performance.now(), go: 0, sx, sy, W, r0: Math.min(...ds) - W - 8, r1: Math.max(...ds) + 8, S: Math.max(3, (W / 2) / rMid * 180 / Math.PI) };
+    gx = { clone, screens, at: performance.now(), go: performance.now(), css: '', geo: null, sx, sy, W, r0: Math.min(...ds) - W - 8, r1: Math.max(...ds) + 8, S: Math.max(3, (W / 2) / rMid * 180 / Math.PI) };
   }
   function gxFrame() {
     if (!gx) return;
-    const now = performance.now(), P = 300, T = 1700, Q = 500;
-    const g = sm(0, P, now - gx.at), k = gx.go ? .5 - .5 * Math.cos(Math.PI * clamp((now - gx.go) / T, 0, 1)) : 0, q = gx.go ? sm(T, T + Q, now - gx.go) : 0;
-    const R = gx.r0 + (gx.r1 - gx.r0) * k, sr = stage.getBoundingClientRect(), W = gx.W, S = gx.S;
-    gx.clone.style.cssText = cam.style.cssText + `;width:${cam.offsetWidth}px`;
-    for (const sc of gx.screens) {
-      // the screen's own coordinates (it is tilted with its device, so measure its projected box)
-      const r = sc.cmp.getBoundingClientRect(), kx = sc.cmp.offsetWidth / r.width, ky = sc.cmp.offsetHeight / r.height, kr = (kx + ky) / 2;
-      const lx = (sr.left + gx.sx - r.left) * kx, ly = (sr.top + gx.sy - r.top) * ky, a = R * kr, w = W * kr, at = `${lx.toFixed(1)}px ${ly.toFixed(1)}px`;
+    // one movement from the click: the band sets off at once on a soft start, and the grid fades in as it goes
+    const now = performance.now(), P = 360, T = 2000, Q = 520;
+    const u = clamp((now - gx.go) / T, 0, 1), k = u * u * u * (u * (u * 6 - 15) + 10);  // smootherstep: no jolt at either end
+    const g = sm(0, P, now - gx.at), q = sm(T - 120, T + Q, now - gx.go);
+    const R = gx.r0 + (gx.r1 - gx.r0) * k, W = gx.W, S = gx.S;
+    // the copy follows the devices only when they actually move; its geometry is measured only then, so a
+    // frame never writes a style and then forces a layout to read it back
+    const css = cam.style.cssText + `;width:${cam.offsetWidth}px`;
+    if (css !== gx.css) { gx.css = css; gx.clone.style.cssText = css; gx.geo = null; }
+    if (!gx.geo) {
+      const sr = stage.getBoundingClientRect();
+      gx.geo = gx.screens.map((sc) => {
+        // the screen's own coordinates (it is tilted with its device, so measure its projected box)
+        const r = sc.cmp.getBoundingClientRect(), kx = sc.cmp.offsetWidth / r.width, ky = sc.cmp.offsetHeight / r.height;
+        return { kx, ky, kr: (kx + ky) / 2, lx: (sr.left + gx.sx - r.left) * kx, ly: (sr.top + gx.sy - r.top) * ky, Wd: sc.cmp.offsetWidth, H: sc.cmp.offsetHeight };
+      });
+    }
+    gx.screens.forEach((sc, n) => {
+      const { kr, lx, ly, Wd, H } = gx.geo[n];
+      const a = R * kr, w = W * kr, at = `${lx.toFixed(1)}px ${ly.toFixed(1)}px`;
       const ring = (r1, r2) => `radial-gradient(circle at ${at}, transparent ${r1.toFixed(1)}px, #000 ${(r1 + .6).toFixed(1)}px, #000 ${r2.toFixed(1)}px, transparent ${(r2 + .6).toFixed(1)}px)`;
       // old site shows: beyond the band, and in the band's checkerboard (outer half on odd sectors, inner half on even)
       const m = [`radial-gradient(circle at ${at}, transparent ${(a + w).toFixed(1)}px, #000 ${(a + w + .6).toFixed(1)}px)`, ring(a, a + w), ring(a + w / 2, a + w),
         `repeating-conic-gradient(from 0deg at ${at}, #000 0deg ${S.toFixed(2)}deg, transparent ${S.toFixed(2)}deg ${(2 * S).toFixed(2)}deg)`].join(', ');
       Object.assign(sc.cmp.style, { maskImage: m, webkitMaskImage: m, maskComposite: 'add, intersect, exclude', webkitMaskComposite: 'source-over, source-in, xor' });
       // the cells' edges: three arcs across the band and the sector lines between them, only where the screen is
-      const H = sc.cmp.offsetHeight, Wd = sc.cmp.offsetWidth;
       const ang = [[0, 0], [Wd, 0], [0, H], [Wd, H]].map(([x, y]) => Math.atan2(x - lx, -(y - ly)) * 180 / Math.PI);
       const mid = ang[0]; const un = ang.map((v) => v + 360 * Math.round((mid - v) / 360));
       const lo = Math.floor(Math.min(...un) / S) * S, hi = Math.max(...un);
@@ -605,9 +649,9 @@ void main(){
       }
       sc.path.setAttribute('d', d);
       sc.svg.style.opacity = (g * (1 - q)).toFixed(3);
-    }
+    });
     if (k > .42 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the front reaches the middle
-    if (gx.go && now - gx.go > T + Q) gxStop();
+    if (now - gx.go > T + Q) gxStop();
   }
 
   /* ---------- 3: the interface assembled by the light ---------- */
@@ -800,6 +844,7 @@ void main(){
         scale: .8, small: .58, dpr: 2, min: .7, vh: true, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
         uniforms: ['uHv', 'uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
+        lite: () => !!gx,  // during a switch the field paints every other frame, leaving the screens the time
       });
     } catch (e) { runner = null; }
     if (!runner) {
@@ -815,6 +860,16 @@ void main(){
     runner.kick();
   };
   requestAnimationFrame(() => setTimeout(boot, 0));
+  // the other project's pictures are fetched and decoded while the page rests, so a switch never waits on them
+  const warm = () => {
+    const D = (sel) => $(`[data-img=${sel}]`, stage);
+    Object.values(window.L.PROJECTS).forEach((p) => [[D('after-d'), ...p.after], [D('before-d'), ...p.before], [D('after-m'), p.afterM], [D('before-m'), p.beforeM]].forEach(([el, src, set]) => {
+      if (!el || !src) return;
+      const im = new Image(); if (el.sizes) im.sizes = el.sizes; if (set) im.srcset = set; im.src = src;
+      if (im.decode) im.decode().catch(() => {});
+    }));
+  };
+  if (document.readyState === 'complete') setTimeout(warm, 2500); else addEventListener('load', () => setTimeout(warm, 2500), { once: true });
   let rz = 0;
   addEventListener('resize', () => {
     clearTimeout(rz);
@@ -833,8 +888,8 @@ void main(){
   h = hero({
     buttons: '.tile',
     sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, EXP === 2 ? 1250 : 900]] },
-    leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(); readoutEl && readoutEl.classList.add('swapping'); await new Promise((d) => setTimeout(d, 300)); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
-    enter: EXP === 2 ? () => { if (gx) { gx.go = performance.now(); runner && runner.busy(2400); } } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
+    leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(); readoutEl && readoutEl.classList.add('swapping'); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
+    enter: EXP === 2 ? () => { if (gx) runner && runner.busy(2600); } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
   });
   if (fine.matches && h) {
     let raf = 0;
