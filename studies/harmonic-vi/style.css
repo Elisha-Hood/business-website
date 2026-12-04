@@ -1,0 +1,7 @@
+/* Harmonic Geometry, refined: on top of Afterglow's stylesheet and the studies' (shared/study.css). */
+
+/* the reveal lattice: the palette's colours instead of a pale overlay, a touch finer */
+.lat { stroke: none; stroke-width: 1.6; filter: drop-shadow(0 0 2.5px rgba(90, 170, 255, .55)); }
+
+/* the studio: each person's form has its own shape, as in Meridian. Samuel's is a rounded square. */
+.node-s .orb { border-radius: 30%; }
