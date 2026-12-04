@@ -27,7 +27,8 @@
   /* ---------- the WebGL runner ----------
      Draws one full-screen fragment shader into a fixed canvas.
      - Resolution: a fraction of the screen (opts.scale), lowered on small screens and on machines with
-       few cores, and stepped down further if frames run long.
+       few cores, and stepped down further if frames run long. opts.dpr (default 1) lets a page use the
+       screen's device pixels, up to that ratio.
      - Pacing: full rate while something is happening (the opening, a project switch, scrolling, the
        pointer), about 30 fps while it only drifts, nothing at all when paused, hidden or (opts.awake
        returns false) when nothing lit is on screen.
@@ -37,6 +38,8 @@
     const names = opts.uniforms || [];
     const small = Math.min(screen.width, screen.height) < 700;
     let scale = (small ? opts.small || .5 : opts.scale || .55) * ((navigator.hardwareConcurrency || 8) <= 4 ? .85 : 1);
+    // opts.dpr: let the canvas use up to this many device pixels per CSS pixel (default 1, as before)
+    scale *= Math.min(window.devicePixelRatio || 1, opts.dpr || 1);
     const minScale = opts.min || .3;
     const init = () => {
       g = canvas.getContext('webgl', { antialias: false, alpha: !!opts.alpha, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: opts.power || 'default', preserveDrawingBuffer: false });
