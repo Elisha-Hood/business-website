@@ -101,10 +101,11 @@ uniform vec3 uCa, uCb, uCc, uCd;
 uniform vec4 uK[8];
 uniform float uKs[8];
 uniform vec4 uStage;
-uniform vec4 uB;
-uniform vec4 uGx;
+uniform vec4 uB;    // a second curl: centre (uv), turn, reach
+uniform vec4 uGx;   // a project switch's front: centre (uv), radius (screen heights), strength
 uniform vec4 uL[2];  // lower blooms: centre (uv), size, strength
-uniform vec4 uLt[2]; // their wind, turn, hue offset, mirror // a project switch's front: centre (uv), radius (screen heights), strength  // a second curl: centre (uv), turn, reach
+uniform vec4 uLt[2]; // their wind, turn, hue offset, mirror
+uniform float uLc[2]; // how far each opens its core (0 for the middle sections; the close opens it, so no coil shows)
 uniform vec4 uN[3];
 uniform float uNa[3];
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -157,7 +158,7 @@ vec3 pal5(float hc){
 }
 // a lower bloom: the hero's sheets (three of them) round another centre, drawn the same way, with its own
 // lattice engraved over them, sharing their flow
-void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt){
+void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, float Lc){
   if (L.w <= .001) return;
   vec2 q0 = (uv - L.xy) * vec2(asp, 1.); q0.x *= Lt.w;
   vec2 p = stretch(q0) / L.z;
@@ -174,14 +175,14 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt){
     float body = smoothstep(width + aa, width - aa, d), x = w / width;
     float shade = .5 + .5 * sqrt(max(1. - x * x, 0.)), hl = exp(-pow((x + .38) / .2, 2.));
     float edge = smoothstep(aa * 1.6, 0., abs(d - width)) * step(fw, .08);
-    float fall = smoothstep(.0, .2, rr) * exp(-rr * (.7 + fi * .14));
+    float fall = smoothstep(Lc * .5, .2 + Lc, rr) * exp(-rr * (.7 + fi * .14));
     vec3 sc = pal5(fi * .29 + rr * .42 - uTime * .014 + x * .06 + Lt.z);
     float glow = .45 + .55 * pow(.5 + .5 * sin(rr * 2.4 - uTime * .16 + fi * 2.3), 2.);
     float near = mix(.6, 1., (2. - fi) / 2.);
     float a = body * (.34 + .28 * shade) * fall * L.w * near;
     col = mix(col, (sc * (.38 + .82 * shade) + mix(sc, vec3(1.), .14) * hl * .42) * glow * near, a);
     col += mix(sc, vec3(1.), .1) * edge * .9 * fall * L.w * (.55 + .45 * glow) * near;
-    bod += body * smoothstep(.0, .2, rr); shc += sc * body; shw += body;
+    bod += body * smoothstep(Lc * .5, .2 + Lc, rr); shc += sc * body; shw += body;
   }
   float gr = length(p) + 1e-4;
   vec2 F = lat2(p, 12., 1.1, uSpin + Lt.y, pix / L.z, .5 * (noise(p * 1.3 + vec2(0., uTime * .04)) - .5));
@@ -263,8 +264,8 @@ void main(){
   // the core wakes first, and stays as a small light at the centre
   float coreR = mix(.002, .05, smoothstep(0., .35, o)) * (1. + .08 * sin(uTime * .7));
   col += uCa * exp(-r0 * r0 / coreR) * .3 * uInt;  // a small coloured light at the source, no white
-  bloomL(col, uv, asp, pix, uL[0], uLt[0]);
-  bloomL(col, uv, asp, pix, uL[1], uLt[1]);
+  bloomL(col, uv, asp, pix, uL[0], uLt[0], uLc[0]);
+  bloomL(col, uv, asp, pix, uL[1], uLt[1], uLc[1]);
   
   bodies = clamp(bodies, 0., 1.);
   vec3 lc = mix(mix(uCc, vec3(.92, .94, 1.), .45), film(length(p) * .9 + uTime * .01) * (uCa + .35), .3);
@@ -417,9 +418,11 @@ void main(){
   const screenEl = $('.screen'), cmpD = $('[data-cmp=d]'), phone = $('.phone'), baseEl = $('.base');
   const orbit = $('.orbit'), orbs = $$('.orb'), nodes = $$('.node'), studio = $('.studio');
   const keep = keeps(8);
-  // the lower blooms: data-bloom="x, y, size, wind, mirror, hue, strength" (x, y in section fractions)
-  const blooms = $$('[data-bloom]').map((el, i) => { const v = el.dataset.bloom.split(',').map(Number); return { el, i, x: v[0], y: v[1], z: v[2], tw: v[3], m: v[4], hue: v[5], k: v[6] }; });
+  // the lower blooms: data-bloom="x, y, size, wind, mirror, hue, strength[, open core]" (x, y in section fractions);
+  // a section may hold several, split by ;
+  const blooms = $$('[data-bloom]').flatMap((el) => el.dataset.bloom.split(';').map((b) => { const v = b.split(',').map(Number); return { el, x: v[0], y: v[1], z: v[2], tw: v[3], m: v[4], hue: v[5], k: v[6], core: v[7] || 0 }; })).map((b, i) => ((b.i = i), b));
   const LA = new Float32Array(8), LT = new Float32Array(8); LA.many = LT.many = true;
+  const LC = new Float32Array(2); LC.f1 = true;
   const seamEl = $('[data-stage] .seam');
   let h = null;
   const N = new Float32Array(12); N.many = true;
@@ -731,7 +734,7 @@ void main(){
     st.seamA = sm(0, .6, st.seamV) * sm(.9, 1, rv) * (1 - f);
 
     // the two lower blooms nearest the view; each is placed on its section, so it scrolls with it
-    LA.fill(0); LT.fill(0);
+    LA.fill(0); LT.fill(0); LC.fill(0);
     if (blooms.length) {
       const H = innerHeight, alive2 = S ? 1 : sm(END - 200, END + 1400, t);
       const ws = blooms.map((b) => { const r = b.el.getBoundingClientRect(); const ov = (Math.min(r.bottom, H * 1.35) - Math.max(r.top, -H * .35)) / (H * 1.7); return { b, r, w: sm(0, .35, ov) }; })
@@ -739,7 +742,7 @@ void main(){
       ws.forEach(({ b, r, w }, j) => {
         const prog = clamp((H - r.top) / (H + r.height), 0, 1); // 0 as it enters, 1 as it leaves
         LA.set([(r.left + r.width * b.x) / innerWidth, 1 - (r.top + r.height * b.y) / H, b.z * (1 + (S ? 0 : .06 * Math.sin(st.time * .029 + b.i * 2))), w * b.k * alive2], j * 4);
-        LT.set([b.tw + (S ? 0 : .22 * Math.sin(st.time * .043 + b.i * 1.7)), (S ? 0 : (prog - .5) * .9) + b.i * 1.3, b.hue, b.m], j * 4);
+        LT.set([b.tw + (S ? 0 : .22 * Math.sin(st.time * .043 + b.i * 1.7)), (S ? 0 : (prog - .5) * .9) + b.i * 1.3, b.hue, b.m], j * 4); LC[j] = b.core;
       });
     }
     const [K, KS] = keep();
@@ -749,7 +752,7 @@ void main(){
       uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc, uGeo: st.geo, uSpin: st.spin,
       uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uStage: rectUV(stage.getBoundingClientRect()),
       uStr: st.str, uStrA: st.strA, uWarp: st.warp, uSeam: seamU, uSeamA: st.seamA,
-      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uK: K, uKs: KS, uN: N, uNa: NA,
+      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uLc: LC, uK: K, uKs: KS, uN: N, uNa: NA,
     };
   }
 
@@ -758,7 +761,7 @@ void main(){
     try {
       runner = gl(canvas, FRAG, {
         scale: .8, small: .72, dpr: 2, min: .45, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
-        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uSeam', 'uSeamA', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uB', 'uGx', 'uL', 'uLt', 'uK', 'uKs', 'uN', 'uNa'],
+        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uSeam', 'uSeamA', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uB', 'uGx', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01 || st.seamV > .01, awake: () => true,
       });
     } catch (e) { runner = null; }
