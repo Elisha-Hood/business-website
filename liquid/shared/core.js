@@ -8,7 +8,8 @@
   const still = () => root.classList.contains('still');
   const wait = (ms) => new Promise((r) => setTimeout(r, still() ? 0 : ms));
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const W = '../assets/work/';
+  // where the project images live; a page served from another depth can say so on this script's tag
+  const W = (document.currentScript && document.currentScript.dataset.work) || '../assets/work/';
 
   /* ---------- motion: one setting shared with the rest of the site ---------- */
   function setMotion(stop, save) {
