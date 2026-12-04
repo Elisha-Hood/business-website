@@ -1,4 +1,7 @@
-/* The homepage hero: Harmonic Geometry, bloom II (studies/harmonic-vii), with a final polish: the opening
+/* The homepage field. Below the hero, each section with data-bloom anchors a quieter bloom of the same
+   material (three sheets and their own engraved lattice) at a point on the page, so it scrolls with its
+   section, breathes, and turns a little with the scroll; the two nearest the view are drawn.
+   The hero: Harmonic Geometry, bloom II (studies/harmonic-vii), with a final polish: the opening
    blooms outward (it starts a little smaller and expands) with much less rotational pull; the wind is
    looser and the breathing and the second curl a touch gentler, so the curves are broader; a project
    switch starts sooner, its front edge is softer, and the field's own lattice lights along the same
@@ -99,7 +102,9 @@ uniform vec4 uK[8];
 uniform float uKs[8];
 uniform vec4 uStage;
 uniform vec4 uB;
-uniform vec4 uGx; // a project switch's front: centre (uv), radius (screen heights), strength  // a second curl: centre (uv), turn, reach
+uniform vec4 uGx;
+uniform vec4 uL[2];  // lower blooms: centre (uv), size, strength
+uniform vec4 uLt[2]; // their wind, turn, hue offset, mirror // a project switch's front: centre (uv), radius (screen heights), strength  // a second curl: centre (uv), turn, reach
 uniform vec4 uN[3];
 uniform float uNa[3];
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -146,6 +151,47 @@ vec3 mini(vec2 q, float a){
   return c * a;
 }
 vec3 mg2(vec3 pk, vec3 vi){ return vec3(.86, .24, 1.) * mix(pk, vi, .4) * 1.9; }
+vec3 pal5(float hc){
+  vec3 mg = mg2(uCb, uCa); float h5 = fract(hc) * 5.;
+  return h5 < 1. ? mix(uCa, uCb, smoothstep(0., 1., h5)) : h5 < 2. ? mix(uCb, mg, smoothstep(1., 2., h5)) : h5 < 3. ? mix(mg, uCd, smoothstep(2., 3., h5)) : h5 < 4. ? mix(uCd, uCc, smoothstep(3., 4., h5)) : mix(uCc, uCa, smoothstep(4., 5., h5));
+}
+// a lower bloom: the hero's sheets (three of them) round another centre, drawn the same way, with its own
+// lattice engraved over them, sharing their flow
+void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt){
+  if (L.w <= .001) return;
+  vec2 q0 = (uv - L.xy) * vec2(asp, 1.); q0.x *= Lt.w;
+  vec2 p = stretch(q0) / L.z;
+  float bod = 0., shw = 0.; vec3 shc = vec3(0.);
+  for (int j = 0; j < 3; j++) {
+    float fi = float(2 - j);
+    vec2 q = p * (1. + fi * .32);
+    float rr = length(q), aq = atan(q.y, q.x);
+    float s = aq + Lt.x * (1. + .22 * fi) * log(rr + .06) - uTime * (.04 + .015 * fi) - Lt.y + fi * 1.9
+            + .55 * (noise(q * 1.3 + vec2(fi * 3.1 + 7.3, uTime * .04)) - .5);
+    float w = fract(s * (fi < 1. ? 1. : 2.) / 6.2831853 + fi * .37) - .5, d = abs(w);
+    float width = .078 + .036 * sin(rr * 2.6 + fi * 1.3 + uTime * .05);
+    float fw = fwidth(w), aa = min(fw, .05) * .9 + 1e-4;
+    float body = smoothstep(width + aa, width - aa, d), x = w / width;
+    float shade = .5 + .5 * sqrt(max(1. - x * x, 0.)), hl = exp(-pow((x + .38) / .2, 2.));
+    float edge = smoothstep(aa * 1.6, 0., abs(d - width)) * step(fw, .08);
+    float fall = smoothstep(.0, .2, rr) * exp(-rr * (.7 + fi * .14));
+    vec3 sc = pal5(fi * .29 + rr * .42 - uTime * .014 + x * .06 + Lt.z);
+    float glow = .45 + .55 * pow(.5 + .5 * sin(rr * 2.4 - uTime * .16 + fi * 2.3), 2.);
+    float near = mix(.6, 1., (2. - fi) / 2.);
+    float a = body * (.34 + .28 * shade) * fall * L.w * near;
+    col = mix(col, (sc * (.38 + .82 * shade) + mix(sc, vec3(1.), .14) * hl * .42) * glow * near, a);
+    col += mix(sc, vec3(1.), .1) * edge * .9 * fall * L.w * (.55 + .45 * glow) * near;
+    bod += body * smoothstep(.0, .2, rr); shc += sc * body; shw += body;
+  }
+  float gr = length(p) + 1e-4;
+  vec2 F = lat2(p, 12., 1.1, uSpin + Lt.y, pix / L.z, .5 * (noise(p * 1.3 + vec2(0., uTime * .04)) - .5));
+  float vis = clamp(.04 + clamp(bod, 0., 1.) * .9, 0., 1.) * smoothstep(.03, .14, gr) * exp(-gr * .55) * L.w;
+  vec3 gc = shc / max(shw, .001);
+  float cs = .5 + .5 * sin(log(gr) * 2.2 - uTime * .08);
+  vec3 cA = mix(mix(uCc, uCd, cs), gc, .35) * 1.25, cB = mix(mix(uCb, mg2(uCb, uCa), 1. - cs), gc, .35) * 1.2;
+  col *= 1. - .3 * max(F.x, F.y) * vis * smoothstep(.0, .5, shw);
+  col += (cA * F.x + cB * F.y) * .5 * vis;
+}
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes;
   float asp = uRes.x / uRes.y, pix = 1. / uRes.y;
@@ -224,6 +270,8 @@ void main(){
   // the core wakes first, and stays as a small light at the centre
   float coreR = mix(.002, .05, smoothstep(0., .35, o)) * (1. + .08 * sin(uTime * .7));
   col += uCa * exp(-r0 * r0 / coreR) * .3 * uInt;  // a small coloured light at the source, no white
+  bloomL(col, uv, asp, pix, uL[0], uLt[0]);
+  bloomL(col, uv, asp, pix, uL[1], uLt[1]);
   
   bodies = clamp(bodies, 0., 1.);
   vec3 lc = mix(mix(uCc, vec3(.92, .94, 1.), .45), film(length(p) * .9 + uTime * .01) * (uCa + .35), .3);
@@ -264,7 +312,7 @@ void main(){
     // and part of the same twist, so when the spiral curls tighter the grid curls with it
     vec2 gb = g / uSc;
     float tws = (uTw - 1.18) * .45 * log(gr / uSc + .06);
-    float dab = da + tws;
+    float dab = (da + tws) * (1. - .85 * uGx.w);  // during a switch the field's lattice settles onto the one crossing the devices
     vec2 F1 = lat2(gb, 12., 1.1, uSpin, pix / uSc, dab);
     float L1 = max(F1.x, F1.y);
     float R1 = lines(log(gr / uSc) / .4812 , pix / (gr * .4812));                 // rings at golden steps
@@ -391,6 +439,9 @@ void main(){
   const screenEl = $('.screen'), cmpD = $('[data-cmp=d]'), phone = $('.phone'), baseEl = $('.base');
   const orbit = $('.orbit'), orbs = $$('.orb'), nodes = $$('.node'), studio = $('.studio');
   const keep = keeps(8);
+  // the lower blooms: data-bloom="x, y, size, wind, mirror, hue, strength" (x, y in section fractions)
+  const blooms = $$('[data-bloom]').map((el, i) => { const v = el.dataset.bloom.split(',').map(Number); return { el, i, x: v[0], y: v[1], z: v[2], tw: v[3], m: v[4], hue: v[5], k: v[6] }; });
+  const LA = new Float32Array(8), LT = new Float32Array(8); LA.many = LT.many = true;
   const seamEl = $('[data-stage] .seam');
   let h = null;
   const N = new Float32Array(12); N.many = true;
@@ -454,7 +505,7 @@ void main(){
   // the same stretch as the field (inverse, in screen space), then the lattice's turn
   function latLook() {
     const aD = (st.strA * 180 / Math.PI).toFixed(2);
-    const tf = `translate(${latC[0]} ${latC[1]}) rotate(${-aD}) scale(${(1 / st.str).toFixed(4)} ${st.str.toFixed(4)}) rotate(${aD}) rotate(${(-st.spin * 180 / Math.PI).toFixed(2)}) translate(${-latC[0]} ${-latC[1]})`;
+    const tf = `translate(${latC[0]} ${latC[1]}) rotate(${-aD}) scale(${(1 / st.str).toFixed(4)} ${st.str.toFixed(4)}) rotate(${aD}) rotate(${(-st.spin * 180 / Math.PI).toFixed(2)}) scale(${(st.sc / SC0).toFixed(4)}) translate(${-latC[0]} ${-latC[1]})`;
     latG.setAttribute('transform', tf); latN.setAttribute('transform', tf);
   }
   function reveal2(rv, c, local) {
@@ -502,7 +553,8 @@ void main(){
   // the artwork's source so it bends like the lattice, travels across the work; the lattice is lit along the
   // front, the copy gives way behind it to the next site, and the lattice recedes into the field
   let gx = null;
-  function gxStop() { st.gx = null; if (!gx) return; gx.clone.remove(); latSvg && (latSvg.classList.remove('gx'), latSvg.style.display = 'none', latSvg.style.maskImage = latSvg.style.webkitMaskImage = '', latSvg.style.opacity = 1); gx = null; }
+  const readoutEl = $('[data-readout]');
+  function gxStop() { st.gx = null; readoutEl && readoutEl.classList.remove('swapping'); if (!gx) return; gx.clone.remove(); latSvg && (latSvg.classList.remove('gx'), latSvg.style.display = 'none', latSvg.style.maskImage = latSvg.style.webkitMaskImage = '', latSvg.style.opacity = 1); gx = null; }
   function gxStart() {
     gxStop();
     if (!latSvg) buildLat();
@@ -534,6 +586,7 @@ void main(){
     latSvg.style.maskImage = latSvg.style.webkitMaskImage = band;
     latSvg.style.opacity = (g * (1 - q)).toFixed(3);
     st.gx = [st.c[0], st.c[1], (R + 20) / innerHeight, g * (1 - q)];  // the field's lattice lights along the same front
+    if (k > .42 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the front reaches the middle
     if (gx.go && now - gx.go > T + Q) gxStop();
   }
 
@@ -688,6 +741,18 @@ void main(){
     st.seamV = S ? 0 : follow(st.seamV, 0, dt, 1.2);
     st.seamA = sm(0, .6, st.seamV) * sm(.9, 1, rv) * (1 - f);
 
+    // the two lower blooms nearest the view; each is placed on its section, so it scrolls with it
+    LA.fill(0); LT.fill(0);
+    if (blooms.length) {
+      const H = innerHeight, alive2 = S ? 1 : sm(END - 200, END + 1400, t);
+      const ws = blooms.map((b) => { const r = b.el.getBoundingClientRect(); const ov = (Math.min(r.bottom, H * 1.35) - Math.max(r.top, -H * .35)) / (H * 1.7); return { b, r, w: sm(0, .35, ov) }; })
+        .filter((o) => o.w > .001).sort((a, b) => b.w - a.w).slice(0, 2);
+      ws.forEach(({ b, r, w }, j) => {
+        const prog = clamp((H - r.top) / (H + r.height), 0, 1); // 0 as it enters, 1 as it leaves
+        LA.set([(r.left + r.width * b.x) / innerWidth, 1 - (r.top + r.height * b.y) / H, b.z * (1 + (S ? 0 : .06 * Math.sin(st.time * .029 + b.i * 2))), w * b.k * alive2], j * 4);
+        LT.set([b.tw + (S ? 0 : .22 * Math.sin(st.time * .043 + b.i * 1.7)), (S ? 0 : (prog - .5) * .9) + b.i * 1.3, b.hue, b.m], j * 4);
+      });
+    }
     const [K, KS] = keep();
     const rk = S ? 1 : sm(1700, 2300, t);
     if (rk < 1) for (let j = 0; j < KS.length; j++) KS[j] = 1 - (1 - KS[j]) * rk;
@@ -695,7 +760,7 @@ void main(){
       uTime: st.time, uOpen: st.open, uMom: st.mom, uTw: st.tw, uInt: st.int, uRip: st.rip, uArms: 2, uSc: st.sc, uGeo: st.geo, uSpin: st.spin,
       uIr: st.ir, uIrA: st.irA, uIrPh: st.irPh, uFr: EXP === 2 ? st.fr : 0, uStage: rectUV(stage.getBoundingClientRect()),
       uStr: st.str, uStrA: st.strA, uWarp: st.warp, uSeam: seamU, uSeamA: st.seamA,
-      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uObs: st.obs, uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uK: K, uKs: KS, uN: N, uNa: NA,
+      uC: st.c, uPtr: st.ptr, uCa: st.pal[0], uCb: st.pal[1], uCc: st.pal[2], uCd: st.pal[3], uObs: st.obs, uF: st.f, uB: st.B || [0, 0, 0, 1], uGx: st.gx || [0, 0, 0, 0], uL: LA, uLt: LT, uK: K, uKs: KS, uN: N, uNa: NA,
     };
   }
 
@@ -704,7 +769,7 @@ void main(){
     try {
       runner = gl(canvas, FRAG, {
         scale: .8, small: .72, dpr: 2, min: .45, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
-        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uFr', 'uStr', 'uStrA', 'uWarp', 'uSeam', 'uSeamA', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uObs', 'uF', 'uB', 'uGx', 'uK', 'uKs', 'uN', 'uNa'],
+        uniforms: ['uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uFr', 'uStr', 'uStrA', 'uWarp', 'uSeam', 'uSeamA', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uObs', 'uF', 'uB', 'uGx', 'uL', 'uLt', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01 || st.seamV > .01, awake: () => true,
       });
     } catch (e) { runner = null; }
@@ -738,7 +803,7 @@ void main(){
   h = hero({
     buttons: '.tile',
     sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, EXP === 2 ? 1250 : 900]] },
-    leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(); await new Promise((d) => setTimeout(d, 300)); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
+    leave: EXP === 2 ? async (k, btn) => { $$('.tile').forEach((t) => t.setAttribute('aria-pressed', String(t === btn))); readoutEl && readoutEl.classList.add('swapping'); st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(); await new Promise((d) => setTimeout(d, 300)); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
     enter: EXP === 2 ? () => { if (gx) { gx.go = performance.now(); runner && runner.busy(2400); } } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
   });
   if (fine.matches && h) {

@@ -72,7 +72,9 @@
     };
     const size = () => {
       const w = Math.max(2, Math.round(innerWidth * scale)), h = Math.max(2, Math.round(innerHeight * scale));
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); }
+      // the drawing is made for the window's inner size, so show it at exactly that size: a CSS height of 100lvh
+      // stretched it vertically on phones while the address bar was showing
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; canvas.style.height = innerHeight + 'px'; g.viewport(0, 0, w, h); }
     };
     const api = {
       get scale() { return scale; },
