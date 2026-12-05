@@ -606,16 +606,23 @@ void main(){
   let gx = null;
   const readoutEl = $('[data-readout]');
   const NS = 'http://www.w3.org/2000/svg';
-  // A project switch, in the language of the opening: the lattice draws itself in over the work, and a soft
-  // circle centred on the artwork's source opens outward (towards Impressive Finishes) or closes back in
-  // (towards ProGlide), the outgoing site giving way to the incoming one at its edge; then the lattice draws
-  // itself out again. The outgoing site is a frozen copy of the devices over the live ones.
+  // A project switch, in the language of the opening, made by the grid itself: the lattice draws itself in
+  // over the devices (with its finer thirds), and the outgoing site, a frozen copy over the live devices, is
+  // cut along those same curves into cells. Each cell closes in on its own centre at its own moment, leaning
+  // outward from the artwork's source towards Impressive Finishes and back inward towards ProGlide, so the
+  // grid turns one site into the other with no travelling edge; then the lattice draws itself out again.
+  const GN = 36, GK = 1.1;
   function gxStop() {
     readoutEl && readoutEl.classList.remove('swapping');
     if (!gx) return;
     gx.clone.remove(); gx = null;
-    if (latSvg) latSvg.style.display = 'none';
+    if (latSvg) { latSvg.style.display = 'none'; latSvg.classList.remove('gx'); }
   }
+  // the lattice's own placement (as latLook draws it): lattice coordinates to the stage's
+  const latM = () => new DOMMatrix().translate(latC[0], latC[1]).rotate(-st.strA * 180 / Math.PI).scale(1 / st.str, st.str)
+    .rotate(st.strA * 180 / Math.PI).rotate(-st.spin * 180 / Math.PI).scale(st.sc / SC0).translate(-latC[0], -latC[1]);
+  // a point of the lattice from its two family coordinates (u along one, v along the other)
+  const latPt = (u, v) => { const th = Math.PI * (u + v) / GN, rr = H0 * SC0 * Math.exp(Math.PI * (u - v) / (GN * GK)); return [latC[0] + Math.cos(th) * rr, latC[1] - Math.sin(th) * rr]; };
   function gxStart(dir) {
     gxStop();
     const clone = cam.cloneNode(true);
@@ -624,25 +631,41 @@ void main(){
     clone.setAttribute('aria-hidden', 'true'); clone.inert = true; clone.classList.add('cam-was');
     clone.style.width = cam.offsetWidth + 'px';
     cam.after(clone);
-    const sr = stage.getBoundingClientRect(), sx = st.c[0] * innerWidth - sr.left, sy = (1 - st.c[1]) * vh() - sr.top;
-    const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => ({ cmp }));
-    // the circle's travel: from the nearest screen corner to past the farthest (with room for its soft edge)
-    const ds = screens.flatMap(({ cmp }) => { const r = cmp.getBoundingClientRect(); return [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - sr.left - sx, y - sr.top - sy)); });
     if (!latSvg) buildLat();
     Object.assign(latSvg.style, { display: '', opacity: 1, maskImage: '', webkitMaskImage: '' });
-    gx = { clone, screens, dir, at: performance.now(), css: '', geo: null, sx, sy, r0: Math.min(...ds), r1: Math.max(...ds) / .78 };
+    latSvg.classList.add('gx');
+    const sr = stage.getBoundingClientRect(), M = latM();
+    const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => ({ cmp, r: cmp.getBoundingClientRect() }));
+    // the cells over the screens: each edge walked in four steps so it follows the curve
+    const cells = [], ds = [];
+    for (let a = 0; a < 2 * GN; a++) for (let b = -60; b <= 60; b++) {
+      if ((a + b) & 1) continue;
+      const u = (a + b) / 2, v = (a - b) / 2;
+      const c = M.transformPoint(new DOMPoint(...latPt(u + .5, v + .5)));
+      if (!screens.some(({ r }) => c.x + sr.left > r.left - 40 && c.x + sr.left < r.right + 40 && c.y + sr.top > r.top - 40 && c.y + sr.top < r.bottom + 40)) continue;
+      const pts = [];
+      for (let t = 0; t < 4; t++) pts.push([u + t / 4, v]);
+      for (let t = 0; t < 4; t++) pts.push([u + 1, v + t / 4]);
+      for (let t = 0; t < 4; t++) pts.push([u + 1 - t / 4, v + 1]);
+      for (let t = 0; t < 4; t++) pts.push([u, v + 1 - t / 4]);
+      const d = Math.hypot(c.x - latC[0], c.y - latC[1]);
+      cells.push({ uv: pts.map(([x, y]) => latPt(x, y)), mid: latPt(u + .5, v + .5), d, rnd: Math.abs(Math.sin(u * 12.9898 + v * 78.233) * 43758.5453) % 1 });
+      ds.push(d);
+    }
+    const dMin = Math.min(...ds), dMax = Math.max(...ds);
+    // each cell's moment: mostly where it lies along the direction of travel, partly its own
+    cells.forEach((c) => { const x = (c.d - dMin) / Math.max(1, dMax - dMin); c.t0 = .28 + .44 * (.82 * (dir > 0 ? x : 1 - x) + .18 * c.rnd); });
+    gx = { clone, screens, dir, cells, at: performance.now(), css: '', geo: null };
   }
   function gxFrame() {
     if (!gx) return;
-    // the opening's own timing, a little quicker
-    const T = 1700, p = clamp((performance.now() - gx.at) / T, 0, 1);
-    const dIn = sm(0, .4, p), dOut = sm(.58, 1, p);
+    // the opening's own timing, a little longer so the cells can be seen to turn
+    const T = 1900, p = clamp((performance.now() - gx.at) / T, 0, 1);
+    const dIn = sm(0, .32, p), dOut = sm(.66, 1, p);
     latG.style.strokeDasharray = `${Math.max(0, dIn - dOut).toFixed(4)} 2`;
     latG.style.strokeDashoffset = (-dOut).toFixed(4);
-    latN.style.opacity = (sm(.2, .4, p) * (1 - sm(.6, .9, p))).toFixed(3);
+    latN.style.opacity = (sm(.2, .4, p) * (1 - sm(.66, .92, p))).toFixed(3);
     latLook();
-    const k = eio(sm(.25, .88, p));
-    const R = gx.dir > 0 ? gx.r0 + (gx.r1 - gx.r0) * k : gx.r1 - (gx.r1 - gx.r0) * k;
     // the copy follows the devices only when they actually move; its geometry is measured only then, so a
     // frame never writes a style and then forces a layout to read it back
     const css = cam.style.cssText + `;width:${cam.offsetWidth}px`;
@@ -651,18 +674,24 @@ void main(){
       const sr = stage.getBoundingClientRect();
       gx.geo = gx.screens.map((sc) => {
         // the screen's own coordinates (it is tilted with its device, so measure its projected box)
-        const r = sc.cmp.getBoundingClientRect(), kx = sc.cmp.offsetWidth / r.width, ky = sc.cmp.offsetHeight / r.height;
-        return { kr: (kx + ky) / 2, lx: (sr.left + gx.sx - r.left) * kx, ly: (sr.top + gx.sy - r.top) * ky };
+        const r = sc.cmp.getBoundingClientRect();
+        return { kx: sc.cmp.offsetWidth / r.width, ky: sc.cmp.offsetHeight / r.height, ox: r.left - sr.left, oy: r.top - sr.top };
       });
     }
+    // the cells still showing the outgoing site, each closing in on its centre (eased), in the lattice's current place
+    const M = latM(), live = [];
+    for (const c of gx.cells) {
+      const f = 1 - eio(sm(c.t0, c.t0 + .1, p));
+      if (f <= .002) continue;
+      const m = c.mid;
+      live.push(c.uv.map(([x, y]) => M.transformPoint(new DOMPoint(m[0] + (x - m[0]) * f, m[1] + (y - m[1]) * f))));
+    }
     gx.screens.forEach((sc, n) => {
-      const { kr, lx, ly } = gx.geo[n], a = R * kr, at = `${lx.toFixed(1)}px ${ly.toFixed(1)}px`;
-      // the outgoing site shows ahead of the circle's soft edge: outside it going out, inside it coming back
-      const m = gx.dir > 0 ? `radial-gradient(circle at ${at}, transparent ${(a * .78).toFixed(1)}px, #000 ${a.toFixed(1)}px)`
-        : `radial-gradient(circle at ${at}, #000 ${(a * .78).toFixed(1)}px, transparent ${a.toFixed(1)}px)`;
-      sc.cmp.style.maskImage = sc.cmp.style.webkitMaskImage = m;
+      const { kx, ky, ox, oy } = gx.geo[n];
+      const d = live.map((poly) => 'M' + poly.map((q) => `${((q.x - ox) * kx).toFixed(1)} ${((q.y - oy) * ky).toFixed(1)}`).join('L') + 'Z').join('');
+      sc.cmp.style.clipPath = `path('${d || 'M0 0Z'}')`;
     });
-    if (k > .45 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the circle reaches the middle
+    if (p > .5 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change halfway
     if (p >= 1) gxStop();
   }
 
