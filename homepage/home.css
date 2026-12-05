@@ -89,3 +89,5 @@ section { overflow: clip; }
 [data-keep] :is(h1, h2, h3, p, b, span, li, label, a:not(.pill)), [data-keep]:is(h1, h2, p) { text-shadow: 0 1px 2px rgba(8, 7, 28, .55), 0 0 22px rgba(8, 7, 28, .7); }
 /* gradient-filled text shows a shadow through its clear fill, so it takes a glow behind its box instead */
 [data-keep] .ln-glow > span { text-shadow: none; filter: drop-shadow(0 0 14px rgba(8, 7, 28, .75)); }
+/* the footer lets the artwork run on to the very bottom: only a light veil, so its small text stays easy to read */
+.foot { background: linear-gradient(to bottom, rgba(10, 9, 32, 0), rgba(10, 9, 32, .38)); }

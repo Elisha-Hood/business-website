@@ -606,12 +606,16 @@ void main(){
   let gx = null;
   const readoutEl = $('[data-readout]');
   const NS = 'http://www.w3.org/2000/svg';
-  // A project switch, kept to the screens: a copy of the outgoing devices sits over the incoming ones, and
-  // inside each screen a band of grid cells travels out from the artwork's centre (and back in towards it for the
-  // other project). Ahead of the band the old
-  // site shows, behind it the new one, and within it the two alternate cell by cell, a checkerboard of
-  // rings and sectors, so the change itself is made of grid; the only lines drawn are those cells' edges.
-  function gxStop() { readoutEl && readoutEl.classList.remove('swapping'); if (!gx) return; gx.clone.remove(); gx = null; }
+  // A project switch, in the language of the opening: the lattice draws itself in over the work, and a soft
+  // circle centred on the artwork's source opens outward (towards Impressive Finishes) or closes back in
+  // (towards ProGlide), the outgoing site giving way to the incoming one at its edge; then the lattice draws
+  // itself out again. The outgoing site is a frozen copy of the devices over the live ones.
+  function gxStop() {
+    readoutEl && readoutEl.classList.remove('swapping');
+    if (!gx) return;
+    gx.clone.remove(); gx = null;
+    if (latSvg) latSvg.style.display = 'none';
+  }
   function gxStart(dir) {
     gxStop();
     const clone = cam.cloneNode(true);
@@ -621,30 +625,24 @@ void main(){
     clone.style.width = cam.offsetWidth + 'px';
     cam.after(clone);
     const sr = stage.getBoundingClientRect(), sx = st.c[0] * innerWidth - sr.left, sy = (1 - st.c[1]) * vh() - sr.top;
-    const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => {
-      const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'gx-grid'); svg.setAttribute('aria-hidden', 'true');
-      Object.assign(svg.style, { left: cmp.offsetLeft + 'px', top: cmp.offsetTop + 'px', width: cmp.offsetWidth + 'px', height: cmp.offsetHeight + 'px' });
-      svg.innerHTML = '<defs><linearGradient id="gxg' + Math.random().toString(36).slice(2, 7) + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fe6ff"/><stop offset=".35" stop-color="#3f6bff"/><stop offset=".6" stop-color="#8a5cff"/><stop offset=".85" stop-color="#e04cff"/><stop offset="1" stop-color="#ff5fbf"/></linearGradient></defs><path/>';
-      svg.querySelector('path').setAttribute('stroke', `url(#${svg.querySelector('linearGradient').id})`);
-      cmp.after(svg);
-      return { cmp, svg, path: svg.querySelector('path') };
-    });
-    // the front's travel: from just before the nearest screen corner to just past the farthest
-    const W = Math.max(56, Math.min(120, innerHeight * .11));
+    const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => ({ cmp }));
+    // the circle's travel: from the nearest screen corner to past the farthest (with room for its soft edge)
     const ds = screens.flatMap(({ cmp }) => { const r = cmp.getBoundingClientRect(); return [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - sr.left - sx, y - sr.top - sy)); });
-    const rMid = (Math.min(...ds) + Math.max(...ds)) / 2;
-    gx = { clone, screens, dir, at: performance.now(), go: performance.now(), css: '', geo: null, sx, sy, W, r0: Math.min(...ds) - W - 8, r1: Math.max(...ds) + 8, S: Math.max(3, (W / 2) / rMid * 180 / Math.PI) };
+    if (!latSvg) buildLat();
+    Object.assign(latSvg.style, { display: '', opacity: 1, maskImage: '', webkitMaskImage: '' });
+    gx = { clone, screens, dir, at: performance.now(), css: '', geo: null, sx, sy, r0: Math.min(...ds), r1: Math.max(...ds) / .78 };
   }
   function gxFrame() {
     if (!gx) return;
-    // one movement from the click: the band sets off at once on a soft start, and the grid fades in as it goes
-    // a firm ease-in-out: quick through the middle, settled at either end
-    const now = performance.now(), P = 220, T = 1500, Q = 360;
-    const u = clamp((now - gx.go) / T, 0, 1), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-    const g = sm(0, P, now - gx.at), q = sm(T - 80, T + Q, now - gx.go);
-    // outward from the artwork's centre one way, back in towards it the other
-    const R = gx.dir > 0 ? gx.r0 + (gx.r1 - gx.r0) * k : gx.r1 - (gx.r1 - gx.r0) * k, W = gx.W, S = gx.S;
+    // the opening's own timing, a little quicker
+    const T = 1700, p = clamp((performance.now() - gx.at) / T, 0, 1);
+    const dIn = sm(0, .4, p), dOut = sm(.58, 1, p);
+    latG.style.strokeDasharray = `${Math.max(0, dIn - dOut).toFixed(4)} 2`;
+    latG.style.strokeDashoffset = (-dOut).toFixed(4);
+    latN.style.opacity = (sm(.2, .4, p) * (1 - sm(.6, .9, p))).toFixed(3);
+    latLook();
+    const k = eio(sm(.25, .88, p));
+    const R = gx.dir > 0 ? gx.r0 + (gx.r1 - gx.r0) * k : gx.r1 - (gx.r1 - gx.r0) * k;
     // the copy follows the devices only when they actually move; its geometry is measured only then, so a
     // frame never writes a style and then forces a layout to read it back
     const css = cam.style.cssText + `;width:${cam.offsetWidth}px`;
@@ -654,35 +652,18 @@ void main(){
       gx.geo = gx.screens.map((sc) => {
         // the screen's own coordinates (it is tilted with its device, so measure its projected box)
         const r = sc.cmp.getBoundingClientRect(), kx = sc.cmp.offsetWidth / r.width, ky = sc.cmp.offsetHeight / r.height;
-        return { kx, ky, kr: (kx + ky) / 2, lx: (sr.left + gx.sx - r.left) * kx, ly: (sr.top + gx.sy - r.top) * ky, Wd: sc.cmp.offsetWidth, H: sc.cmp.offsetHeight };
+        return { kr: (kx + ky) / 2, lx: (sr.left + gx.sx - r.left) * kx, ly: (sr.top + gx.sy - r.top) * ky };
       });
     }
     gx.screens.forEach((sc, n) => {
-      const { kr, lx, ly, Wd, H } = gx.geo[n];
-      const a = R * kr, w = W * kr, at = `${lx.toFixed(1)}px ${ly.toFixed(1)}px`;
-      const ring = (r1, r2) => `radial-gradient(circle at ${at}, transparent ${r1.toFixed(1)}px, #000 ${(r1 + .6).toFixed(1)}px, #000 ${r2.toFixed(1)}px, transparent ${(r2 + .6).toFixed(1)}px)`;
-      // old site shows: ahead of the band (beyond it going out, inside it coming back), and in the band's
-      // checkerboard (its leading half on odd sectors, the trailing half on even)
-      const ahead = gx.dir > 0 ? `radial-gradient(circle at ${at}, transparent ${(a + w).toFixed(1)}px, #000 ${(a + w + .6).toFixed(1)}px)`
-        : `radial-gradient(circle at ${at}, #000 ${a.toFixed(1)}px, transparent ${(a + .6).toFixed(1)}px)`;
-      const m = [ahead, ring(a, a + w), gx.dir > 0 ? ring(a + w / 2, a + w) : ring(a, a + w / 2),
-        `repeating-conic-gradient(from 0deg at ${at}, #000 0deg ${S.toFixed(2)}deg, transparent ${S.toFixed(2)}deg ${(2 * S).toFixed(2)}deg)`].join(', ');
-      Object.assign(sc.cmp.style, { maskImage: m, webkitMaskImage: m, maskComposite: 'add, intersect, exclude', webkitMaskComposite: 'source-over, source-in, xor' });
-      // the cells' edges: three arcs across the band and the sector lines between them, only where the screen is
-      const ang = [[0, 0], [Wd, 0], [0, H], [Wd, H]].map(([x, y]) => Math.atan2(x - lx, -(y - ly)) * 180 / Math.PI);
-      const mid = ang[0]; const un = ang.map((v) => v + 360 * Math.round((mid - v) / 360));
-      const lo = Math.floor(Math.min(...un) / S) * S, hi = Math.max(...un);
-      let d = '';
-      const pt = (rr, deg) => { const t = deg * Math.PI / 180; return `${(lx + Math.sin(t) * rr).toFixed(1)} ${(ly - Math.cos(t) * rr).toFixed(1)}`; };
-      if (a + w > 0) {
-        for (const rr of [a, a + w / 2, a + w]) if (rr > 0) d += `M${pt(rr, lo)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${pt(rr, hi)} `;
-        for (let deg = lo; deg <= hi; deg += S) d += `M${pt(Math.max(a, 0), deg)} L${pt(a + w, deg)} `;
-      }
-      sc.path.setAttribute('d', d);
-      sc.svg.style.opacity = (g * (1 - q)).toFixed(3);
+      const { kr, lx, ly } = gx.geo[n], a = R * kr, at = `${lx.toFixed(1)}px ${ly.toFixed(1)}px`;
+      // the outgoing site shows ahead of the circle's soft edge: outside it going out, inside it coming back
+      const m = gx.dir > 0 ? `radial-gradient(circle at ${at}, transparent ${(a * .78).toFixed(1)}px, #000 ${a.toFixed(1)}px)`
+        : `radial-gradient(circle at ${at}, #000 ${(a * .78).toFixed(1)}px, transparent ${a.toFixed(1)}px)`;
+      sc.cmp.style.maskImage = sc.cmp.style.webkitMaskImage = m;
     });
-    if (k > .42 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the front reaches the middle
-    if (now - gx.go > T + Q) gxStop();
+    if (k > .45 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change as the circle reaches the middle
+    if (p >= 1) gxStop();
   }
 
   /* ---------- 3: the interface assembled by the light ---------- */
