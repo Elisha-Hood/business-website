@@ -339,7 +339,9 @@
       if (opts.leave && !still()) await opts.leave(k, t);
       await render(k);
       seam.set(still() ? S.rest : S.switchFrom);
-      if (opts.enter && !still()) opts.enter(k, t);
+      // a concept's enter may return a promise: the slider then glides only once its transition is over
+      if (opts.enter && !still()) await opts.enter(k, t);
+      if (key !== k) return;
       sweep(S.switchPath);
     }));
     render('if');

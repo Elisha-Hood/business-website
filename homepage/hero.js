@@ -636,7 +636,7 @@ void main(){
   function gxStop() {
     readoutEl && readoutEl.classList.remove('swapping');
     if (!gx) return;
-    gx.clone.remove(); gx = null;
+    gx.clone.remove(); if (gx.done) gx.done(); gx = null;
     if (latSvg) { latSvg.style.display = 'none'; latSvg.classList.remove('gx'); }
   }
   // the lattice's own placement (as latLook draws it): lattice coordinates to the stage's
@@ -694,6 +694,10 @@ void main(){
     // each cell's moment: mostly where it lies along the direction of travel, partly its own
     cells.forEach((c) => { const x = (c.d - dMin) / Math.max(1, dMax - dMin); c.t0 = .28 + .44 * (.82 * (dir > 0 ? x : 1 - x) + .18 * c.rnd); });
     gx = { clone, screens, dir, cells, at: performance.now(), css: '', geo: null };
+    // the switch keeps its own frame loop at the screen's full rate: tied to the field's frames it ran only as
+    // fast as the shader (30 fps or less on a busy device), which made it look slow and choppy
+    const run = gx, loop = () => { if (gx !== run) return; gxFrame(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
   }
   function gxFrame() {
     if (!gx) return;
@@ -864,7 +868,7 @@ void main(){
     // the hero's reveal
     const rvOpen = S ? 1 : clamp((t - (EXP === 3 ? 2400 : 2500)) / (EXP === 3 ? 1600 : 1400), 0, 1);
     const rv = S ? 1 : Math.min(rvOpen, sw());
-    if (EXP === 2) { if (S) gxStop(); else gxFrame(); }
+    if (EXP === 2 && S) gxStop();
     if (stage && (rv < 1 || st.rv !== 1)) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * vh()], !!tw && rvOpen >= 1);
     st.rv = rv;
     // after the reveal the material flows round the work; during a switch it lets go and closes over it
@@ -928,7 +932,8 @@ void main(){
         scale: .8, small: .58, dpr: 2, min: .7, vh: true, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
         uniforms: ['uHv', 'uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
-        ride: true,
+        // while the switch runs the field steps back to about 30 fps, leaving the frame to the switch
+        lite: () => !!gx, ride: true,
         fluid: true,  // during a switch the field paints every other frame, leaving the screens the time
       });
     } catch (e) { runner = null; }
@@ -975,7 +980,7 @@ void main(){
     buttons: '.tile',
     sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, EXP === 2 ? 1250 : 900]] },
     leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(k === 'if' ? 1 : -1); readoutEl && readoutEl.classList.add('swapping'); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
-    enter: EXP === 2 ? () => { if (gx) runner && runner.busy(2600); } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
+    enter: EXP === 2 ? () => { if (!gx) return; runner && runner.busy(2600); return new Promise((r) => (gx.done = r)); } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
   });
   if (fine.matches && h) {
     let raf = 0;
