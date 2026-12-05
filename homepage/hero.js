@@ -928,7 +928,7 @@ void main(){
         scale: .8, small: .58, dpr: 2, min: .7, vh: true, // clarity: device pixels up to 2x; the runner still lowers this on slow machines
         uniforms: ['uHv', 'uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
-        lite: () => !!gx, ride: true,
+        ride: true,
         fluid: true,  // during a switch the field paints every other frame, leaving the screens the time
       });
     } catch (e) { runner = null; }
