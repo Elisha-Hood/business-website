@@ -636,6 +636,7 @@ void main(){
   function gxStop() {
     readoutEl && readoutEl.classList.remove('swapping');
     if (!gx) return;
+    gx.timers.forEach(clearTimeout); gx.anims.forEach((a) => a.cancel());
     gx.clone.remove(); if (gx.done) gx.done(); gx = null;
     if (latSvg) { latSvg.style.display = 'none'; latSvg.classList.remove('gx'); }
   }
@@ -644,8 +645,13 @@ void main(){
     .rotate(st.strA * 180 / Math.PI).rotate(-st.spin * 180 / Math.PI).scale(st.sc / SC0).translate(-latC[0], -latC[1]);
   // a point of the lattice from its two family coordinates (u along one, v along the other)
   const latPt = (u, v) => { const th = Math.PI * (u + v) / GN, rr = H0 * SC0 * Math.exp(Math.PI * (u - v) / (GN * GK)); return [latC[0] + Math.cos(th) * rr, latC[1] - Math.sin(th) * rr]; };
+  /* The switch is built once, then left to the compositor: every cell of the outgoing screens is its own small
+     tile (its slice of the old picture, painted once) that shrinks to its centre with a transform animation, and
+     the lattice is drawn once and fades in and out. Nothing is repainted while it runs, so it stays smooth on
+     phones whose browsers paint canvas and SVG on the CPU (Firefox on Android stuttered at 10-25 fps). */
   function gxStart(dir) {
     gxStop();
+    const T = 1900; // the opening's own timing, a little longer so the cells can be seen to turn
     const clone = cam.cloneNode(true);
     // a picture only: no ids and no data hooks, so the hero's own queries never find it
     [clone, ...clone.querySelectorAll('*')].forEach((e) => { e.removeAttribute('id'); [...e.attributes].forEach((at) => at.name.startsWith('data-') && e.removeAttribute(at.name)); });
@@ -655,26 +661,24 @@ void main(){
     if (!latSvg) buildLat();
     Object.assign(latSvg.style, { display: '', opacity: 1, maskImage: '', webkitMaskImage: '' });
     latSvg.classList.add('gx');
+    latG.style.strokeDasharray = 'none'; latG.style.strokeDashoffset = '0'; latN.style.opacity = .85;
+    latLook();
     const sr = stage.getBoundingClientRect(), M = latM();
-    // the outgoing screens are painted once into canvases, and each frame only the canvas is clipped: clipping the
-    // pictures themselves (inside the tilted devices) made a phone re-render them on every frame of the switch
     const dpr = Math.min(2, devicePixelRatio || 1), orig = [...cam.querySelectorAll('.cmp')];
     const screens = [...clone.querySelectorAll('.cmp')].map((cmp, n) => {
-      const w = cmp.offsetWidth, h = cmp.offsetHeight, o = orig[n];
-      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * dpr)); cv.height = Math.max(1, Math.round(h * dpr));
-      cv.className = 'gx-cv'; cv.setAttribute('aria-hidden', 'true');
-      const src = document.createElement('canvas'); src.width = cv.width; src.height = cv.height;
+      const w = cmp.offsetWidth, h = cmp.offsetHeight, o = orig[n], r = cmp.getBoundingClientRect();
+      // the outgoing screen as one picture: object-fit cover, anchored to the top, the old site left of the seam
+      const src = document.createElement('canvas'); src.width = Math.max(1, Math.round(w * dpr)); src.height = Math.max(1, Math.round(h * dpr));
       const x = src.getContext('2d'); x.scale(dpr, dpr);
-      // object-fit: cover, anchored to the top, as the screens show them
       const cover = (img) => { const iw = img && img.naturalWidth, ih = img && img.naturalHeight; if (!iw || !ih) return; const k = Math.max(w / iw, h / ih); try { x.drawImage(img, (w - iw * k) / 2, 0, iw * k, ih * k); } catch (e) { /* not drawable */ } };
       cover(o && o.querySelector('.cmp-after'));
       const pv = parseFloat((o || cmp).style.getPropertyValue('--p'));
       x.save(); x.beginPath(); x.rect(0, 0, w * (isNaN(pv) ? 50 : pv) / 100, h); x.clip(); cover(o && o.querySelector('.cmp-before img')); x.restore();
       cmp.querySelectorAll('.cmp-after, .cmp-before').forEach((e) => e.remove());
-      cmp.prepend(cv);
-      return { cmp, r: cmp.getBoundingClientRect(), cv, ctx: cv.getContext('2d'), src, dpr };
+      // the screen's own coordinates (it is tilted with its device, so measure its projected box)
+      return { cmp, w, h, r, src, kx: w / r.width, ky: h / r.height, ox: r.left - sr.left, oy: r.top - sr.top };
     });
-    // the cells over the screens: each edge walked in two steps (enough at this size, and half the clipping work)
+    // the cells over the screens, in the lattice's place at the start
     const cells = [], ds = [];
     for (let a = 0; a < 2 * GN; a++) for (let b = -60; b <= 60; b++) {
       if ((a + b) & 1) continue;
@@ -687,57 +691,48 @@ void main(){
       for (let t = 0; t < 2; t++) pts.push([u + 1 - t / 2, v + 1]);
       for (let t = 0; t < 2; t++) pts.push([u, v + 1 - t / 2]);
       const d = Math.hypot(c.x - latC[0], c.y - latC[1]);
-      cells.push({ uv: pts.map(([x, y]) => latPt(x, y)), mid: latPt(u + .5, v + .5), d, rnd: Math.abs(Math.sin(u * 12.9898 + v * 78.233) * 43758.5453) % 1 });
+      cells.push({ poly: pts.map(([x, y]) => M.transformPoint(new DOMPoint(...latPt(x, y)))), mid: c, d, rnd: Math.abs(Math.sin(u * 12.9898 + v * 78.233) * 43758.5453) % 1 });
       ds.push(d);
     }
     const dMin = Math.min(...ds), dMax = Math.max(...ds);
     // each cell's moment: mostly where it lies along the direction of travel, partly its own
     cells.forEach((c) => { const x = (c.d - dMin) / Math.max(1, dMax - dMin); c.t0 = .28 + .44 * (.82 * (dir > 0 ? x : 1 - x) + .18 * c.rnd); });
-    gx = { clone, screens, dir, cells, at: performance.now(), css: '', geo: null };
-    // the switch keeps its own frame loop at the screen's full rate: tied to the field's frames it ran only as
-    // fast as the shader (30 fps or less on a busy device), which made it look slow and choppy
-    const run = gx, loop = () => { if (gx !== run) return; gxFrame(); requestAnimationFrame(loop); };
-    requestAnimationFrame(loop);
+    const anims = [], ease = 'cubic-bezier(.65, 0, .35, 1)';
+    screens.forEach((sc) => {
+      const frag = document.createDocumentFragment();
+      for (const c of cells) {
+        // the cell in the screen's own pixels; its box, clipped to the screen
+        const P = c.poly.map((q) => [(q.x - sc.ox) * sc.kx, (q.y - sc.oy) * sc.ky]);
+        const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]);
+        const x0 = Math.max(0, Math.floor(Math.min(...xs))), y0 = Math.max(0, Math.floor(Math.min(...ys)));
+        const x1 = Math.min(sc.w, Math.ceil(Math.max(...xs))), y1 = Math.min(sc.h, Math.ceil(Math.max(...ys)));
+        if (x1 - x0 < 1 || y1 - y0 < 1) continue;
+        const el = document.createElement('canvas');
+        el.className = 'gx-cell';
+        el.width = Math.round((x1 - x0) * dpr); el.height = Math.round((y1 - y0) * dpr);
+        el.getContext('2d').drawImage(sc.src, x0 * dpr, y0 * dpr, el.width, el.height, 0, 0, el.width, el.height);
+        const mx = (c.mid.x - sc.ox) * sc.kx - x0, my = (c.mid.y - sc.oy) * sc.ky - y0;
+        Object.assign(el.style, {
+          left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px',
+          clipPath: `polygon(${P.map(([px, py]) => `${(px - x0).toFixed(1)}px ${(py - y0).toFixed(1)}px`).join(',')})`,
+          transformOrigin: `${mx.toFixed(1)}px ${my.toFixed(1)}px`,
+        });
+        frag.appendChild(el);
+        anims.push(el.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.001)' }], { duration: T * .1, delay: T * c.t0, easing: ease, fill: 'forwards' }));
+      }
+      sc.cmp.prepend(frag);
+    });
+    // the lattice comes in, holds while the cells turn, and goes, as the opening's does
+    anims.push(latSvg.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: T, easing: 'ease-in-out', fill: 'forwards' }));
+    gx = { clone, dir, anims, css: clone.style.cssText, timers: [] };
+    // the notes change halfway; then it is over
+    gx.timers.push(setTimeout(() => readoutEl && readoutEl.classList.remove('swapping'), T * .5), setTimeout(gxStop, T + 30));
   }
+  // the copy follows the devices only if they move during the switch (a style write only when they did)
   function gxFrame() {
     if (!gx) return;
-    // the opening's own timing, a little longer so the cells can be seen to turn
-    const T = 1900, p = clamp((performance.now() - gx.at) / T, 0, 1);
-    const dIn = sm(0, .32, p), dOut = sm(.66, 1, p);
-    latG.style.strokeDasharray = `${Math.max(0, dIn - dOut).toFixed(4)} 2`;
-    latG.style.strokeDashoffset = (-dOut).toFixed(4);
-    latN.style.opacity = (sm(.2, .4, p) * (1 - sm(.66, .92, p))).toFixed(3);
-    latLook();
-    // the copy follows the devices only when they actually move; its geometry is measured only then, so a
-    // frame never writes a style and then forces a layout to read it back
     const css = cam.style.cssText + `;width:${cam.offsetWidth}px`;
-    if (css !== gx.css) { gx.css = css; gx.clone.style.cssText = css; gx.geo = null; }
-    if (!gx.geo) {
-      const sr = stage.getBoundingClientRect();
-      gx.geo = gx.screens.map((sc) => {
-        // the screen's own coordinates (it is tilted with its device, so measure its projected box)
-        const r = sc.cmp.getBoundingClientRect();
-        return { kx: sc.cmp.offsetWidth / r.width, ky: sc.cmp.offsetHeight / r.height, ox: r.left - sr.left, oy: r.top - sr.top };
-      });
-    }
-    // the cells still showing the outgoing site, each closing in on its centre (eased), in the lattice's current place
-    const M = latM(), live = [];
-    for (const c of gx.cells) {
-      const f = 1 - eio(sm(c.t0, c.t0 + .1, p));
-      if (f <= .002) continue;
-      const m = c.mid;
-      live.push(c.uv.map(([x, y]) => M.transformPoint(new DOMPoint(m[0] + (x - m[0]) * f, m[1] + (y - m[1]) * f))));
-    }
-    gx.screens.forEach((sc, n) => {
-      const { kx, ky, ox, oy } = gx.geo[n], g = sc.ctx;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, sc.cv.width, sc.cv.height);
-      if (!live.length) return;
-      g.save(); g.setTransform(sc.dpr, 0, 0, sc.dpr, 0, 0); g.beginPath();
-      for (const poly of live) poly.forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q.x - ox) * kx, (q.y - oy) * ky));
-      g.clip(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sc.src, 0, 0); g.restore();
-    });
-    if (p > .5 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change halfway
-    if (p >= 1) gxStop();
+    if (css !== gx.css) { gx.css = css; gx.clone.style.cssText = css; }
   }
 
   /* ---------- 3: the interface assembled by the light ---------- */
@@ -868,7 +863,7 @@ void main(){
     // the hero's reveal
     const rvOpen = S ? 1 : clamp((t - (EXP === 3 ? 2400 : 2500)) / (EXP === 3 ? 1600 : 1400), 0, 1);
     const rv = S ? 1 : Math.min(rvOpen, sw());
-    if (EXP === 2 && S) gxStop();
+    if (EXP === 2) { if (S) gxStop(); else gxFrame(); }
     if (stage && (rv < 1 || st.rv !== 1)) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * vh()], !!tw && rvOpen >= 1);
     st.rv = rv;
     // after the reveal the material flows round the work; during a switch it lets go and closes over it
