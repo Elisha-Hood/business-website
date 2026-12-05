@@ -151,6 +151,15 @@ vec2 lat2(vec2 q, float N, float K, float rot, float pix, float da){
 }
 float roundSD(vec2 uv, vec4 r, float asp, float rad){ vec4 s = r + vec4(rad / asp, rad, -rad / asp, -rad); s.zw = max(s.zw, s.xy + 1e-3); return rectSD(uv, s, asp) - rad; }
 float segSD(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); return length(pa - ba * h); }
+// a sheet's cross-section as a curved surface: the normal across its width (x in -1..1) lit by a light that
+// slowly rolls along it (t), so each ribbon reads as turning in depth. x: diffuse, y: a soft sheen
+vec2 curv(float x, float t){
+  vec2 n = vec2(x, sqrt(max(1. - x * x, 0.)));
+  vec2 L = normalize(vec2(-.45 + .3 * sin(t), 1.));
+  float dif = max(dot(n, L), 0.);
+  float sh = exp(-pow((x - L.x * .82) / .17, 2.));
+  return vec2(dif, sh);
+}
 vec3 mini(vec2 q, float a){
   float rq = length(q), aq = at2(q.y, q.x); vec3 c = vec3(0.);
   for (int i = 0; i < 2; i++) {
@@ -193,7 +202,8 @@ void bloomL(inout vec3 col, vec2 uv, float asp, float pix, vec4 L, vec4 Lt, floa
     float body = smoothstep(width + aa, width - aa, d), x = w / width;
     float dout = max(d - width, 0.) * 6.2831853 * rr;                       // distance outside the sheet, in screen units
     float halo = exp(-dout * dout / .006);
-    float shade = .5 + .5 * sqrt(max(1. - x * x, 0.)), hl = exp(-pow((x + .38) / .22, 2.));
+    vec2 cv = curv(x, rr * 1.6 - uTime * .07 + fi * 2.1 + Lt.z * 4.);
+    float shade = mix(.5 + .5 * sqrt(max(1. - x * x, 0.)), .34 + .7 * cv.x, .7), hl = mix(exp(-pow((x + .38) / .22, 2.)), cv.y, .75);
     float edge = smoothstep(aa * 1.8, 0., abs(d - width)) * smoothstep(.06, .025, fw);
     float fall = smoothstep(Lc * .5, .25 + Lc, rr) * exp(-rr * (.52 + fi * .12));
     vec3 sc = pal5(fi * .29 + rr * .42 - uTime * .026 + sin(w * 6.2831853) / (6.2831853 * width) * .06 + Lt.z);
@@ -274,8 +284,9 @@ void main(){
     float aa = min(fw, .05) * .9 + 1e-4;
     float body = smoothstep(width + aa, width - aa, d);
     float x = w / width;                                                  // -1..1 across the sheet
-    float shade = .5 + .5 * sqrt(max(1. - x * x, 0.));                   // rounder in the middle
-    float hl = exp(-pow((x + .38) / .2, 2.));                             // where its curve catches the light
+    vec2 cv = curv(x, rr * 1.5 - uTime * .06 + fi * 1.7);                // a light rolling along it, so it turns in depth
+    float shade = mix(.5 + .5 * sqrt(max(1. - x * x, 0.)), .34 + .7 * cv.x, .7);  // rounder in the middle, one side in shade
+    float hl = mix(exp(-pow((x + .38) / .2, 2.)), cv.y, .75);           // where its curve catches the light
     float edge = smoothstep(aa * 1.6, 0., abs(d - width)) * smoothstep(.08, .035, fw);
     float fall = smoothstep(.0, .16, rr) * exp(-rr * (.62 + fi * .14));
     vec3 irid = film(w * 1.6 + rr * 1.1 + fi * .23 + uTime * .015);
@@ -633,6 +644,9 @@ void main(){
   // outward from the artwork's source towards Impressive Finishes and back inward towards ProGlide, so the
   // grid turns one site into the other with no travelling edge; then the lattice draws itself out again.
   const GN = 36, GK = 1.1;
+  // the lattice's gradient (buildLat's stops) at t in 0..1
+  const LATS = [[0, 79, 230, 255], [.3, 63, 107, 255], [.55, 138, 92, 255], [.8, 224, 76, 255], [1, 255, 95, 191]];
+  const latCol = (t) => { t = Math.min(1, Math.max(0, t)); let i = 1; while (i < 4 && LATS[i][0] < t) i++; const a = LATS[i - 1], b = LATS[i], k = (t - a[0]) / (b[0] - a[0] || 1); return `rgb(${[1, 2, 3].map((j) => Math.round(a[j] + (b[j] - a[j]) * k)).join(',')})`; };
   function gxStop() {
     readoutEl && readoutEl.classList.remove('swapping');
     if (!gx) return;
@@ -686,17 +700,18 @@ void main(){
       const c = M.transformPoint(new DOMPoint(...latPt(u + .5, v + .5)));
       if (!screens.some(({ r }) => c.x + sr.left > r.left - 40 && c.x + sr.left < r.right + 40 && c.y + sr.top > r.top - 40 && c.y + sr.top < r.bottom + 40)) continue;
       const pts = [];
-      for (let t = 0; t < 2; t++) pts.push([u + t / 2, v]);
-      for (let t = 0; t < 2; t++) pts.push([u + 1, v + t / 2]);
-      for (let t = 0; t < 2; t++) pts.push([u + 1 - t / 2, v + 1]);
-      for (let t = 0; t < 2; t++) pts.push([u, v + 1 - t / 2]);
+      // four steps an edge, so each cell's sides follow the lattice's curves rather than cutting across them
+      for (let t = 0; t < 4; t++) pts.push([u + t / 4, v]);
+      for (let t = 0; t < 4; t++) pts.push([u + 1, v + t / 4]);
+      for (let t = 0; t < 4; t++) pts.push([u + 1 - t / 4, v + 1]);
+      for (let t = 0; t < 4; t++) pts.push([u, v + 1 - t / 4]);
       const d = Math.hypot(c.x - latC[0], c.y - latC[1]);
       cells.push({ poly: pts.map(([x, y]) => M.transformPoint(new DOMPoint(...latPt(x, y)))), mid: c, d, rnd: Math.abs(Math.sin(u * 12.9898 + v * 78.233) * 43758.5453) % 1 });
       ds.push(d);
     }
     const dMin = Math.min(...ds), dMax = Math.max(...ds);
     // each cell's moment: mostly where it lies along the direction of travel, partly its own
-    cells.forEach((c) => { const x = (c.d - dMin) / Math.max(1, dMax - dMin); c.t0 = .28 + .44 * (.82 * (dir > 0 ? x : 1 - x) + .18 * c.rnd); });
+    cells.forEach((c) => { const x = (c.d - dMin) / Math.max(1, dMax - dMin); c.t0 = .22 + .4 * (.86 * (dir > 0 ? x : 1 - x) + .14 * c.rnd); });
     const anims = [], ease = 'cubic-bezier(.65, 0, .35, 1)';
     screens.forEach((sc) => {
       const frag = document.createDocumentFragment();
@@ -710,7 +725,11 @@ void main(){
         const el = document.createElement('canvas');
         el.className = 'gx-cell';
         el.width = Math.round((x1 - x0) * dpr); el.height = Math.round((y1 - y0) * dpr);
-        el.getContext('2d').drawImage(sc.src, x0 * dpr, y0 * dpr, el.width, el.height, 0, 0, el.width, el.height);
+        const g = el.getContext('2d');
+        g.drawImage(sc.src, x0 * dpr, y0 * dpr, el.width, el.height, 0, 0, el.width, el.height);
+        // the cell carries its own edge in the lattice's colour, so as it closes the grid gathers with it
+        g.scale(dpr, dpr); g.beginPath(); P.forEach(([px, py], i) => g[i ? 'lineTo' : 'moveTo'](px - x0, py - y0)); g.closePath();
+        g.lineWidth = 2.4; g.strokeStyle = latCol((c.mid.x * sr.width + (sr.height - c.mid.y) * sr.height) / (sr.width * sr.width + sr.height * sr.height)); g.globalAlpha = .85; g.stroke();
         const mx = (c.mid.x - sc.ox) * sc.kx - x0, my = (c.mid.y - sc.oy) * sc.ky - y0;
         Object.assign(el.style, {
           left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px',
@@ -718,12 +737,21 @@ void main(){
           transformOrigin: `${mx.toFixed(1)}px ${my.toFixed(1)}px`,
         });
         frag.appendChild(el);
-        anims.push(el.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.001)' }], { duration: T * .1, delay: T * c.t0, easing: ease, fill: 'forwards' }));
+        // it closes with a slight turn along the spiral, and fades as it reaches its centre: no cell pops out
+        const rot = 14 * dir;
+        anims.push(el.animate([{ transform: 'rotate(0deg) scale(1)', opacity: 1 }, { transform: `rotate(${rot * .7}deg) scale(.45)`, opacity: 1, offset: .55 }, { transform: `rotate(${rot}deg) scale(0.02)`, opacity: 0 }], { duration: T * .16, delay: T * c.t0, easing: ease, fill: 'forwards' }));
       }
       sc.cmp.prepend(frag);
     });
     // the lattice comes in, holds while the cells turn, and goes, as the opening's does
-    anims.push(latSvg.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: T, easing: 'ease-in-out', fill: 'forwards' }));
+    // it settles onto the devices, holds as they turn (a drift too small to part it from the cells), and recedes:
+    // one movement from start to end. Transform and opacity only, so the compositor runs it.
+    latSvg.style.transformOrigin = `${latC[0].toFixed(1)}px ${latC[1].toFixed(1)}px`;
+    anims.push(latSvg.animate([
+      { opacity: 0, transform: 'scale(1.06) rotate(-2deg)', easing: 'cubic-bezier(.2, .7, .3, 1)' },
+      { opacity: 1, transform: 'scale(1) rotate(0deg)', offset: .24 },
+      { opacity: 1, transform: 'scale(.996) rotate(.15deg)', offset: .74, easing: 'cubic-bezier(.5, 0, .75, .4)' },
+      { opacity: 0, transform: 'scale(.97) rotate(1.2deg)' }], { duration: T, fill: 'forwards' }));
     gx = { clone, dir, anims, css: clone.style.cssText, timers: [] };
     // the notes change halfway; then it is over
     gx.timers.push(setTimeout(() => readoutEl && readoutEl.classList.remove('swapping'), T * .5), setTimeout(gxStop, T + 30));

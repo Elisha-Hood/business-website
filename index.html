@@ -16,12 +16,12 @@
   <link rel="stylesheet" href="liquid/a/style.css">
   <link rel="stylesheet" href="studies/shared/study.css">
   <link rel="stylesheet" href="homepage/hero.css?v=6">
-  <link rel="stylesheet" href="homepage/home.css">
+  <link rel="stylesheet" href="homepage/home.css?v=7">
   <script>!function(d){var s=false;try{s=localStorage.getItem('motion')==='paused'}catch(e){}d.className='js'+(s||matchMedia('(prefers-reduced-motion: reduce)').matches?' still':'')}(document.documentElement)</script>
   <script src="liquid/shared/open.js?v=4" data-key="home-bloom"></script>
   <script src="liquid/shared/core.js?v=5" data-work="assets/work/" defer></script>
-  <script src="homepage/hero.js?v=6" defer></script>
-  <script src="homepage/home.js" defer></script>
+  <script src="homepage/hero.js?v=7" defer></script>
+  <script src="homepage/home.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -30,13 +30,14 @@
   <header class="top">
     <!-- confirm: business name (provisional “Studio”, name to come) -->
     <a class="brand" href="./"><img src="assets/brand/icon.svg" alt="" width="28" height="28"><span>Studio</span><small>name to come</small><span class="sr-only">, home</span></a>
-    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="nav">Menu</button>
+    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="nav"><span class="menu-lines" aria-hidden="true"></span><span>Menu</span></button>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="#work">Work</a>
       <a href="#studio">Studio</a>
       <a href="#services">Services</a>
       <a href="#process">Process</a>
       <a href="contact.html">Contact</a>
+      <a class="nav-cta" href="contact.html?intent=review">Free website review</a>
     </nav>
     <button class="motion" type="button" data-motion aria-pressed="false"><span class="motion-i" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
     <a class="pill pill-top" href="contact.html?intent=review">Free website review</a>
@@ -104,18 +105,18 @@
         <li class="proj">
           <a href="impressive-finishes.html">
             <span class="proj-shot"><img src="assets/work/if-live-gallery-desktop-960.webp" srcset="assets/work/if-live-gallery-desktop-960.webp 960w, assets/work/if-live-gallery-desktop-1600.webp 1600w" sizes="(max-width: 860px) 92vw, 46vw" width="1600" height="1000" alt="The Impressive Finishes website’s project gallery on a computer" loading="lazy" decoding="async"></span>
-            <span class="proj-meta"><b>Impressive Finishes</b><span>Redesign</span></span>
-            <span class="proj-d">A family-owned painting company in North Metro Atlanta. We redesigned and rebuilt the site, and moved it without losing what worked.</span>
-            <span class="proj-go">Read the story</span>
+            <span class="proj-meta" data-keep=".2"><b>Impressive Finishes</b><span>Redesign</span></span>
+            <span class="proj-d" data-keep=".2">A family-owned painting company in North Metro Atlanta. We redesigned and rebuilt the site, and moved it without losing what worked.</span>
+            <span class="proj-go" data-keep=".2">Read the story</span>
           </a>
         </li>
         <!-- confirm: Robbie Grupp has approved showing ProGlide Academy, its screenshots and the live link as one of our projects -->
         <li class="proj">
           <a href="proglide-academy.html">
             <span class="proj-shot"><img src="assets/work/pg-gallery-720x450.webp" srcset="assets/work/pg-gallery-720x450.webp 720w, assets/work/pg-gallery-1440x900.webp 1440w" sizes="(max-width: 860px) 92vw, 46vw" width="1440" height="900" alt="The ProGlide Academy website’s gallery of aerial footage on a computer" loading="lazy" decoding="async"></span>
-            <span class="proj-meta"><b>ProGlide Academy</b><span>New build</span></span>
-            <span class="proj-d">A first website for an FAA Part 107 drone pilot course, built around the instructor’s own aerial footage, with a paid-course experience behind it.</span>
-            <span class="proj-go">Read the story</span>
+            <span class="proj-meta" data-keep=".2"><b>ProGlide Academy</b><span>New build</span></span>
+            <span class="proj-d" data-keep=".2">A first website for an FAA Part 107 drone pilot course, built around the instructor’s own aerial footage, with a paid-course experience behind it.</span>
+            <span class="proj-go" data-keep=".2">Read the story</span>
           </a>
         </li>
       </ul>
@@ -183,6 +184,7 @@
       <a href="website-maintenance.html">Maintenance &amp; support</a>
       <a href="about.html">About the studio</a>
       <a href="contact.html">Contact</a>
+      <a class="nav-cta" href="contact.html?intent=review">Free website review</a>
     </nav>
     <p class="foot-small">Preview of the new homepage. Not the live site yet, and the studio name is still to come.</p>
   </footer>

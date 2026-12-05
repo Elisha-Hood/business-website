@@ -122,3 +122,47 @@ main :is(h1, h2, h3, p, li, dt, dd, figcaption, .eyebrow), .foot :is(p, a, li) {
   .chapters button { background: rgba(21, 18, 61, .82); color: var(--ink-2); }
   .chapters [aria-pressed="true"] { background: rgba(30, 26, 82, .95); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ultra); }
 }
+
+/* ---------- polish: the homepage's finish carried inward ---------- */
+/* gradient words: the homepage's “prove it.” treatment, clean colour with the halo behind the box, not through it */
+h2 em, h1 em, .t-xl em, .t-lg em, .t-mega em { font-weight: 400; background: linear-gradient(100deg, #7fe3ff, #b9a4ff 35%, #ff9fd0 60%, #ffd2a8 80%, #7fe3ff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 14px rgba(8, 7, 28, .75)); }
+/* screenshots: a hairline of the field's colours and coloured light beneath, as the homepage's project frames */
+.frame, .plate, .cmp-wide { box-shadow: 0 0 0 1px rgba(201, 203, 255, .14), 0 30px 80px -30px rgba(61, 107, 255, .5), 0 50px 90px -46px rgba(0, 0, 0, .7); }
+.frame::after, .plate::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2; background: linear-gradient(135deg, #4fe6ff, #3f6bff 30%, #8a5cff 55%, #e04cff 80%, #ff5fbf); opacity: .4;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* the gallery plate carries the homepage's offset frame, a line of the gradient set down and out */
+.plate-wrap::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 10; translate: 18px 18px; border-radius: 22px; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, #4fe6ff, #3f6bff 30%, #8a5cff 55%, #e04cff 80%, #ff5fbf); opacity: .5;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* the portraits' frames: a fine line, not a thick rim */
+.lens { --rim: 1.5px; }
+.lens::before { background: linear-gradient(150deg, #7fe3ff, #b9a4ff 40%, #ff9fd0 75%, #ffd2a8); opacity: .8; }
+.lens { box-shadow: 0 40px 90px -40px rgba(123, 92, 255, .55); }
+
+/* the header: glass once scrolled, its edge a faint line of the gradient */
+.top::before { background: rgba(12, 10, 38, .62); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 1px 0 rgba(201, 203, 255, .1), 0 18px 40px -28px rgba(0, 0, 0, .7); }
+.nav-list > li > a, .navlink { position: relative; }
+@media (min-width: 900px) {
+  .nav-list > li > a:hover, .navlink:hover { background: none; color: var(--ink); }
+  .nav-list > li > a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 1px; background: var(--silk); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+  .nav-list > li > a:hover::after, .nav-list > li > a:focus-visible::after { transform: scaleX(1); }
+  .nav-list a[aria-current="page"] { box-shadow: none; }
+  .nav-list a[aria-current="page"]::after { transform: scaleX(1); }
+}
+@media (max-width: 899px) {
+  .top::before { opacity: 1; }
+  .menu-btn { background: rgba(201, 203, 255, .08); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+  .menu-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 1px rgba(127, 227, 255, .55); }
+  .nav-list { background: rgba(16, 13, 48, .95); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: 0 0 0 1px rgba(201, 203, 255, .16), 0 40px 80px -30px rgba(0, 0, 0, .85); padding: 10px; }
+  .nav-list::before { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; background: var(--silk); opacity: .5; }
+  .nav-list > li > a { min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 1.3rem; font-stretch: 115%; font-weight: 400; color: var(--ink); }
+  .nav-list > li + li { box-shadow: 0 -1px 0 rgba(201, 203, 255, .08); }
+  .nav-list a[aria-current="page"] { background: rgba(201, 203, 255, .08); }
+  .nav-list a[aria-current="page"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ultra); box-shadow: 0 0 10px var(--ultra); margin-right: 4px; }
+  .sub a { padding: 10px 16px; }
+  .sub-t { font-size: 1.05rem; }
+  .nav-list > li { opacity: 0; translate: 0 6px; transition: opacity .3s ease, translate .4s var(--ease); }
+  .nav.open .nav-list > li { opacity: 1; translate: 0 0; }
+  .nav.open .nav-list > li:nth-child(2) { transition-delay: .03s; } .nav.open .nav-list > li:nth-child(3) { transition-delay: .06s; } .nav.open .nav-list > li:nth-child(4) { transition-delay: .09s; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-list > li { transition: none !important; } }

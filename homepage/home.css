@@ -91,3 +91,48 @@ section { overflow: clip; }
 [data-keep] .ln-glow > span { text-shadow: none; filter: drop-shadow(0 0 14px rgba(8, 7, 28, .75)); }
 /* the footer lets the artwork run on to the very bottom: only a light veil, so its small text stays easy to read */
 .foot { background: linear-gradient(to bottom, rgba(10, 9, 32, 0), rgba(10, 9, 32, .38)); }
+
+/* ---------- header: clear over the opening, glass once the page moves under it ---------- */
+.top { transition: background-color .4s var(--ease), box-shadow .4s var(--ease); }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--irid); opacity: 0; transition: opacity .4s var(--ease); pointer-events: none; }
+.top.scrolled { background: rgba(12, 10, 38, .62); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .7); }
+.top.scrolled::after { opacity: .32; }
+.nav a { position: relative; }
+.nav a:not(.nav-cta)::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 1px; background: var(--irid); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+.nav a:not(.nav-cta):hover::after, .nav a:not(.nav-cta):focus-visible::after { transform: scaleX(1); }
+.nav-cta { display: none !important; }
+.menu-lines { position: relative; width: 16px; height: 10px; }
+.menu-lines::before, .menu-lines::after { content: ""; position: absolute; left: 0; right: 0; height: 1.6px; border-radius: 2px; background: currentColor; transition: translate .3s var(--ease), rotate .3s var(--ease); }
+.menu-lines::before { top: 0; } .menu-lines::after { bottom: 0; }
+.menu-btn[aria-expanded="true"] .menu-lines::before { translate: 0 4.2px; rotate: 45deg; }
+.menu-btn[aria-expanded="true"] .menu-lines::after { translate: 0 -4.2px; rotate: -45deg; }
+
+@media (max-width: 899px) {
+  .top, .top.scrolled { background: rgba(12, 10, 38, .7); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+  .menu-btn { gap: 10px; color: var(--white); }
+  .menu-btn[aria-expanded="true"] { border-color: rgba(127, 227, 255, .55); }
+  /* the phone menu: a glass sheet under the header; its links arrive one after another */
+  .nav, .nav.open { display: flex; }
+  .nav { top: calc(100% + 8px); padding: 10px; gap: 0; border-radius: 24px; border: 0; background: #100d30;
+    box-shadow: 0 0 0 1px rgba(201, 203, 255, .16), 0 40px 80px -30px rgba(0, 0, 0, .85); visibility: hidden; opacity: 0; translate: 0 -8px; transition: opacity .25s ease, translate .35s var(--ease), visibility 0s .35s; }
+  .nav::before { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; background: var(--irid); opacity: .5; }
+  .nav.open { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .25s ease, translate .35s var(--ease); }
+  .nav a { min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 1.3rem; font-stretch: 115%; font-weight: 400; letter-spacing: -.005em; }
+  .nav a + a:not(.nav-cta) { box-shadow: 0 -1px 0 rgba(201, 203, 255, .08); }
+  .nav a:not(.nav-cta)::after { display: none; }
+  .nav-cta { display: flex !important; justify-content: center; margin-top: 10px; min-height: 52px !important; font-size: 1rem !important; font-weight: 600 !important; font-stretch: 110% !important; color: #0b0a24 !important;
+    background: linear-gradient(#f4f5ff, #f4f5ff) padding-box, var(--irid) border-box !important; border: 2px solid transparent; border-radius: 999px !important; }
+  .nav a { opacity: 0; translate: 0 6px; transition: opacity .3s ease, translate .4s var(--ease), background-color .2s; }
+  .nav.open a { opacity: 1; translate: 0 0; }
+  .nav.open a:nth-child(2) { transition-delay: .03s; } .nav.open a:nth-child(3) { transition-delay: .06s; } .nav.open a:nth-child(4) { transition-delay: .09s; }
+  .nav.open a:nth-child(5) { transition-delay: .12s; } .nav.open a:nth-child(6) { transition-delay: .16s; }
+
+  /* the project selector: both projects side by side, each a small card with its picture */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow: visible; }
+  .tile { grid-template-columns: 1fr; grid-template-rows: auto auto auto; row-gap: 2px; padding: 8px 8px 12px; min-width: 0; }
+  .tile img { grid-row: auto; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bottom: 8px; }
+  .tile b, .tile span { padding-inline: 4px; }
+}
+@media (max-width: 420px) { .tile { grid-template-columns: 1fr; padding-right: 8px; } .tile img { width: 100%; height: auto; } }
+@media (prefers-reduced-motion: reduce) { .nav, .nav a { transition: none !important; } }
+@media (min-width: 900px) { .nav a:hover { background: none; color: var(--white); } }

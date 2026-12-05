@@ -18,3 +18,9 @@
   new MutationObserver(tick).observe(root, { attributes: true, attributeFilter: ['class'] });
   tick();
 })();
+// the header turns to glass once the page moves under it
+(function () {
+  const top = document.querySelector('.top'); if (!top) return;
+  const set = () => top.classList.toggle('scrolled', scrollY > 24);
+  addEventListener('scroll', set, { passive: true }); set();
+})();
