@@ -656,8 +656,25 @@ void main(){
     Object.assign(latSvg.style, { display: '', opacity: 1, maskImage: '', webkitMaskImage: '' });
     latSvg.classList.add('gx');
     const sr = stage.getBoundingClientRect(), M = latM();
-    const screens = [...clone.querySelectorAll('.cmp')].map((cmp) => ({ cmp, r: cmp.getBoundingClientRect() }));
-    // the cells over the screens: each edge walked in four steps so it follows the curve
+    // the outgoing screens are painted once into canvases, and each frame only the canvas is clipped: clipping the
+    // pictures themselves (inside the tilted devices) made a phone re-render them on every frame of the switch
+    const dpr = Math.min(2, devicePixelRatio || 1), orig = [...cam.querySelectorAll('.cmp')];
+    const screens = [...clone.querySelectorAll('.cmp')].map((cmp, n) => {
+      const w = cmp.offsetWidth, h = cmp.offsetHeight, o = orig[n];
+      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * dpr)); cv.height = Math.max(1, Math.round(h * dpr));
+      cv.className = 'gx-cv'; cv.setAttribute('aria-hidden', 'true');
+      const src = document.createElement('canvas'); src.width = cv.width; src.height = cv.height;
+      const x = src.getContext('2d'); x.scale(dpr, dpr);
+      // object-fit: cover, anchored to the top, as the screens show them
+      const cover = (img) => { const iw = img && img.naturalWidth, ih = img && img.naturalHeight; if (!iw || !ih) return; const k = Math.max(w / iw, h / ih); try { x.drawImage(img, (w - iw * k) / 2, 0, iw * k, ih * k); } catch (e) { /* not drawable */ } };
+      cover(o && o.querySelector('.cmp-after'));
+      const pv = parseFloat((o || cmp).style.getPropertyValue('--p'));
+      x.save(); x.beginPath(); x.rect(0, 0, w * (isNaN(pv) ? 50 : pv) / 100, h); x.clip(); cover(o && o.querySelector('.cmp-before img')); x.restore();
+      cmp.querySelectorAll('.cmp-after, .cmp-before').forEach((e) => e.remove());
+      cmp.prepend(cv);
+      return { cmp, r: cmp.getBoundingClientRect(), cv, ctx: cv.getContext('2d'), src, dpr };
+    });
+    // the cells over the screens: each edge walked in two steps (enough at this size, and half the clipping work)
     const cells = [], ds = [];
     for (let a = 0; a < 2 * GN; a++) for (let b = -60; b <= 60; b++) {
       if ((a + b) & 1) continue;
@@ -665,10 +682,10 @@ void main(){
       const c = M.transformPoint(new DOMPoint(...latPt(u + .5, v + .5)));
       if (!screens.some(({ r }) => c.x + sr.left > r.left - 40 && c.x + sr.left < r.right + 40 && c.y + sr.top > r.top - 40 && c.y + sr.top < r.bottom + 40)) continue;
       const pts = [];
-      for (let t = 0; t < 4; t++) pts.push([u + t / 4, v]);
-      for (let t = 0; t < 4; t++) pts.push([u + 1, v + t / 4]);
-      for (let t = 0; t < 4; t++) pts.push([u + 1 - t / 4, v + 1]);
-      for (let t = 0; t < 4; t++) pts.push([u, v + 1 - t / 4]);
+      for (let t = 0; t < 2; t++) pts.push([u + t / 2, v]);
+      for (let t = 0; t < 2; t++) pts.push([u + 1, v + t / 2]);
+      for (let t = 0; t < 2; t++) pts.push([u + 1 - t / 2, v + 1]);
+      for (let t = 0; t < 2; t++) pts.push([u, v + 1 - t / 2]);
       const d = Math.hypot(c.x - latC[0], c.y - latC[1]);
       cells.push({ uv: pts.map(([x, y]) => latPt(x, y)), mid: latPt(u + .5, v + .5), d, rnd: Math.abs(Math.sin(u * 12.9898 + v * 78.233) * 43758.5453) % 1 });
       ds.push(d);
@@ -708,9 +725,12 @@ void main(){
       live.push(c.uv.map(([x, y]) => M.transformPoint(new DOMPoint(m[0] + (x - m[0]) * f, m[1] + (y - m[1]) * f))));
     }
     gx.screens.forEach((sc, n) => {
-      const { kx, ky, ox, oy } = gx.geo[n];
-      const d = live.map((poly) => 'M' + poly.map((q) => `${((q.x - ox) * kx).toFixed(1)} ${((q.y - oy) * ky).toFixed(1)}`).join('L') + 'Z').join('');
-      sc.cmp.style.clipPath = `path('${d || 'M0 0Z'}')`;
+      const { kx, ky, ox, oy } = gx.geo[n], g = sc.ctx;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, sc.cv.width, sc.cv.height);
+      if (!live.length) return;
+      g.save(); g.setTransform(sc.dpr, 0, 0, sc.dpr, 0, 0); g.beginPath();
+      for (const poly of live) poly.forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q.x - ox) * kx, (q.y - oy) * ky));
+      g.clip(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sc.src, 0, 0); g.restore();
     });
     if (p > .5 && readoutEl) readoutEl.classList.remove('swapping'); // the notes change halfway
     if (p >= 1) gxStop();
