@@ -317,12 +317,25 @@
       }
       if (hint) hint.classList.add('show');
     };
+    // a project's pictures, fetched and decoded once; a switch starts only when they are ready (capped, so a
+    // slow network never leaves the button dead), or its cells would open onto screens still loading
+    const pre = {};
+    const preload = (k) => pre[k] || (pre[k] = Promise.race([new Promise((r) => setTimeout(r, 2500)), Promise.all(
+      [['after-d', ...PROJECTS[k].after], ['before-d', ...PROJECTS[k].before], ['after-m', PROJECTS[k].afterM], ['before-m', PROJECTS[k].beforeM]].map(([sel, src, set]) => {
+        const el = $(`[data-img=${sel}]`, stage);
+        if (!el || !src) return 0;
+        const im = new Image(); if (el.sizes) im.sizes = el.sizes; if (set) im.srcset = set; im.src = src;
+        return im.decode ? im.decode().catch(() => {}) : 0;
+      }))]));
+    takes.forEach((t) => ['pointerenter', 'pointerdown', 'focus'].forEach((ev) => t.addEventListener(ev, () => preload(t.dataset.project), { passive: true })));
     takes.forEach((t) => t.addEventListener('click', async () => {
       const k = t.dataset.project;
       if (k === key) return;
       key = k;
       seam.stop();
       takes.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+      await preload(k);
+      if (key !== k) return; // another project was chosen meanwhile
       if (opts.leave && !still()) await opts.leave(k, t);
       await render(k);
       seam.set(still() ? S.rest : S.switchFrom);
