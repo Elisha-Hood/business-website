@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Night: the inner pages in the homepage's world. Loaded after styles.css, it keeps every page's layout and
+   restates its look: Afterglow's night indigo, Mona Sans (wide and light for display), glass surfaces, and the
+   homepage's living field (homepage/hero.js, page mode) behind everything instead of the old light silk.
+   The field draws a bloom per section and softens itself behind text (data-keep), so no section carries a
+   background of its own.
+   ========================================================================== */
+@font-face { font-family: "Mona"; src: url("../liquid/shared/fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+
+:root {
+  --bg: #0a0920;
+  --night: #0a0920;
+  --mist: rgba(201, 203, 255, .08);
+  --ink: #f4f5ff;
+  --ink-2: #c9cbff;
+  --mute: #a9acdc;
+  --line: rgba(201, 203, 255, .18);
+  --ultra: #7fe3ff;
+  --deep: #c7b6ff;
+  --lav: #b9a4ff;
+  --silk: linear-gradient(100deg, #7fe3ff, #b9a4ff 35%, #ff9fd0 60%, #ffd2a8 80%, #7fe3ff);
+  --glass: rgba(21, 18, 61, .62);
+  --glass-hi: rgba(30, 26, 82, .9);
+  color-scheme: dark;
+}
+html { background: var(--night); }
+body { font-family: "Mona", system-ui, -apple-system, "Segoe UI", sans-serif; font-stretch: 100%; font-weight: 400; color: var(--ink-2); background: transparent; }
+html.no-gl body { background: radial-gradient(60% 50% at 72% 30%, rgba(123, 92, 255, .32), transparent 70%), radial-gradient(40% 40% at 20% 85%, rgba(95, 210, 255, .16), transparent 70%), var(--night); background-attachment: fixed; }
+canvas.field { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; display: block; pointer-events: none; }
+html.no-gl canvas.field { display: none; }
+::selection { background: rgba(127, 227, 255, .35); color: #fff; }
+:focus-visible { outline: 2px solid var(--ultra); outline-offset: 3px; }
+
+/* the old silk and its CSS stand-ins are retired: the field does their work */
+.silk, .stage-light, .plate-light, .services-light, .finale-light, .foot-light, .lit-light, .fan-light, .contact-light, .flow-light, .lost-light, .kw-light { display: none !important; }
+
+/* ---------- type: wide and light for display, as on the homepage ---------- */
+h1, h2, h3 { color: var(--ink); }
+.t-mega, .t-xl, .t-lg, .svc-n, .person h3 { font-stretch: 122%; font-weight: 300; letter-spacing: -.02em; }
+.t-mega { font-size: clamp(2.5rem, 5.6vw, 6rem); line-height: 1.02; }
+.t-xl { font-size: clamp(2.1rem, 4.4vw, 4.2rem); line-height: 1.04; }
+.t-lg { font-size: clamp(1.75rem, 3vw, 2.8rem); line-height: 1.1; }
+h2 em, h1 em, .t-xl em, .t-lg em { font-style: normal; font-variation-settings: normal; font-weight: 300; color: transparent; background: var(--silk); -webkit-background-clip: text; background-clip: text; }
+h3, .numbered b, .cost-list b, .chain-n, .facts dd, .sub-t, .intent-option strong, .plate-cap b, .flow b, .p-sys li b { font-stretch: 116%; font-weight: 500; letter-spacing: 0; }
+.lede { color: var(--ink-2); }
+.eyebrow { color: var(--ink); font-stretch: 110%; font-weight: 500; }
+/* text over light keeps a soft dark halo, as on the homepage */
+main :is(h1, h2, h3, p, li, dt, dd, figcaption, .eyebrow), .foot :is(p, a, li) { text-shadow: 0 1px 2px rgba(8, 7, 28, .55), 0 0 22px rgba(8, 7, 28, .7); }
+
+/* ---------- links and buttons: the homepage's pills ---------- */
+.link { color: var(--ink); }
+.skip { background: var(--ink); color: var(--night); }
+.btn { background: #f4f5ff; color: #0b0a24; font-stretch: 110%; font-weight: 600; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 8px 40px rgba(127, 140, 255, .4); }
+.btn:hover { color: #0b0a24; box-shadow: 0 0 0 1px rgba(255, 255, 255, .4), 0 8px 56px rgba(127, 227, 255, .5); }
+.btn-light, .btn-light:hover { background: #f4f5ff; color: #0b0a24; }
+.btn .spinner { border-color: rgba(11, 10, 36, .3); border-top-color: #0b0a24; }
+.round { background: var(--glass); border-color: var(--line); color: var(--ink); }
+.round:hover { background: var(--glass-hi); border-color: rgba(127, 227, 255, .6); }
+
+/* ---------- header ---------- */
+.top::before { background: linear-gradient(rgba(10, 9, 32, .9), rgba(10, 9, 32, .76)); box-shadow: 0 1px 0 var(--line); }
+.brand { color: var(--ink); font-stretch: 120%; font-weight: 600; letter-spacing: .01em; }
+.tbd { color: var(--ink-2); }
+.nav-list > li > a, .navlink, .motion, .menu-btn { color: var(--ink-2); }
+.nav-list > li > a:hover, .navlink:hover, .motion:hover { background: rgba(201, 203, 255, .08); color: var(--ink); }
+.nav-list a[aria-current="page"], .navlink.is-current { color: var(--ink); }
+.sub { background: var(--glass-hi); color: var(--ink-2); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -28px rgba(0, 0, 0, .7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.sub a:hover, .sub a[aria-current="page"] { background: rgba(201, 203, 255, .1); }
+@media (max-width: 899px) {
+  .menu-btn { background: rgba(201, 203, 255, .1); }
+  .nav-list { background: rgba(21, 18, 61, .97); box-shadow: 0 0 0 1px var(--line), 0 40px 80px -30px rgba(0, 0, 0, .8); }
+  .nav-list a[aria-current="page"] { background: rgba(201, 203, 255, .1); }
+  .sub, .sub:not(:popover-open) { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* ---------- surfaces: glass lit from inside, on the night ---------- */
+.frame, .plate, .cmp, .cmp-wide { background: #15123d; box-shadow: 0 0 0 1px rgba(201, 203, 255, .14), 0 50px 90px -46px rgba(0, 0, 0, .8), 0 0 60px -20px rgba(123, 92, 255, .35); }
+.next img, .phones .ph { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
+.fan figcaption { background: rgba(10, 9, 32, .78); color: var(--ink-2); }
+.tags li { background: rgba(201, 203, 255, .06); color: var(--ink-2); }
+.flow { background: radial-gradient(70% 90% at 85% 0%, rgba(123, 92, 255, .4), transparent 60%), var(--glass); box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.chapters [aria-pressed="true"] { background: var(--glass); }
+.chapters button:hover { background: rgba(201, 203, 255, .06); }
+.step-n { background: var(--night); box-shadow: inset 0 0 0 1px rgba(127, 227, 255, .5); color: var(--ultra); font-stretch: 120%; }
+.numbered li::before { color: var(--ultra); }
+.cost-list li::before { background: #ff9fd0; box-shadow: 0 0 0 4px rgba(255, 159, 208, .2); }
+.ticks li::before { box-shadow: 0 0 0 4px rgba(127, 227, 255, .16); }
+.who .duo-mono span { background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .25), rgba(21, 18, 61, .95) 60%), #7b5cff; box-shadow: 0 0 0 3px var(--night), 0 0 24px rgba(123, 92, 255, .45); }
+/* the portraits: the homepage's orb light in a frame, until real photographs arrive */
+.lens::before { background: conic-gradient(from 200deg, #7fe3ff, #b9a4ff, #ff9fd0, #ffd2a8, #7fe3ff); }
+.lens i, .no-silk .lens i, html:not(.js) .lens i { background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .22), transparent 45%), radial-gradient(90% 80% at 70% 80%, rgba(123, 92, 255, .55), transparent 70%), linear-gradient(160deg, #1d1a55, #0d0b2a); box-shadow: 0 0 60px rgba(123, 92, 255, .35); }
+.mono { font-stretch: 125%; font-weight: 200; }
+
+/* the comparison's labels and pins stay light chips with dark type */
+.tag-b { background: rgba(244, 245, 255, .94); color: #13143a; }
+.tag-a { background: #0a0920; color: #fff; box-shadow: 0 0 0 1px rgba(201, 203, 255, .3); }
+.pins li, .pins-static li { color: #13143a; }
+.pins li.is-after { background: #7b5cff; color: #fff; }
+.cmp-knob::before, .cmp-knob::after { border-color: #13143a; }
+.p-note, .stage-hint { color: #13143a; }
+
+/* ---------- forms ---------- */
+.form { background: var(--glass); box-shadow: inset 0 0 0 1px var(--line), 0 50px 90px -60px rgba(0, 0, 0, .8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.field input, .field textarea { background: rgba(10, 9, 32, .6); color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(201, 203, 255, .3); }
+.field input::placeholder, .field textarea::placeholder { color: #8e91c4; }
+.field input:focus, .field textarea:focus { box-shadow: inset 0 0 0 2px var(--ultra), 0 0 0 4px rgba(127, 227, 255, .16); }
+.field [aria-invalid="true"] { box-shadow: inset 0 0 0 2px #ff7a93; }
+.field-error { color: #ff9db0; }
+.intent-option input:checked + span { background: rgba(127, 227, 255, .1); }
+.form-mode, .form-status { background: rgba(127, 227, 255, .1); color: var(--ink); }
+.form-status.is-error { background: rgba(255, 122, 147, .14); color: #ffd0d9; }
+
+/* ---------- finale and footer: the field runs on to the bottom ---------- */
+.finale, .foot, .js:not(.no-silk) .finale, .js:not(.no-silk) .foot, .no-silk .finale { background: transparent; }
+.finale h2 em { color: transparent; }
+.ask-row { background: rgba(10, 9, 32, .55); }
+.foot { background: linear-gradient(to bottom, rgba(10, 9, 32, 0), rgba(10, 9, 32, .38)); }
+.foot-small { color: var(--ink-2); }
+
+/* the chapter list becomes a row of chips on phones */
+@media (max-width: 899px) {
+  .chapters button { background: rgba(21, 18, 61, .82); color: var(--ink-2); }
+  .chapters [aria-pressed="true"] { background: rgba(30, 26, 82, .95); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ultra); }
+}

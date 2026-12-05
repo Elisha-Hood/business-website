@@ -22,8 +22,11 @@
     if (save) { try { localStorage.setItem('motion', stop ? 'paused' : 'on'); } catch (e) { /* storage off */ } }
     document.dispatchEvent(new CustomEvent('motionchange'));
   }
-  $$('[data-motion]').forEach((b) => b.addEventListener('click', () => setMotion(!still(), true)));
-  setMotion(still());
+  // a page whose own script already runs the motion button says so on this script's tag (data-motion="page")
+  if (!(document.currentScript && document.currentScript.dataset.motion === 'page')) {
+    $$('[data-motion]').forEach((b) => b.addEventListener('click', () => setMotion(!still(), true)));
+    setMotion(still());
+  }
 
   /* ---------- the WebGL runner ----------
      Draws one full-screen fragment shader into a fixed canvas.

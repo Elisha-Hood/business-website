@@ -469,7 +469,28 @@ void main(){
   const canvas = $('canvas.field'), stage = $('[data-stage]'), cam = $('[data-cam]'), heroEl = $('.hero');
   const screenEl = $('.screen'), cmpD = $('[data-cmp=d]'), phone = $('.phone'), baseEl = $('.base');
   const orbit = $('.orbit'), orbs = $$('.orb'), nodes = $$('.node'), studio = $('.studio');
+  // the other pages: a bloom per section (the first large, like a hero; tall sections get more), alternating
+  // sides and turning through the palette; and the text blocks ask the light for room. A page can still say
+  // exactly what it wants with its own data-bloom / data-keep, which this leaves alone
+  if (!stage) {
+    // a phone is narrow and its sections tall: the blooms sit further in and come more often
+    let side = 1, n = 0; const nar = innerWidth < 700, xr = nar ? .9 : 1.05, xl = nar ? .1 : -.08, bz = nar ? .78 : .68;
+    $$('main > section, main > nav, body > .foot').forEach((sec, i) => {
+      if (sec.dataset.bloom) return;
+      if (i === 0) { sec.dataset.bloom = '1.02,.02,1.15,1.0,1,.15,1.1,.4'; return; }
+      const k = Math.max(1, Math.min(4, Math.round(sec.offsetHeight / (innerHeight * (nar ? .8 : 1.1)))));
+      sec.dataset.bloom = Array.from({ length: k }, (_, j) => {
+        side = -side; n++;
+        const y = ((j + .5) / k).toFixed(2), hue = ((n * .23) % 1).toFixed(2);
+        return side > 0 ? `${xr},${y},${bz},1.0,1,${hue},.85` : `${xl},${y},${bz},1.05,-1,${hue},.8`;
+      }).join(';');
+    });
+    $$('.top, .crumbs, .page-head-grid, .work-head, .reel, .next, .split, .numbered, .faq, .steps, .facts, .said, .project, .cost-grid, .duo, .chain, .contact-grid, .finale-grid, .lost .wrap, .intro-p, .cmp-foot, .foot').forEach((el) => { if (!el.dataset.keep) el.dataset.keep = '.18'; });
+  }
   const keep = keeps(8, vh);
+  // on a page without the hero (every page but the homepage) only the blooms, their grid and the text's
+  // room are drawn: everything the hero measures reads as an empty box far above the page
+  const NONE = { left: 0, right: 0, top: -1e5, bottom: -1e5, width: 0, height: 0 };
   // the lower blooms: data-bloom="x, y, size, wind, mirror, hue, strength[, open core]" (x, y in section fractions);
   // a section may hold several, split by ;
   const blooms = $$('[data-bloom]').flatMap((el) => el.dataset.bloom.split(';').map((b) => { const v = b.split(',').map(Number); return { el, x: v[0], y: v[1], z: v[2], tw: v[3], m: v[4], hue: v[5], k: v[6], core: v[7] || 0 }; })).map((b, i) => ((b.i = i), b));
@@ -777,14 +798,14 @@ void main(){
     st.pal = st.pal.map((c, i) => (S ? st.palT[i] : c.map((v, j) => follow(v, st.palT[i][j], dt, 2.2))));
 
     // the studio's progress: how far the portraits' row has come up the screen
-    const or = orbit.getBoundingClientRect();
+    const or = orbit ? orbit.getBoundingClientRect() : NONE;
     // every measurement this frame needs comes first, before anything is written, so no frame forces the
     // browser to lay the page out again halfway through (that was a stutter in the opening and in the studio)
     const orbR = orbs.map((o) => o.getBoundingClientRect()), bloomR = blooms.map((b) => b.el.getBoundingClientRect());
-    const keepV = keep(), stageR = stage.getBoundingClientRect(), hr = heroEl.getBoundingClientRect();
-    const pr = clamp((innerHeight * .9 - or.top) / (innerHeight * .5 + or.height * .4), 0, 1);
+    const keepV = keep(), stageR = stage ? stage.getBoundingClientRect() : NONE, hr = heroEl ? heroEl.getBoundingClientRect() : NONE;
+    const pr = orbit ? clamp((innerHeight * .9 - or.top) / (innerHeight * .5 + or.height * .4), 0, 1) : 0;
     const f = eio(sm(.0, .55, pr)); // hero → studio (from scroll, also when still)
-    let anchor = centre(orbit, .5, .5);
+    let anchor = orbit ? centre(orbit, .5, .5) : [0, 0];
     if (EXP === 3 && rib) {
       const p = rib.lastChild.getPointAtLength(Math.max(.001, pr) * ribLen);
       anchor = [(or.left + p.x) / innerWidth, 1 - (or.top + p.y) / vh()];
@@ -792,7 +813,7 @@ void main(){
     }
     // the artwork's centre is fixed to the page: measured once from the stage, then held in pixels from the
     // hero's top, so nothing in the layout (content arriving, a frame resizing) can pull it
-    if (!AN) { const s0 = stage.getBoundingClientRect(); AN = [s0.left - hr.left + s0.width * SRC[0], s0.top - hr.top + s0.height * SRC[1]]; HR0 = hr.top; }
+    if (!AN) { const s0 = stageR; AN = [s0.left - hr.left + s0.width * SRC[0], s0.top - hr.top + s0.height * SRC[1]]; HR0 = hr.top; }
     // the stage's place at the top of the page, so scrolling moves the content, not the artwork
     // the artwork belongs to the hero: its centre scrolls with the page; only its breathing is its own
     // the source sits beyond the stage's upper right, partly off the frame: the hero is framed by its sweeps
@@ -824,7 +845,7 @@ void main(){
     const rvOpen = S ? 1 : clamp((t - (EXP === 3 ? 2400 : 2500)) / (EXP === 3 ? 1600 : 1400), 0, 1);
     const rv = S ? 1 : Math.min(rvOpen, sw());
     if (EXP === 2) { if (S) gxStop(); else gxFrame(); }
-    if (rv < 1 || st.rv !== 1) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * vh()], !!tw && rvOpen >= 1);
+    if (stage && (rv < 1 || st.rv !== 1)) REVEAL(rv, [st.c[0] * innerWidth, (1 - st.c[1]) * vh()], !!tw && rvOpen >= 1);
     st.rv = rv;
     // after the reveal the material flows round the work; during a switch it lets go and closes over it
     st.f = f;
@@ -832,7 +853,7 @@ void main(){
     // the portraits: as in Meridian, each form travels from the light in the hero to its place beside the
     // name as the row scrolls in, growing as it arrives; then it assembles
     const home = [st.c[0], st.c[1]];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < orbs.length; i++) {
       const r = orbR[i];
       const na = S ? 1 : sm(i * .14, .5 + i * .14, pr);
       // on a phone the rows are stacked: each light simply wakes in place
@@ -894,7 +915,7 @@ void main(){
     if (!runner) {
       // no light to watch: show the page at once, complete
       root.classList.add('no-gl');
-      REVEAL(1, [0, 0]);
+      if (stage) REVEAL(1, [0, 0]);
       nodes.forEach((n) => n.style.setProperty('--na', 1));
       if (rib) rib.lastChild.style.strokeDasharray = 'none'; // the ribbon is simply there
       if (O.finish) O.finish();
@@ -906,6 +927,7 @@ void main(){
   requestAnimationFrame(() => setTimeout(boot, 0));
   // the other project's pictures are fetched and decoded while the page rests, so a switch never waits on them
   const warm = () => {
+    if (!stage) return;
     const D = (sel) => $(`[data-img=${sel}]`, stage);
     Object.values(window.L.PROJECTS).forEach((p) => [[D('after-d'), ...p.after], [D('before-d'), ...p.before], [D('after-m'), p.afterM], [D('before-m'), p.beforeM]].forEach(([el, src, set]) => {
       if (!el || !src) return;
