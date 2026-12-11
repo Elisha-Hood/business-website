@@ -650,8 +650,8 @@ void main(){
   function gxStop() {
     readoutEl && readoutEl.classList.remove('swapping');
     if (!gx) return;
-    gx.timers.forEach(clearTimeout); gx.anims.forEach((a) => a.cancel());
-    gx.clone.remove(); if (gx.done) gx.done(); gx = null;
+    gx.timers.forEach(clearTimeout); gx.anims.forEach((a) => a.cancel()); if (gx.raf) cancelAnimationFrame(gx.raf);
+    gx.clone.remove(); if (gx.done) gx.done(); const wasGL = gx.gl; gx = null; if (wasGL || gxGL) idle(gxPrime);
     if (latSvg) { latSvg.style.display = 'none'; latSvg.classList.remove('gx'); }
   }
   // the lattice's own placement (as latLook draws it): lattice coordinates to the stage's
@@ -663,8 +663,116 @@ void main(){
      tile (its slice of the old picture, painted once) that shrinks to its centre with a transform animation, and
      the lattice is drawn once and fades in and out. Nothing is repainted while it runs, so it stays smooth on
      phones whose browsers paint canvas and SVG on the CPU (Firefox on Android stuttered at 10-25 fps). */
+  /* The switch on the graphics chip: one small WebGL canvas per screen, made once and reused. The outgoing
+     screen is a texture; a shader finds, for every pixel, its cell of the lattice, and draws that cell closing on
+     its centre (turning a little, its edge in the lattice's colours, fading at the end). Starting it costs one
+     image upload per screen and each frame one tiny draw, so nothing has to be built or juggled while it runs. */
+  const GX_FS = `precision highp float;
+uniform sampler2D uA, uB; uniform vec4 uAc, uBc; uniform float uSeam, uHasB; uniform vec2 uRes, uSize, uStage, uC; uniform vec4 uScr; uniform vec3 uM0, uM1, uI0, uI1;
+uniform float uH, uGN, uGK, uT, uDir, uD0, uD1, uDpr;
+const float PI = 3.14159265;
+vec2 toLat(vec2 S){ vec2 q = vec2(dot(uI0, vec3(S, 1.)), dot(uI1, vec3(S, 1.))) - uC; float th = atan(-q.y, q.x), rr = max(length(q), 1e-3);
+  float a = th * uGN / PI, b = log(rr / uH) * uGN * uGK / PI; return vec2(a + b, a - b) * .5; }
+vec2 fromLat(vec2 l){ float th = PI * (l.x + l.y) / uGN, rr = uH * exp(PI * (l.x - l.y) / (uGN * uGK)); vec2 q = uC + vec2(cos(th), -sin(th)) * rr;
+  return vec2(dot(uM0, vec3(q, 1.)), dot(uM1, vec3(q, 1.))); }
+vec3 pal(float t){ t = clamp(t, 0., 1.);
+  vec3 c0 = vec3(.31,.90,1.), c1 = vec3(.25,.42,1.), c2 = vec3(.54,.36,1.), c3 = vec3(.88,.30,1.), c4 = vec3(1.,.37,.75);
+  return t < .3 ? mix(c0, c1, t / .3) : t < .55 ? mix(c1, c2, (t - .3) / .25) : t < .8 ? mix(c2, c3, (t - .55) / .25) : mix(c3, c4, (t - .8) / .2); }
+bool same(vec2 a, vec2 b){ vec2 d = a - b; return (d.x == 0. && d.y == 0.) || (abs(d.x) == uGN && d.x == d.y); }
+void main(){
+  vec2 P = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes * uSize;          // the screen's own css px, top-left origin
+  vec2 S = uScr.xy + P / uScr.zw;                                                 // the stage's
+  vec2 l = toLat(S), id = floor(l);
+  vec2 C = fromLat(id + .5);
+  float x = clamp((length(C - uC) - uD0) / max(1., uD1 - uD0), 0., 1.); if (uDir < 0.) x = 1. - x;
+  float rnd = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
+  float k = clamp((uT - (.22 + .4 * (.86 * x + .14 * rnd))) / .16, 0., 1.);
+  float e = k < .5 ? 4. * k * k * k : 1. - pow(2. - 2. * k, 3.) * .5;
+  if (e > .999) { gl_FragColor = vec4(0.); return; }
+  float sc = e < .55 ? mix(1., .45, e / .55) : mix(.45, .02, (e - .55) / .45);
+  float an = radians(14.) * uDir * (e < .55 ? .7 * e / .55 : mix(.7, 1., (e - .55) / .45));
+  float op = e < .55 ? 1. : 1. - (e - .55) / .45;
+  vec2 D = (S - C) / sc; float ca = cos(an), sa = sin(an);
+  vec2 Q = C + vec2(ca * D.x + sa * D.y, -sa * D.x + ca * D.y);                   // where this pixel was before the cell turned and closed
+  vec2 lq = toLat(Q), T = (Q - uScr.xy) * uScr.zw;
+  if (!same(floor(lq), id) || T.x < 0. || T.y < 0. || T.x > uSize.x || T.y > uSize.y) { gl_FragColor = vec4(0.); return; }
+  // the outgoing screen as it stood: the old site left of the seam, the new right, each an object-fit cover from the top
+  vec3 col = (uHasB > .5 && T.x < uSeam) ? texture2D(uB, (T - uBc.xy) / uBc.zw).rgb : texture2D(uA, (T - uAc.xy) / uAc.zw).rgb;
+  // its edge: a fine line of the lattice's gradient, closing with the cell
+  vec2 f = fract(lq); float m = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y));
+  vec2 g = fract(toLat(Q + vec2(1. / uDpr, 0.))) - f, h = fract(toLat(Q + vec2(0., 1. / uDpr))) - f;
+  float px = max(max(abs(g.x), abs(g.y)), max(abs(h.x), abs(h.y))); px = px > .5 ? .01 : max(px, 1e-4);  // lattice units per device px, at Q
+  float lw = 1.2 * uDpr * px;
+  float line = 1. - smoothstep(lw, lw + px / sc, m);
+  col = mix(col, pal((S.x * uStage.x + (uStage.y - S.y) * uStage.y) / dot(uStage, uStage)), line * .85);
+  gl_FragColor = vec4(col * op, op);
+}`;
+  let gxGL;
+  function gxGLGet() {
+    if (gxGL !== undefined) return gxGL;
+    gxGL = null;
+    try {
+      const make = () => {
+        const cv = document.createElement('canvas'); cv.className = 'gx-gl';
+        const g = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+        if (!g) return null;
+        const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o)); return o; };
+        const pr = g.createProgram();
+        g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'));
+        g.attachShader(pr, sh(g.FRAGMENT_SHADER, GX_FS)); g.linkProgram(pr);
+        if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(pr));
+        g.useProgram(pr);
+        g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+        const a = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
+        g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        const U = {}; ['uA', 'uB', 'uAc', 'uBc', 'uSeam', 'uHasB', 'uRes', 'uSize', 'uStage', 'uC', 'uScr', 'uM0', 'uM1', 'uI0', 'uI1', 'uH', 'uGN', 'uGK', 'uT', 'uDir', 'uD0', 'uD1', 'uDpr'].forEach((n) => (U[n] = g.getUniformLocation(pr, n)));
+        g.uniform1i(U.uA, 0); g.uniform1i(U.uB, 1);
+        return { cv, g, U, cache: new Map() };
+      };
+      const a = make(), b = a && make();
+      if (a && b) gxGL = [a, b];
+    } catch (e) { gxGL = null; }
+    return gxGL;
+  }
+  // each screen's current pictures, uploaded ahead of time (on idle, and again after every switch), so a tap
+  // only starts the clock. False when a picture is not ready: the switch then uses its DOM tiles.
+  const okImg = (im) => !!(im && im.complete && im.naturalWidth);
+  // a picture on the graphics chip, kept by its address in each screen's context (two projects, two screens:
+  // at most eight, all uploaded while the page rests)
+  function gxTex(G, im) {
+    const url = im.currentSrc || im.src, have = G.cache.get(url);
+    if (have) return have;
+    const g = G.g, t = g.createTexture(); g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, t);
+    [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([k, v]) => g.texParameteri(g.TEXTURE_2D, k, v));
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im);
+    const e = { t, w: im.naturalWidth, h: im.naturalHeight }; G.cache.set(url, e); return e;
+  }
+  // binds each screen's current pictures (uploading any not yet there); false when a picture is not ready,
+  // and the switch then uses its DOM tiles
+  function gxPrime() {
+    const GLs = gxGLGet(), orig = [...cam.querySelectorAll('.cmp')];
+    if (!GLs || orig.length > 2) return false;
+    try {
+      return orig.every((o, n) => {
+        const G = GLs[n], g = G.g, a = o.querySelector('.cmp-after'), b = o.querySelector('.cmp-before img');
+        if (!okImg(a)) return false;
+        const A = gxTex(G, a), B = okImg(b) ? gxTex(G, b) : null;
+        g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, A.t);
+        if (B) { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, B.t); }
+        G.ia = [A.w, A.h]; G.ib = B && [B.w, B.h];
+        return true;
+      });
+    } catch (e) { return false; }
+  }
+  function gxWarm(sel, im) {
+    const GLs = gxGLGet(); if (!GLs || !okImg(im)) return;
+    try { gxTex(GLs[sel.endsWith('-m') ? 1 : 0], im); } catch (e) { /* uploaded at the switch instead */ }
+  }
+  const idle = (f) => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(f, { timeout: 3000 });
+  if (EXP === 2 && stage) idle(() => { gxGLGet(); idle(gxPrime); });
   function gxStart(dir) {
     gxStop();
+    if (gxStartGL(dir)) return;
     const T = 1900; // the opening's own timing, a little longer so the cells can be seen to turn
     const clone = cam.cloneNode(true);
     // a picture only: no ids and no data hooks, so the hero's own queries never find it
@@ -755,6 +863,54 @@ void main(){
     gx = { clone, dir, anims, css: clone.style.cssText, timers: [] };
     // the notes change halfway; then it is over
     gx.timers.push(setTimeout(() => readoutEl && readoutEl.classList.remove('swapping'), T * .5), setTimeout(gxStop, T + 30));
+  }
+  function gxStartGL(dir) {
+    if (!gxPrime()) return false;
+    const T = 1900, GLs = gxGL;
+    if (!latSvg) buildLat();
+    latLook();
+    // everything measured first, from the live devices, before anything is added to the page
+    const sr = stage.getBoundingClientRect(), M = latM(), I = M.inverse(), dpr = Math.min(2, devicePixelRatio || 1);
+    const screens = [...cam.querySelectorAll('.cmp')].map((o) => { const r = o.getBoundingClientRect(), w = o.offsetWidth, h = o.offsetHeight, p = parseFloat(o.style.getPropertyValue('--p'));
+      return { w, h, r, kx: w / r.width, ky: h / r.height, ox: r.left - sr.left, oy: r.top - sr.top, seam: w * (isNaN(p) ? 50 : p) / 100 }; });
+    const cw = cam.offsetWidth;
+    // the nearest and farthest a screen's cell can lie from the source, for the order of the wave
+    let d0 = Infinity, d1 = 0;
+    screens.forEach(({ r }) => { const x0 = r.left - sr.left - 40, y0 = r.top - sr.top - 40, x1 = r.right - sr.left + 40, y1 = r.bottom - sr.top + 40;
+      const cx = Math.min(Math.max(latC[0], x0), x1), cy = Math.min(Math.max(latC[1], y0), y1); d0 = Math.min(d0, Math.hypot(cx - latC[0], cy - latC[1]));
+      [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(([x, y]) => (d1 = Math.max(d1, Math.hypot(x - latC[0], y - latC[1])))); });
+    const cover = (w, h, [iw, ih]) => { const k = Math.max(w / iw, h / ih); return [(w - iw * k) / 2, 0, iw * k, ih * k]; };
+    const runs = screens.map((sc, n) => {
+      const { cv, g, U, ia, ib } = GLs[n];
+      const W = Math.max(1, Math.round(sc.w * dpr)), H = Math.max(1, Math.round(sc.h * dpr));
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      g.viewport(0, 0, W, H);
+      g.uniform4f(U.uAc, ...cover(sc.w, sc.h, ia)); if (ib) g.uniform4f(U.uBc, ...cover(sc.w, sc.h, ib)); g.uniform1f(U.uHasB, ib ? 1 : 0); g.uniform1f(U.uSeam, sc.seam);
+      g.uniform2f(U.uRes, W, H); g.uniform2f(U.uSize, sc.w, sc.h); g.uniform2f(U.uStage, sr.width, sr.height);
+      g.uniform2f(U.uC, latC[0], latC[1]); g.uniform4f(U.uScr, sc.ox, sc.oy, sc.kx, sc.ky);
+      g.uniform3f(U.uM0, M.a, M.c, M.e); g.uniform3f(U.uM1, M.b, M.d, M.f); g.uniform3f(U.uI0, I.a, I.c, I.e); g.uniform3f(U.uI1, I.b, I.d, I.f);
+      g.uniform1f(U.uH, H0 * SC0); g.uniform1f(U.uGN, GN); g.uniform1f(U.uGK, GK); g.uniform1f(U.uDir, dir); g.uniform1f(U.uD0, d0); g.uniform1f(U.uD1, d1); g.uniform1f(U.uDpr, dpr);
+      return (t) => { g.uniform1f(U.uT, t); g.drawArrays(g.TRIANGLES, 0, 3); };
+    });
+    // the copy: the devices' frames and labels as they stood, its screens left to the canvases
+    const clone = cam.cloneNode(true);
+    [clone, ...clone.querySelectorAll('*')].forEach((e) => { e.removeAttribute('id'); [...e.attributes].forEach((at) => at.name.startsWith('data-') && e.removeAttribute(at.name)); });
+    clone.setAttribute('aria-hidden', 'true'); clone.inert = true; clone.classList.add('cam-was');
+    clone.style.width = cw + 'px';
+    clone.querySelectorAll('.cmp').forEach((c, n) => { c.querySelectorAll('.cmp-after, .cmp-before').forEach((e) => e.remove()); c.prepend(GLs[n].cv); });
+    const draw = (t) => runs.forEach((f) => f(t));
+    draw(0);  // the first frame before the copy goes in, so the new site never shows through
+    cam.after(clone);
+    Object.assign(latSvg.style, { display: '', opacity: 0, maskImage: '', webkitMaskImage: '' });
+    latSvg.classList.add('gx');
+    latG.style.strokeDasharray = 'none'; latG.style.strokeDashoffset = '0'; latN.style.opacity = .85;
+    const anims = [latSvg.animate([{ opacity: 0 }, { opacity: 1, offset: .24 }, { opacity: 1, offset: .74 }, { opacity: 0 }], { duration: T, easing: 'ease-in-out', fill: 'forwards' })];
+    gx = { clone, dir, anims, css: clone.style.cssText, timers: [], gl: true };
+    const me = gx, start = performance.now();
+    const step = () => { if (gx !== me) return; const t = Math.min(1, (performance.now() - start) / T); draw(t); if (t < 1) me.raf = requestAnimationFrame(step); };
+    me.raf = requestAnimationFrame(step);
+    gx.timers.push(setTimeout(() => readoutEl && readoutEl.classList.remove('swapping'), T * .5), setTimeout(gxStop, T + 30));
+    return true;
   }
   // the copy follows the devices only if they move during the switch (a style write only when they did)
   function gxFrame() {
@@ -956,7 +1112,7 @@ void main(){
         uniforms: ['uHv', 'uTime', 'uOpen', 'uMom', 'uTw', 'uInt', 'uRip', 'uArms', 'uSc', 'uGeo', 'uSpin', 'uIr', 'uIrA', 'uIrPh', 'uStr', 'uStrA', 'uWarp', 'uStage', 'uC', 'uPtr', 'uCa', 'uCb', 'uCc', 'uCd', 'uF', 'uClean', 'uB', 'uL', 'uLt', 'uLc', 'uK', 'uKs', 'uN', 'uNa'],
         update, busy: () => st.open < 1 || st.rv < 1 || !!tw || !!gx || st.rip > .01, awake: () => true,
         // while the switch runs the field steps back to about 30 fps, leaving the frame to the switch
-        lite: () => !!gx, ride: true,
+        lite: () => !!gx && !gx.gl, ride: true,
         fluid: true,  // during a switch the field paints every other frame, leaving the screens the time
       });
     } catch (e) { runner = null; }
@@ -980,7 +1136,9 @@ void main(){
     Object.values(window.L.PROJECTS).forEach((p) => [[D('after-d'), ...p.after], [D('before-d'), ...p.before], [D('after-m'), p.afterM], [D('before-m'), p.beforeM]].forEach(([el, src, set]) => {
       if (!el || !src) return;
       const im = new Image(); if (el.sizes) im.sizes = el.sizes; if (set) im.srcset = set; im.src = src;
-      if (im.decode) im.decode().catch(() => {});
+      const sel = el.dataset.img;
+      // decoded, then onto the graphics chip on idle, one picture at a time
+      (im.decode ? im.decode() : Promise.resolve()).then(() => idle(() => gxWarm(sel, im))).catch(() => {});
     }));
   };
   if (document.readyState === 'complete') setTimeout(warm, 2500); else addEventListener('load', () => setTimeout(warm, 2500), { once: true });

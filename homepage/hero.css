@@ -24,3 +24,5 @@
    so every control in view belongs to the project now selected; the new ones arrive with the reveal */
 .cam-was .tag, .cam-was .pins, .cam-was .seam, .cam-was .knob { opacity: 0; transition: opacity .28s var(--ease); }
 @starting-style { .cam-was .tag, .cam-was .pins, .cam-was .seam, .cam-was .knob { opacity: 1; } }
+/* the switch drawn on the graphics chip: one canvas over each outgoing screen */
+.gx-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
