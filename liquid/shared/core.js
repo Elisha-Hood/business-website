@@ -310,8 +310,8 @@
     const sweep = async (path = S.path) => {
       touched = false;
       if (still()) { seam.set(S.rest); return; }
-      for (const [v, ms, pause] of path) {
-        await seam.to(v, ms);
+      for (const [v, ms, pause, ease] of path) {
+        await seam.to(v, ms, ease);
         if (touched) return;
         if (pause) { await wait(pause); if (touched) return; }
       }

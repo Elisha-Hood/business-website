@@ -686,7 +686,7 @@ void main(){
   vec2 C = fromLat(id + .5);
   float x = clamp((length(C - uC) - uD0) / max(1., uD1 - uD0), 0., 1.); if (uDir < 0.) x = 1. - x;
   float rnd = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
-  float k = clamp((uT - (.22 + .4 * (.86 * x + .14 * rnd))) / .16, 0., 1.);
+  float k = clamp((uT - (.01 + .52 * (.88 * x + .12 * rnd))) / .22, 0., 1.);  // a long, soft wave from the tap on: each cell takes a little over a fifth
   float e = k < .5 ? 4. * k * k * k : 1. - pow(2. - 2. * k, 3.) * .5;
   if (e > .999) { gl_FragColor = vec4(0.); return; }
   float sc = e < .55 ? mix(1., .45, e / .55) : mix(.45, .02, (e - .55) / .45);
@@ -819,7 +819,7 @@ void main(){
     }
     const dMin = Math.min(...ds), dMax = Math.max(...ds);
     // each cell's moment: mostly where it lies along the direction of travel, partly its own
-    cells.forEach((c) => { const x = (c.d - dMin) / Math.max(1, dMax - dMin); c.t0 = .22 + .4 * (.86 * (dir > 0 ? x : 1 - x) + .14 * c.rnd); });
+    cells.forEach((c) => { const x = (c.d - dMin) / Math.max(1, dMax - dMin); c.t0 = .01 + .52 * (.88 * (dir > 0 ? x : 1 - x) + .12 * c.rnd); });
     const anims = [], ease = 'cubic-bezier(.65, 0, .35, 1)';
     screens.forEach((sc) => {
       const frag = document.createDocumentFragment();
@@ -847,7 +847,7 @@ void main(){
         frag.appendChild(el);
         // it closes with a slight turn along the spiral, and fades as it reaches its centre: no cell pops out
         const rot = 14 * dir;
-        anims.push(el.animate([{ transform: 'rotate(0deg) scale(1)', opacity: 1 }, { transform: `rotate(${rot * .7}deg) scale(.45)`, opacity: 1, offset: .55 }, { transform: `rotate(${rot}deg) scale(0.02)`, opacity: 0 }], { duration: T * .16, delay: T * c.t0, easing: ease, fill: 'forwards' }));
+        anims.push(el.animate([{ transform: 'rotate(0deg) scale(1)', opacity: 1 }, { transform: `rotate(${rot * .7}deg) scale(.45)`, opacity: 1, offset: .55 }, { transform: `rotate(${rot}deg) scale(0.02)`, opacity: 0 }], { duration: T * .22, delay: T * c.t0, easing: ease, fill: 'forwards' }));
       }
       sc.cmp.prepend(frag);
     });
@@ -866,7 +866,7 @@ void main(){
   }
   function gxStartGL(dir) {
     if (!gxPrime()) return false;
-    const T = 1900, GLs = gxGL;
+    const T = 1800, GLs = gxGL;
     if (!latSvg) buildLat();
     latLook();
     // everything measured first, from the live devices, before anything is added to the page
@@ -876,7 +876,7 @@ void main(){
     const cw = cam.offsetWidth;
     // the nearest and farthest a screen's cell can lie from the source, for the order of the wave
     let d0 = Infinity, d1 = 0;
-    screens.forEach(({ r }) => { const x0 = r.left - sr.left - 40, y0 = r.top - sr.top - 40, x1 = r.right - sr.left + 40, y1 = r.bottom - sr.top + 40;
+    screens.forEach(({ r }) => { const x0 = r.left - sr.left, y0 = r.top - sr.top, x1 = r.right - sr.left, y1 = r.bottom - sr.top;
       const cx = Math.min(Math.max(latC[0], x0), x1), cy = Math.min(Math.max(latC[1], y0), y1); d0 = Math.min(d0, Math.hypot(cx - latC[0], cy - latC[1]));
       [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(([x, y]) => (d1 = Math.max(d1, Math.hypot(x - latC[0], y - latC[1])))); });
     const cover = (w, h, [iw, ih]) => { const k = Math.max(w / iw, h / ih); return [(w - iw * k) / 2, 0, iw * k, ih * k]; };
@@ -904,12 +904,14 @@ void main(){
     Object.assign(latSvg.style, { display: '', opacity: 0, maskImage: '', webkitMaskImage: '' });
     latSvg.classList.add('gx');
     latG.style.strokeDasharray = 'none'; latG.style.strokeDashoffset = '0'; latN.style.opacity = .85;
-    const anims = [latSvg.animate([{ opacity: 0 }, { opacity: 1, offset: .24 }, { opacity: 1, offset: .74 }, { opacity: 0 }], { duration: T, easing: 'ease-in-out', fill: 'forwards' })];
+    const anims = [latSvg.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .58 }, { opacity: 0 }], { duration: T, easing: 'ease-in-out', fill: 'forwards' })];
     gx = { clone, dir, anims, css: clone.style.cssText, timers: [], gl: true };
     const me = gx, start = performance.now();
     const step = () => { if (gx !== me) return; const t = Math.min(1, (performance.now() - start) / T); draw(t); if (t < 1) me.raf = requestAnimationFrame(step); };
     me.raf = requestAnimationFrame(step);
-    gx.timers.push(setTimeout(() => readoutEl && readoutEl.classList.remove('swapping'), T * .5), setTimeout(gxStop, T + 30));
+    // the slider glides in while the last cells close and the grid fades: one movement, no pause before it
+    const release = () => { if (gx === me && me.done) { const d = me.done; me.done = null; d(); } };
+    gx.timers.push(setTimeout(() => readoutEl && readoutEl.classList.remove('swapping'), T * .45), setTimeout(release, T * .5), setTimeout(gxStop, T + 30));
     return true;
   }
   // the copy follows the devices only if they move during the switch (a style write only when they did)
@@ -1159,7 +1161,7 @@ void main(){
   /* ---------- the hero: same projects and comparison as Afterglow ---------- */
   h = hero({
     buttons: '.tile',
-    sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, EXP === 2 ? 1250 : 900]] },
+    sweep: { at: EXP === 3 ? 4000 : 3800, from: 100, rest: 24, path: [[24, 1100]], switchFrom: 100, switchPath: [[24, EXP === 2 ? 1300 : 900, 0, EXP === 2 ? (k) => 1 - Math.pow(1 - k, 3) : undefined]] },  // after the switch it glides in already moving (ease-out), so the two read as one
     leave: EXP === 2 ? async (k) => { st.palT = PAL[k]; st.rip = .06; runner && runner.busy(3200); if (st.rv < 1) return; gxStart(k === 'if' ? 1 : -1); readoutEl && readoutEl.classList.add('swapping'); } : async (k) => { st.palT = PAL[k]; st.rip = EXP === 2 ? .1 : 1; runner && runner.busy(3000); await tweenTo(EXP === 1 ? .1 : EXP === 2 ? .24 : .3, EXP === 2 ? 520 : 340); },
     enter: EXP === 2 ? () => { if (!gx) return; runner && runner.busy(2600); return new Promise((r) => (gx.done = r)); } : () => { tweenTo(1, EXP === 3 ? 900 : EXP === 2 ? 1350 : 760); },
   });
