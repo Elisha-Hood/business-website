@@ -9,7 +9,6 @@ The business name is not chosen yet. The header shows a provisional “Studio”
 | Home (interactive before/after hero) | `index.html` |
 | Our work | `work.html` |
 | Case study: Impressive Finishes | `impressive-finishes.html` |
-| Case study: ProGlide Academy | `proglide-academy.html` |
 | Website design & redesign | `website-design.html` |
 | Maintenance & support | `website-maintenance.html` |
 | About the studio | `about.html` |
@@ -23,7 +22,6 @@ The business name is not chosen yet. The header shows a provisional “Studio”
 - Page transitions use cross-document View Transitions (`@view-transition`), and scroll reveals use CSS scroll-driven animations. Browsers without them simply show the page; content is never hidden waiting for an animation.
 - Everything honours `prefers-reduced-motion`. The site still works fully with JavaScript off (the sliders sit at 50%).
 - Hero project data (screenshots, pins, notes) lives in the `PROJECTS` object in `script.js`. Pin `x`/`y` are percentages of the screenshot; a note shows its “after” text once the seam passes its `x`.
-- ProGlide had no previous site, so its “before” is an illustrated layout sketch (`assets/work/pg-plan-*.svg`), labelled as an illustration wherever it appears.
 
 ## Branches and deployment
 

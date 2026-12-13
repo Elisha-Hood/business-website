@@ -232,21 +232,6 @@
         { x: 46, y: 93, b: '“Fully Liscensed & Insured,” misspelled, mid-paragraph', a: 'Credentials in a strip you can scan' },
       ],
     },
-    pg: {
-      name: 'ProGlide Academy', kind: 'New build', href: '../proglide-academy.html', place: 'A drone-pilot training course and its paid-course platform',
-      after: [W + 'pg-desktop-1440x900.webp', `${W}pg-desktop-720x450.webp 720w, ${W}pg-desktop-1440x900.webp 1440w`],
-      before: [W + 'pg-plan-desktop.svg', ''],
-      afterM: W + 'pg-mobile-360w.webp', beforeM: W + 'pg-plan-mobile.svg',
-      alt: ['ProGlide Academy’s homepage as built: drone footage behind a camera-viewfinder overlay and the headline “Earn your wings. Fly for a living.”',
-        'An illustrated layout sketch of the ProGlide homepage, drawn for this site rather than a screenshot.'],
-      labels: ['Sketch (illustration)', 'As built'], was: 'The plan',
-      range: 'Compare a layout sketch with the finished ProGlide Academy homepage. Left arrow shows more of the sketch, right arrow more of the finished site.',
-      pins: [
-        { x: 66, y: 46, b: 'Open on the instructor’s own footage', a: 'His showreel plays behind a viewfinder overlay' },
-        { x: 22, y: 34, b: 'One line a student will remember', a: '“Earn your wings. Fly for a living.”' },
-        { x: 11, y: 95, b: 'Details that fit the subject', a: 'Flight readouts and a scroll altimeter to 400 ft' },
-      ],
-    },
   };
   const shot = (base, alt) => ({ img: `${W}${base}-1600.webp`, srcset: `${W}${base}-960.webp 960w, ${W}${base}-1600.webp 1600w`, alt });
   const CHAPTERS = {
@@ -256,13 +241,6 @@
       { t: 'Their own work, front and center', d: 'A gallery of the company’s own project photos, filtered by exteriors, interiors, and decks and porches, with a larger view of each photo.', ...shot('if-live-gallery-desktop', 'The project gallery with filter buttons') },
       { t: 'An estimate request that’s easy to finish', d: 'Five required fields, a “What happens next” list beside the form, and a confirmation only once the request has actually been delivered.', ...shot('if-live-estimate-desktop', 'The estimate request form beside a “What happens next” list') },
       { t: 'Call, text or ask from any page', d: 'On a phone, Call, Text and Free Estimate stay at the bottom of the screen on every page.', phone: `${W}if-live-services-mobile-390x844@2x.webp`, alt: 'The new site on a phone, with Call, Text and Free Estimate buttons at the bottom of the screen' },
-    ],
-    pg: [
-      { t: 'The view from the drone, first', d: 'The opening screen plays a clip from the instructor’s showreel behind a camera-viewfinder overlay, so visitors see the view before they read a word.', img: `${W}pg-desktop-1440x900.webp`, srcset: `${W}pg-desktop-720x450.webp 720w, ${W}pg-desktop-1440x900.webp 1440w`, alt: 'The ProGlide Academy homepage, with drone footage behind a viewfinder overlay' },
-      { t: 'Proof from real jobs', d: 'A “From the field” section with the full showreel, a site-visit time-lapse and a gallery of aerial photos: night concrete pours, resorts, waterfront homes and construction from above.', img: `${W}pg-gallery-1440x900.webp`, srcset: `${W}pg-gallery-720x450.webp 720w, ${W}pg-gallery-1440x900.webp 1440w`, alt: 'The From the field gallery of aerial photos' },
-      { t: 'A course you can scan', d: 'All 20 course modules sit in five sections that open and close, with counters for the modules, practice exams and flashcard sets, and a “boarding pass” showing what’s included.', sys: { h: 'The course, at a glance', items: [['20 modules', 'in five sections that open and close'], ['Practice exams', 'counted alongside the modules'], ['Flashcard sets', 'counted the same way'], ['A boarding pass', 'showing what’s included']] } },
-      { t: 'The same view, in your pocket', d: 'On phones, the headline and full-width buttons stack over the drone footage, and the site is built to load fast.', phone: `${W}pg-mobile-390x844@2x.webp`, alt: 'ProGlide Academy on a phone: the headline and full-width buttons over drone footage' },
-      { t: 'And behind it, a paid course', d: 'This was more than pages. Samuel built the paid-course experience that students use after they enroll.', sys: { h: 'After a student enrolls', items: [['The public site', 'showreel, field work and the course outline'], ['The paid course', 'the experience students use after they enroll, built by Samuel']] } },
     ],
   };
   // what one chapter shows: a screenshot, a phone screenshot, or a labelled diagram

@@ -8,3 +8,17 @@ exclude:
   - dist/
   - site.config.json
   - node_modules/
+  # Design experiments: kept in the repository, not published. The live pages only use
+  # homepage/*.css|js, liquid/shared/, liquid/a/style.css and studies/shared/study.css.
+  - concepts/
+  - homepage/index.html
+  - liquid/*.html
+  - liquid/a/scene.js
+  - liquid/b/
+  - liquid/c/
+  - liquid/shots/
+  - studies/*.html
+  - studies/harmonic-*
+  - studies/living*
+  - studies/shots/
+  - studies/shared/study.js

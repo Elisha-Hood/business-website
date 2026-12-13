@@ -641,7 +641,7 @@ void main(){
   // A project switch, in the language of the opening, made by the grid itself: the lattice draws itself in
   // over the devices (with its finer thirds), and the outgoing site, a frozen copy over the live devices, is
   // cut along those same curves into cells. Each cell closes in on its own centre at its own moment, leaning
-  // outward from the artwork's source towards Impressive Finishes and back inward towards ProGlide, so the
+  // outward from the artwork's source and back inward again, so the
   // grid turns one site into the other with no travelling edge; then the lattice draws itself out again.
   const GN = 36, GK = 1.1;
   // the lattice's gradient (buildLat's stops) at t in 0..1

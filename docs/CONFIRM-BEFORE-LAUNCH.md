@@ -4,7 +4,7 @@ These items are provisional in the preview. They are **not** shown to visitors a
 
 | # | Item | Where it appears | What we need from you |
 | --- | --- | --- | --- |
-| 1 | **Business name** (not chosen yet; “Foundry Digital” is retired) | Header and footer wordmark (provisional “Studio” with a “Name to come” tag), `assets/brand/icon.svg` | Choose the name. Then replace the provisional wordmark, set `production.business.name` and `production.business.confirmed: true` in `site.config.json`. Page titles were written without a brand name, so add it to them if wanted. |
+| 1 | **Business name** | Header and footer wordmark, `assets/brand/icon.svg`, homepage title, link preview | **Done (2026-12-13):** the owner chose **Bluebrick Web Co.**; it is set and confirmed in `site.config.json`. |
 | 2 | **Founders** James and Samuel | About page, homepage team section | Roles and bios now use the confirmed roles (James: client relationships & creative direction; Samuel: development & technical systems). Real portraits would improve the About page; until then it uses monograms. |
 | 3 | **Domain** | Not shown anywhere yet | Confirm the domain you own. Then set `production.origin` (e.g. `https://www.example.com`) and `basePath`. `foundrydigital.com` is **not** assumed to be yours, and the old `hello@foundrydigital.com` address was removed. |
 | 4 | **Inbox for enquiries** | Contact page (no address shown) | An inbox you control. Then configure the form service so it delivers there (see `CONTACT-FORM.md`). Decide whether to publish an email address on the site. |
@@ -24,7 +24,7 @@ From `https://impressive-finishes.pages.dev/`, which currently sends `noindex, n
 - Green/cream palette with a serif italic accent.
 
 Nothing else (results, launch date, quotes) is claimed. This site doesn't link to the staging URL, so the staging site isn't publicised.
-| 10 | **ProGlide Academy preview link** | Our work → ProGlide story | `https://elisha-hood.github.io/proglide-aerials/` returned 404 on 2026-11-11, so the link was removed rather than shown broken. Send the current address (or the launch domain) and it goes back in the final scene. No ProGlide video is in this repository; the story uses the existing screenshots. |
 | 11 | **Location** | Hero, About, Contact, titles | Now “based in Canton, Georgia” serving Metro Atlanta, with remote work anywhere. This replaced the “North Georgia” wording from `preview/local-seo` commits. No street address is published. |
 | 12 | **Hosting and maintenance terms** | Maintenance page | The page says hosting and maintenance are agreed separately per project. Decide whether you resell hosting, what plans exist and what they cost, then update the page. |
-| 13 | **ProGlide paid-course details** | Website design, Our work | Only “Samuel built the paid-course experience” is stated. Payment provider, accounts and course-management features weren't verifiable from here (the preview link returns 404) and aren't described. |
+
+**ProGlide Academy** was removed from the site at the owner's request on 2026-12-13 (pages, screenshots, links and copy). Don't add it back without the owner asking.

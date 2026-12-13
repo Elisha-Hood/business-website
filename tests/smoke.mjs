@@ -135,12 +135,9 @@ section('Hero stage (desktop): sweep, keyboard, pins, drag, project switch');
   await page.mouse.move(r.x + r.width * 0.3, r.y + r.height * 0.3, { steps: 6 });
   await page.mouse.up();
   ok(Math.abs(await seamOf(page) - 30) < 4, 'dragging moves the seam');
-  await page.click('.tiles [data-project="pg"]');
-  await page.waitForTimeout(2600);
-  ok(await page.$eval('[data-img=after-d]', (i) => i.currentSrc.includes('pg-desktop')), 'switching project swaps the screenshots');
-  ok(await page.$eval('[data-project="pg"]', (b) => b.getAttribute('aria-pressed')) === 'true', 'project button reports pressed');
-  ok((await page.$eval('[data-readout]', (e) => e.textContent)).includes('viewfinder'), 'readout lists the new project’s changes');
-  ok((await page.$eval('[data-range-label]', (e) => e.textContent)).includes('sketch'), 'slider label describes the new comparison');
+  ok(await page.$$eval('.tiles [data-project]', (b) => b.length) === 1, 'one project in the hero');
+  ok(await page.$eval('[data-project="if"]', (b) => b.getAttribute('aria-pressed')) === 'true', 'the project button reports pressed');
+  ok((await page.$eval('[data-readout]', (e) => e.textContent)).includes('phone number'), 'readout lists the project’s changes');
   await page.close();
 }
 
@@ -192,7 +189,7 @@ section('Services menu (popover) and the phone menu');
 
 // ---------- case studies ----------
 section('Case studies: comparison slider, chapters');
-for (const path of ['impressive-finishes.html', 'proglide-academy.html']) {
+for (const path of ['impressive-finishes.html']) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   await page.focus('.cmp-wide .cmp-range');
