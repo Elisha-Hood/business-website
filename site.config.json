@@ -9,8 +9,8 @@
     "indexable": false,
     "contactEndpoint": null,
     "business": {
-      "name": null,
-      "confirmed": false,
+      "name": "Bluebrick Web Co.",
+      "confirmed": true,
       "areaServed": [
         "Canton, GA",
         "Cherokee County, GA",
